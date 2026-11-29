@@ -1,5 +1,7 @@
+import { clockState } from '../../../api/_lib/hodClock.js'
 import { stageLabel } from '../../lib/hodView'
 import MatchRow from './MatchRow'
+import ShareResult from './ShareResult'
 import { SectionHeading } from './HodPrimitives'
 
 /**
@@ -7,7 +9,7 @@ import { SectionHeading } from './HodPrimitives'
  * results stay because the page is read on a phone between events, where "what just happened" is the
  * question; a strip that only ever showed `live` would be empty most of the afternoon.
  */
-export default function LiveStrip({ matches, teamsById, sportsById, potmByMatch, predictBase }) {
+export default function LiveStrip({ matches, teamsById, sportsById, potmByMatch, predictBase, voteOpen, edition }) {
   return (
     <section>
       <SectionHeading
@@ -30,15 +32,26 @@ export default function LiveStrip({ matches, teamsById, sportsById, potmByMatch,
         <div className="grid gap-4 lg:grid-cols-2">
           {matches.map((match) => {
             const sport = sportsById.get(match.sport_id)
+            const home = teamsById.get(match.home_team_id)
+            const away = teamsById.get(match.away_team_id)
+            const decided = match.status === 'final' && match.home_score != null
             return (
               <MatchRow
                 key={match.id}
                 match={match}
-                home={teamsById.get(match.home_team_id)}
-                away={teamsById.get(match.away_team_id)}
+                home={home}
+                away={away}
                 stageText={`${sport?.name ?? 'Match'} · ${stageLabel(match.stage, match.slot)}`}
+                clockLabel={clockState({ match, sport }).shortLabel}
+                matchTo={`/hod-games/match/${match.id}`}
                 potm={potmByMatch?.get(match.id)?.display_name ?? null}
                 predictTo={predictBase && match.status === 'scheduled' ? `${predictBase}#${match.id}` : null}
+                voteTo={voteOpen?.has(match.id) ? `/hod-games/vote/${match.id}` : null}
+                share={
+                  decided && home && away && sport && edition ? (
+                    <ShareResult edition={edition} sport={sport} match={match} home={home} away={away} />
+                  ) : null
+                }
               />
             )
           })}

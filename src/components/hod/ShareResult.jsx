@@ -4,10 +4,13 @@ import { formatKickoff } from '../../lib/hodTime'
 import { shareResultCard } from '../../lib/hodResultCard'
 
 /**
- * "Share" on a decided match. The card is drawn locally (src/lib/hodResultCard.js); this component
- * only turns the row into the card's text and reports whether the sheet shared or the file downloaded.
+ * "Share" on a decided match. The card is drawn locally (src/lib/hodResultCard.js); this component only turns
+ * the row into the card's text and reports whether the sheet shared or the file downloaded.
+ *
+ * The match-centre URL goes with every share. A result card without a link is a screenshot; with one it is an
+ * invitation to the page that has the lineups, the scoring timeline and the vote.
  */
-export default function ShareResult({ edition, sport, match, home, away }) {
+export default function ShareResult({ edition, sport, match, home, away, label = 'Share' }) {
   const [state, setState] = useState('idle')
 
   async function handleShare() {
@@ -17,6 +20,9 @@ export default function ShareResult({ edition, sport, match, home, away }) {
       match.home_pens != null && match.away_pens != null
         ? `Penalties ${match.home_pens}–${match.away_pens}`
         : null
+    const pageUrl =
+      typeof window === 'undefined' ? null : `${window.location.origin}/hod-games/match/${match.id}`
+    const summary = playedLine(match, home, away)
 
     try {
       const result = await shareResultCard(
@@ -32,7 +38,11 @@ export default function ShareResult({ edition, sport, match, home, away }) {
           pens,
           championLabel: match.stage === 'final' && winner ? `${teamLabel(winner)} — champions` : null,
         },
-        { filename: `hod-${sport?.slug ?? 'result'}-${match.stage}.png` },
+        {
+          filename: `hod-${sport?.slug ?? 'result'}-${match.stage}.png`,
+          url: pageUrl,
+          text: [eventName(sport, edition), summary].filter(Boolean).join(' · '),
+        },
       )
       setState(result)
     } catch (error) {
@@ -50,7 +60,16 @@ export default function ShareResult({ edition, sport, match, home, away }) {
       <span className="material-symbols-outlined text-base" aria-hidden="true">
         share
       </span>
-      {state === 'shared' ? 'Shared' : state === 'downloaded' ? 'Saved' : state === 'failed' ? 'Try again' : 'Share'}
+      {state === 'shared' ? 'Shared' : state === 'downloaded' ? 'Saved' : state === 'failed' ? 'Try again' : label}
     </button>
   )
+}
+
+function playedLine(match, home, away) {
+  if (match.home_score == null || match.away_score == null) return ''
+  return `${teamLabel(home)} ${match.home_score}–${match.away_score} ${teamLabel(away)}`
+}
+
+function eventName(sport, edition) {
+  return [edition?.name, sport?.name].filter(Boolean).join(' · ')
 }

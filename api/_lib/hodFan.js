@@ -105,3 +105,29 @@ export function validatePredictions(list) {
 export function isDeviceHash(value) {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
+
+// Mirrors `hod_prediction_points` in 20261129130000_hod_fan_engagement.sql, which is what the leaderboard
+// scores with. The prediction page needs the same answer per row and cannot call a set-returning RPC for it,
+// so the rule is written once in JS and pinned to the SQL by a test rather than left to drift.
+export const PREDICTION_EXACT_POINTS = 5
+export const PREDICTION_RESULT_POINTS = 2
+
+export function predictionPoints(prediction, actual) {
+  const pickHome = Number(prediction?.homeScore ?? prediction?.home_score)
+  const pickAway = Number(prediction?.awayScore ?? prediction?.away_score)
+  const realHome = Number(actual?.homeScore ?? actual?.home_score)
+  const realAway = Number(actual?.awayScore ?? actual?.away_score)
+  const all = [pickHome, pickAway, realHome, realAway]
+  if (!all.every((value) => Number.isInteger(value))) return null
+
+  if (pickHome === realHome && pickAway === realAway) return PREDICTION_EXACT_POINTS
+  if (Math.sign(pickHome - pickAway) === Math.sign(realHome - realAway)) return PREDICTION_RESULT_POINTS
+  return 0
+}
+
+/** A ballot is open when it exists, has not been revealed and its deadline is still ahead. */
+export function isBallotOpen(ballot, now = Date.now()) {
+  if (!ballot || ballot.revealed_at) return false
+  const closes = new Date(ballot.closes_at).getTime()
+  return Number.isFinite(closes) && closes > now
+}

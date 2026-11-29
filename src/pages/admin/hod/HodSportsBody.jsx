@@ -14,7 +14,16 @@ const KIND_OPTIONS = [
 
 function blankForm(sport) {
   if (!sport) {
-    return { name: '', icon: DEFAULT_SPORT_ICON, kind: 'group_knockout', qualifiers: 4, third_place: true, sort: 0 }
+    return {
+      name: '',
+      icon: DEFAULT_SPORT_ICON,
+      kind: 'group_knockout',
+      qualifiers: 4,
+      third_place: true,
+      sort: 0,
+      clock_periods: 0,
+      clock_minutes: 0,
+    }
   }
   const format = sport.format || {}
   return {
@@ -24,6 +33,8 @@ function blankForm(sport) {
     qualifiers: format.qualifiers ?? 4,
     third_place: format.third_place ?? true,
     sort: sport.sort ?? 0,
+    clock_periods: sport.clock_periods ?? 0,
+    clock_minutes: sport.clock_minutes ?? 0,
   }
 }
 
@@ -85,6 +96,8 @@ export default function HodSportsBody({ bundle }) {
         icon: form.icon,
         sort: Number(form.sort) || 0,
         format,
+        clock_periods: Number(form.clock_periods) || 0,
+        clock_minutes: Number(form.clock_minutes) || 0,
       })
       setMessage(editing ? 'Sport saved.' : 'Sport added. Set up its squads next.')
       setEditingId(null)
@@ -222,6 +235,23 @@ export default function HodSportsBody({ bundle }) {
                 A placing sport has no fixtures. Record its finishing order on the Squads tab once results are in.
               </Notice>
             )}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField
+                label="Clock periods"
+                type="number"
+                value={form.clock_periods}
+                onChange={(event) => setField('clock_periods', event.target.value)}
+                helper="0 = not timed (volleyball, chess). Football 2, basketball 4."
+              />
+              <FormField
+                label="Minutes per period"
+                type="number"
+                value={form.clock_minutes}
+                onChange={(event) => setField('clock_minutes', event.target.value)}
+                helper="Football 45, basketball 10. Ignored when the period count is 0."
+              />
+            </div>
 
             <FormField
               label="Order"

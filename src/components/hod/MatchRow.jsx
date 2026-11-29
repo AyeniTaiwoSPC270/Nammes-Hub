@@ -1,41 +1,95 @@
 import { Link } from 'react-router-dom'
 import { StatusPill, TeamName } from './HodPrimitives'
 import { formatKickoff } from '../../lib/hodTime'
+import { useScoreFlash } from '../../lib/useScoreFlash'
+
+function GoalTag() {
+  return (
+    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[.08em] text-orange-600">
+      <span className="material-symbols-outlined text-xs" aria-hidden="true">
+        sports_soccer
+      </span>
+      Goal
+    </span>
+  )
+}
 
 /**
- * One fixture. Used by the live strip and the sport page's fixture list so a score reads the same in
- * both places — the alternative, two renderers, is how a live strip and a result list drift apart.
+ * One fixture. Used by the live strip, the sport page's fixture list and the prediction board so a score reads
+ * the same everywhere — the alternative, three renderers, is how a live strip and a result list drift apart.
+ *
+ * `matchTo` makes the scoreline itself the link to the match centre. The row's other links (photos, vote, share)
+ * live below it rather than inside, because an anchor inside an anchor is not a link every browser can follow.
  */
-export default function MatchRow({ match, home, away, stageText, share, potm, predictTo }) {
+export default function MatchRow({
+  match,
+  home,
+  away,
+  stageText,
+  share,
+  potm,
+  predictTo,
+  voteTo,
+  matchTo,
+  clockLabel,
+}) {
   const played = match.home_score != null && match.away_score != null
   const pens =
     match.home_pens != null && match.away_pens != null
       ? `Penalties ${match.home_pens}–${match.away_pens}`
       : null
+  const flash = useScoreFlash(match)
+
+  const scoreline = (
+    <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+      <div className="min-w-0 text-right text-sm font-semibold text-ink-900 sm:text-base">
+        <TeamName team={home} className="block truncate" />
+        {flash === 'home' && <GoalTag />}
+      </div>
+      <div
+        className={[
+          'whitespace-nowrap rounded-md bg-surface-low px-3 py-1 font-display text-xl font-bold tabular-nums text-ink-900',
+          flash ? 'hod-score-pop' : '',
+        ].join(' ')}
+      >
+        {played ? `${match.home_score} – ${match.away_score}` : 'v'}
+      </div>
+      <div className="min-w-0 text-sm font-semibold text-ink-900 sm:text-base">
+        <TeamName team={away} className="block truncate" />
+        {flash === 'away' && <GoalTag />}
+      </div>
+    </div>
+  )
 
   return (
     <article
       className={[
         'rounded-lg border bg-surface p-4 shadow-sm',
         match.status === 'live' ? 'border-orange-500' : 'border-hairline',
+        flash ? 'hod-flash' : '',
       ].join(' ')}
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold uppercase tracking-[.05em] text-ink-muted">{stageText}</span>
-        <StatusPill status={match.status} />
+        <span className="flex items-center gap-2">
+          {clockLabel && match.status === 'live' && (
+            <span className="font-mono text-xs font-semibold tabular-nums text-ink-muted">{clockLabel}</span>
+          )}
+          <StatusPill status={match.status} />
+        </span>
       </div>
 
-      <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-        <div className="min-w-0 text-right text-sm font-semibold text-ink-900 sm:text-base">
-          <TeamName team={home} className="block truncate" />
-        </div>
-        <div className="whitespace-nowrap rounded-md bg-surface-low px-3 py-1 font-display text-xl font-bold tabular-nums text-ink-900">
-          {played ? `${match.home_score} – ${match.away_score}` : 'v'}
-        </div>
-        <div className="min-w-0 text-sm font-semibold text-ink-900 sm:text-base">
-          <TeamName team={away} className="block truncate" />
-        </div>
-      </div>
+      {matchTo ? (
+        <Link
+          to={matchTo}
+          aria-label="Open the match centre"
+          className="block rounded-md no-underline hover:bg-surface-low focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          {scoreline}
+        </Link>
+      ) : (
+        scoreline
+      )}
 
       {potm && (
         <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-ink-900">
@@ -66,6 +120,17 @@ export default function MatchRow({ match, home, away, stageText, share, potm, pr
               Photos
             </a>
           )}
+          {voteTo && (
+            <Link
+              to={voteTo}
+              className="inline-flex items-center gap-1 font-semibold text-brand no-underline hover:text-brand-orange"
+            >
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                how_to_vote
+              </span>
+              Vote POTM
+            </Link>
+          )}
           {predictTo && (
             <Link
               to={predictTo}
@@ -78,6 +143,17 @@ export default function MatchRow({ match, home, away, stageText, share, potm, pr
             </Link>
           )}
           {share}
+          {matchTo && (
+            <Link
+              to={matchTo}
+              className="inline-flex items-center gap-1 font-semibold text-brand no-underline hover:text-brand-orange"
+            >
+              Match centre
+              <span className="material-symbols-outlined text-base" aria-hidden="true">
+                chevron_right
+              </span>
+            </Link>
+          )}
         </span>
       </div>
     </article>

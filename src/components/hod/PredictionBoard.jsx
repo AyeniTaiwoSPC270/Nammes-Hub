@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '../ui/Button'
 import TurnstileWidget, { useTurnstile } from '../TurnstileWidget'
 import { HOD_FAN_QUERY_KEY, submitPredictions } from '../../data/hodFan'
-import { PREDICTION_LEVELS } from '../../../api/_lib/hodFan.js'
+import { PREDICTION_LEVELS, predictionPoints } from '../../../api/_lib/hodFan.js'
 import { stageLabel } from '../../lib/hodView'
 import { formatDayKey, formatKickoff, lagosDayKey } from '../../lib/hodTime'
 
@@ -33,6 +33,17 @@ function DayHeading({ day }) {
   )
 }
 
+function PointsChip({ points }) {
+  if (points == null) return null
+  const tone =
+    points >= 5 ? 'bg-success-bg text-success' : points > 0 ? 'bg-orange-100 text-orange-600' : 'bg-surface-low text-ink-muted'
+  return (
+    <span className={['rounded-full px-2 py-0.5 font-mono text-xs font-bold tabular-nums', tone].join(' ')}>
+      +{points}
+    </span>
+  )
+}
+
 export default function PredictionBoard({ data }) {
   const queryClient = useQueryClient()
   const captcha = useTurnstile()
@@ -50,11 +61,17 @@ export default function PredictionBoard({ data }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
+  const [sportId, setSportId] = useState('')
+  const hashHandled = useRef(false)
 
   const entered = Boolean(data.nickname)
 
   const teamsById = useMemo(() => new Map((data.teams ?? []).map((team) => [team.id, team])), [data.teams])
   const sportsById = useMemo(() => new Map((data.sports ?? []).map((sport) => [sport.id, sport])), [data.sports])
+  const mineByMatch = useMemo(
+    () => new Map((data.mine ?? []).map((pick) => [pick.match_id, pick])),
+    [data.mine],
+  )
 
   // Only fixtures with two named levels are predictable; a bracket slot showing TBD has no opponent.
   const matches = useMemo(
@@ -70,9 +87,51 @@ export default function PredictionBoard({ data }) {
     [data.matches],
   )
 
+  // One tab per sport, in the edition's own order, carrying how many of its fixtures are still open.
+  const sportTabs = useMemo(() => {
+    const tabs = []
+    for (const match of matches) {
+      let tab = tabs.find((entry) => entry.id === match.sport_id)
+      if (!tab) {
+        tab = {
+          id: match.sport_id,
+          name: sportsById.get(match.sport_id)?.name ?? 'Sport',
+          icon: sportsById.get(match.sport_id)?.icon || 'trophy',
+          total: 0,
+          open: 0,
+        }
+        tabs.push(tab)
+      }
+      tab.total += 1
+      if (!lockReason(match, now)) tab.open += 1
+    }
+    return tabs
+  }, [matches, sportsById, now])
+
+  const active = sportTabs.find((tab) => tab.id === sportId) ?? sportTabs[0] ?? null
+
+  // A `#matchId` link — from a fixture row's Predict button or a shared message — opens the right sport
+  // rather than dropping the visitor at the top of another one's list.
+  useEffect(() => {
+    if (hashHandled.current) return
+    const id = window.location.hash.replace('#', '')
+    if (!id) return
+    const target = (data.matches ?? []).find((match) => match.id === id)
+    if (!target) return
+    // Only once: the card polls while a match is live, and re-scrolling to the linked fixture on every
+    // refetch would fight the visitor for control of the page.
+    hashHandled.current = true
+    setSportId(target.sport_id)
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [data.matches])
+
   const days = useMemo(() => {
     const groups = []
     for (const match of matches) {
+      if (active && match.sport_id !== active.id) continue
       const key = lagosDayKey(match.starts_at) ?? NO_TIME
       let group = groups.find((entry) => entry.key === key)
       if (!group) {
@@ -82,7 +141,7 @@ export default function PredictionBoard({ data }) {
       group.matches.push(match)
     }
     return groups
-  }, [matches])
+  }, [matches, active])
 
   function setScore(matchId, side, value) {
     const digits = value.replace(/[^\d]/g, '').slice(0, 2)
@@ -180,86 +239,174 @@ export default function PredictionBoard({ data }) {
         </div>
       </section>
 
-      <section className="flex flex-col gap-6">
-        {days.length === 0 ? (
-          <p className="rounded-lg border border-hairline bg-surface-low px-5 py-8 text-sm text-ink-muted">
-            No fixtures have been generated yet. Come back when the schedule is up.
-          </p>
-        ) : (
-          days.map((group) => (
-            <div key={group.key}>
-              <DayHeading day={group.key} />
-              <ul className="flex flex-col gap-2">
-                {group.matches.map((match) => {
-                  const locked = lockReason(match, now)
-                  const row = scores[match.id] ?? { home: '', away: '' }
-                  const home = teamsById.get(match.home_team_id)
-                  const away = teamsById.get(match.away_team_id)
-                  const sport = sportsById.get(match.sport_id)
-                  return (
-                    <li
-                      key={match.id}
-                      id={match.id}
+      {matches.length === 0 ? (
+        <p className="rounded-lg border border-hairline bg-surface-low px-5 py-8 text-sm text-ink-muted">
+          No fixtures have been generated yet. Come back when the schedule is up.
+        </p>
+      ) : (
+        <section className="flex flex-col gap-6">
+          <div>
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <h2 className="text-xl font-bold text-ink-900">Fixtures by sport</h2>
+              <span className="text-xs text-ink-muted">
+                {active ? `${active.total} fixtures · ${active.open} still open` : ''}
+              </span>
+            </div>
+            <div
+              role="tablist"
+              aria-label="Sports"
+              className="mt-3 flex snap-x gap-2 overflow-x-auto pb-1"
+            >
+              {sportTabs.map((tab) => {
+                const selected = tab.id === active?.id
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setSportId(tab.id)}
+                    className={[
+                      'flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                      selected
+                        ? 'border-brand bg-brand text-white'
+                        : 'border-hairline bg-surface text-ink hover:bg-surface-low',
+                    ].join(' ')}
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">
+                      {tab.icon}
+                    </span>
+                    {tab.name}
+                    <span
                       className={[
-                        'scroll-mt-24 rounded-lg border bg-surface px-4 py-3 shadow-sm',
-                        locked ? 'border-hairline opacity-80' : 'border-hairline',
+                        'rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums',
+                        selected ? 'bg-white/15 text-white' : 'bg-surface-low text-ink-muted',
                       ].join(' ')}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] uppercase tracking-[.05em] text-ink-muted">
-                        <span>
-                          {sport?.name ? `${sport.name} · ` : ''}
-                          {stageLabel(match.stage, match.slot)}
-                        </span>
-                        <span>
-                          {locked === 'final'
-                            ? 'Final — predictions closed'
-                            : locked === 'started'
-                              ? 'Started — predictions closed'
-                              : formatKickoff(match.starts_at)}
-                        </span>
-                      </div>
-
-                      <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                        <span className="min-w-0 truncate text-right text-sm font-semibold text-ink-900">
-                          {teamName(home)}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            max="99"
-                            value={row.home}
-                            disabled={Boolean(locked)}
-                            aria-label={`${teamName(home)} score`}
-                            onChange={(event) => setScore(match.id, 'home', event.target.value)}
-                            className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
-                          />
-                          <span className="text-ink-muted">–</span>
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            max="99"
-                            value={row.away}
-                            disabled={Boolean(locked)}
-                            aria-label={`${teamName(away)} score`}
-                            onChange={(event) => setScore(match.id, 'away', event.target.value)}
-                            className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
-                          />
-                        </span>
-                        <span className="min-w-0 truncate text-sm font-semibold text-ink-900">
-                          {teamName(away)}
-                        </span>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
+                      {tab.open}
+                    </span>
+                  </button>
+                )
+              })}
             </div>
-          ))
-        )}
-      </section>
+          </div>
+
+          {days.length === 0 ? (
+            <p className="rounded-lg border border-hairline bg-surface-low px-5 py-8 text-sm text-ink-muted">
+              No fixtures for this sport yet.
+            </p>
+          ) : (
+            days.map((group) => (
+              <div key={group.key}>
+                <DayHeading day={group.key} />
+                <ul className="flex flex-col gap-2">
+                  {group.matches.map((match) => {
+                    const locked = lockReason(match, now)
+                    const row = scores[match.id] ?? { home: '', away: '' }
+                    const home = teamsById.get(match.home_team_id)
+                    const away = teamsById.get(match.away_team_id)
+                    const mine = mineByMatch.get(match.id) ?? null
+                    const points =
+                      match.status === 'final'
+                        ? predictionPoints(
+                            { homeScore: mine?.home_score, awayScore: mine?.away_score },
+                            match,
+                          )
+                        : null
+                    return (
+                      <li
+                        key={match.id}
+                        id={match.id}
+                        className={[
+                          'scroll-mt-24 rounded-lg border bg-surface px-4 py-3 shadow-sm',
+                          locked ? 'border-hairline opacity-90' : 'border-hairline',
+                        ].join(' ')}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] uppercase tracking-[.05em] text-ink-muted">
+                          <span>
+                            {active?.name ? `${active.name} · ` : ''}
+                            {stageLabel(match.stage, match.slot)}
+                          </span>
+                          <span>
+                            {locked === 'final'
+                              ? 'Final — predictions closed'
+                              : locked === 'started'
+                                ? 'Started — predictions closed'
+                                : formatKickoff(match.starts_at)}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                          <span className="min-w-0 truncate text-right text-sm font-semibold text-ink-900">
+                            {teamName(home)}
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min="0"
+                              max="99"
+                              value={row.home}
+                              disabled={Boolean(locked)}
+                              aria-label={`${teamName(home)} score`}
+                              onChange={(event) => setScore(match.id, 'home', event.target.value)}
+                              className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
+                            />
+                            <span className="text-ink-muted">–</span>
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min="0"
+                              max="99"
+                              value={row.away}
+                              disabled={Boolean(locked)}
+                              aria-label={`${teamName(away)} score`}
+                              onChange={(event) => setScore(match.id, 'away', event.target.value)}
+                              className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
+                            />
+                          </span>
+                          <span className="min-w-0 truncate text-sm font-semibold text-ink-900">
+                            {teamName(away)}
+                          </span>
+                        </div>
+
+                        {locked === 'final' && (
+                          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-2 text-xs">
+                            <span className="font-semibold text-ink-900">
+                              Final {match.home_score} – {match.away_score}
+                              {match.home_pens != null && match.away_pens != null
+                                ? ` (${match.home_pens}–${match.away_pens} pens)`
+                                : ''}
+                            </span>
+                            <span className="flex items-center gap-2 text-ink-muted">
+                              {mine ? (
+                                <>
+                                  <span>
+                                    Your pick {mine.home_score} – {mine.away_score}
+                                  </span>
+                                  <PointsChip points={points} />
+                                </>
+                              ) : (
+                                <span>You did not predict this match</span>
+                              )}
+                              <Link
+                                to={`/hod-games/match/${match.id}`}
+                                className="font-semibold text-brand no-underline hover:text-brand-orange"
+                              >
+                                Match centre
+                              </Link>
+                            </span>
+                          </div>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            ))
+          )}
+        </section>
+      )}
 
       {captcha.enabled && <TurnstileWidget onToken={captcha.setToken} resetKey={captcha.resetKey} />}
       {error && <p className="text-sm text-danger">{error}</p>}

@@ -3,6 +3,7 @@
 // sport card, the sport page and the overall table cannot disagree.
 
 import { applyResults, describeFormat } from '../../api/_lib/hodFormat.js'
+import { isBallotOpen } from '../../api/_lib/hodFan.js'
 import { LEVELS, overallTable, teamLabel } from '../../api/_lib/hodStandings.js'
 import { formatKickoff } from './hodTime'
 
@@ -119,6 +120,19 @@ export function overallRows(bundle) {
     placementsBySport,
     points: bundle.edition.placement_points,
   })
+}
+
+/**
+ * The matches whose POTM ballot a visitor can actually vote in: final, not revealed, deadline ahead. The vote
+ * handler checks the same three things, so a link here is never a button that ends in "voting has closed".
+ */
+export function openBallotMatchIds(ballots = [], matches = [], now = Date.now()) {
+  const finalIds = new Set(matches.filter((match) => match.status === 'final').map((match) => match.id))
+  return new Set(
+    ballots
+      .filter((ballot) => finalIds.has(ballot.match_id) && isBallotOpen(ballot, now))
+      .map((ballot) => ballot.match_id),
+  )
 }
 
 /** A match as one line of text, for a share card and a screen reader. */
