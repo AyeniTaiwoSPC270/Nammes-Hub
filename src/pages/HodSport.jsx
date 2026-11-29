@@ -5,6 +5,7 @@ import { teamLabel } from '../../api/_lib/hodStandings.js'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import { SkeletonTable } from '../components/ui/Skeleton'
+import BoardSeasonTable from '../components/hod/BoardSeasonTable'
 import Bracket from '../components/hod/Bracket'
 import FixtureList from '../components/hod/FixtureList'
 import { BackLink, SectionHeading } from '../components/hod/HodPrimitives'
@@ -16,6 +17,7 @@ import { rosterBySide } from '../components/hod/sport/seats'
 import { useHodEditionQuery, useHodFlag, useSportSegmentsQuery } from '../data/hod'
 import { useBallotIndexQuery, useHodFanFlag, usePotmWinnersQuery } from '../data/hodFan'
 import {
+  boardSeasonForSport,
   headlineMatch,
   openBallotMatchIds,
   sportFormatLine,
@@ -98,6 +100,8 @@ export default function HodSport() {
   const teamsById = new Map(teams.map((team) => [team.id, team]))
   const matches = bundle.matches.filter((match) => match.sport_id === sport.id)
   const results = sportResults(bundle, sport)
+  // A four-level sport has no fixtures; this is its season, and `sportResults` ranks it the same way.
+  const boardSeason = boardSeasonForSport(bundle, sport)
   const status = sportStatus(bundle, sport)
   const isPlacing = sport.format?.kind === 'placing'
   const isLeague = sport.format?.kind === 'league'
@@ -151,6 +155,20 @@ export default function HodSport() {
       <div className={solo ? 'mt-8' : 'mt-8 grid gap-6 lg:grid-cols-3'}>
         <div className={solo ? '' : 'flex flex-col gap-8 lg:col-span-2'}>
           <Body ctx={ctx} />
+
+          {boardSeason && (
+            <section>
+              <SectionHeading
+                title="Board table"
+                note={
+                  boardSeason.games === 0
+                    ? 'No games yet'
+                    : `${boardSeason.games} game${boardSeason.games === 1 ? '' : 's'} recorded`
+                }
+              />
+              <BoardSeasonTable season={boardSeason} teamsById={teamsById} isScore={preset.slug === 'scrabble'} />
+            </section>
+          )}
 
           {hasTable && (
             <section>

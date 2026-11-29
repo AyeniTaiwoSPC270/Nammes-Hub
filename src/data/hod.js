@@ -7,7 +7,7 @@
 // A result deliberately bypasses the review queue: a score queued for owner approval is a score missing
 // from the page during a live match. The setup a competition is built from — a sport, a squad, a player —
 // is content, so a caller may pass `review: 'insert' | 'update'` and the write becomes a change request
-// instead (20261129250000_hod_review_queue.sql).
+// instead (20261129270000_hod_review_queue.sql).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { submitChangeRequest } from './changeRequests'
 import { supabase } from '../lib/supabaseClient'
@@ -70,10 +70,10 @@ export async function fetchHodBundle(editionId) {
 
   const sportIds = (sports ?? []).map((sport) => sport.id)
   if (sportIds.length === 0) {
-    return { edition, sports: [], teams: [], matches: [], placements: [], sponsors: [] }
+    return { edition, sports: [], teams: [], matches: [], placements: [], sponsors: [], boardGames: [] }
   }
 
-  const [teamsResult, matchesResult, placementsResult, sponsorsResult] = await Promise.all([
+  const [teamsResult, matchesResult, placementsResult, sponsorsResult, boardResult] = await Promise.all([
     // Players come back nested, one query rather than a second round for every team.
     supabase
       .from('hod_teams')
@@ -87,9 +87,15 @@ export async function fetchHodBundle(editionId) {
       .order('slot', { ascending: true }),
     supabase.from('hod_placements').select('*').in('sport_id', sportIds),
     supabase.from('hod_sponsors').select('*').eq('edition_id', editionId).order('sort', { ascending: true }),
+    // Four-level boards. Nested seats, one query, same shape the two-sided segments use.
+    supabase
+      .from('hod_board_games')
+      .select('*, hod_board_seats(*)')
+      .in('sport_id', sportIds)
+      .order('played_at', { ascending: true }),
   ])
 
-  for (const result of [teamsResult, matchesResult, placementsResult, sponsorsResult]) {
+  for (const result of [teamsResult, matchesResult, placementsResult, sponsorsResult, boardResult]) {
     if (result.error) throw result.error
   }
 
@@ -107,6 +113,10 @@ export async function fetchHodBundle(editionId) {
     matches: matchesResult.data ?? [],
     placements: placementsResult.data ?? [],
     sponsors: sponsorsResult.data ?? [],
+    boardGames: (boardResult.data ?? []).map(({ hod_board_seats: seats, ...game }) => ({
+      ...game,
+      seats: (seats ?? []).sort((a, b) => Number(a.place ?? 99) - Number(b.place ?? 99)),
+    })),
   }
 }
 
@@ -240,6 +250,7 @@ export async function saveSport(fields) {
     clock_periods: clock.periods,
     clock_minutes: clock.minutes,
     prediction_kind: cleanPredictionKind(fields.prediction_kind),
+    board_games: Boolean(fields.board_games),
   }
   if (fields.review === 'insert' || fields.review === 'update') {
     await submitChangeRequest('hod_sport', fields.review, fields.id ?? null, row)
@@ -626,6 +637,52 @@ export async function savePlacement(fields) {
   return rows[0]
 }
 
+/**
+ * One four-level table: the game row, then its four seats.
+ *
+ * The seats are replaced wholesale rather than upserted. There are four of them and their identity is the
+ * place the level finished in, which changes on a correction — a seat edit that kept the old row would trip
+ * the unique place index instead of moving the level.
+ */
+export async function saveBoardGame(fields) {
+  const id = fields.id ?? crypto.randomUUID()
+  await unwrap(
+    supabase
+      .from('hod_board_games')
+      .upsert(
+        {
+          id,
+          sport_id: fields.sport_id,
+          played_at: fields.played_at || new Date().toISOString(),
+          note: fields.note ? String(fields.note).trim().slice(0, 120) : null,
+        },
+        { onConflict: 'id' },
+      )
+      .select(),
+    'this board game',
+  )
+
+  await unwrap(supabase.from('hod_board_seats').delete().eq('game_id', id), 'these seats')
+
+  const seats = (fields.seats ?? [])
+    .filter((seat) => seat?.team_id)
+    .map((seat) => ({
+      id: crypto.randomUUID(),
+      game_id: id,
+      team_id: seat.team_id,
+      place: seat.place === '' || seat.place == null ? null : Number(seat.place),
+      score: seat.score === '' || seat.score == null ? null : Number(seat.score),
+    }))
+  if (seats.length > 0) {
+    await unwrap(supabase.from('hod_board_seats').insert(seats).select(), 'these seats')
+  }
+  return { id }
+}
+
+export async function deleteBoardGame(id) {
+  await unwrap(supabase.from('hod_board_games').delete().eq('id', id).select(), 'this board game')
+}
+
 export async function deletePlacement(id) {
   await unwrap(supabase.from('hod_placements').delete().eq('id', id).select(), 'this placement')
 }
@@ -684,5 +741,7 @@ export const useGenerateFixturesMutation = () => useHodMutation(generateFixtures
 export const useFillBracketMutation = () => useHodMutation(fillBracket)
 export const useSavePlacementMutation = () => useHodMutation(savePlacement)
 export const useDeletePlacementMutation = () => useHodMutation(deletePlacement)
+export const useSaveBoardGameMutation = () => useHodMutation(saveBoardGame)
+export const useDeleteBoardGameMutation = () => useHodMutation(deleteBoardGame)
 export const useSaveSponsorMutation = () => useHodMutation(saveSponsor)
 export const useDeleteSponsorMutation = () => useHodMutation(deleteSponsor)

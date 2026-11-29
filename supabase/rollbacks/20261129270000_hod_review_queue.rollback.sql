@@ -4,7 +4,7 @@
 --
 -- The function body is not restored here on purpose: re-declaring 200 lines to delete dead branches loses
 -- more than it gains, and the branches only read columns that still exist. Re-applying
--- 20261129250000_hod_review_queue.sql drops this constraint first, so the pair stays in step.
+-- 20261129270000_hod_review_queue.sql drops this constraint first, so the pair stays in step.
 
 alter table public.change_requests
   drop constraint if exists change_requests_entity_type_check;

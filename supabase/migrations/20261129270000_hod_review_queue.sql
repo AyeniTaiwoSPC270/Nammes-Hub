@@ -120,7 +120,7 @@ begin
   elsif req.entity_type = 'hod_sport' then
     if req.action = 'insert' then
       insert into public.hod_sports (id, edition_id, name, slug, icon, sort, format, preset,
-                                     clock_periods, clock_minutes, prediction_kind, representatives)
+                                     clock_periods, clock_minutes, prediction_kind, representatives, board_games)
       values (
         req.payload->>'id', req.payload->>'edition_id', req.payload->>'name', req.payload->>'slug',
         coalesce(req.payload->>'icon', 'trophy'), coalesce((req.payload->>'sort')::smallint, 0),
@@ -129,7 +129,8 @@ begin
         coalesce((req.payload->>'clock_periods')::smallint, 0),
         coalesce((req.payload->>'clock_minutes')::smallint, 0),
         coalesce(req.payload->>'prediction_kind', 'score'),
-        coalesce((req.payload->>'representatives')::smallint, 1)
+        coalesce((req.payload->>'representatives')::smallint, 1),
+        coalesce((req.payload->>'board_games')::boolean, false)
       );
     else
       update public.hod_sports set
@@ -146,7 +147,9 @@ begin
         prediction_kind = case when req.payload ? 'prediction_kind'
           then coalesce(req.payload->>'prediction_kind', 'score') else prediction_kind end,
         representatives = case when req.payload ? 'representatives'
-          then coalesce((req.payload->>'representatives')::smallint, 1) else representatives end
+          then coalesce((req.payload->>'representatives')::smallint, 1) else representatives end,
+        board_games = case when req.payload ? 'board_games'
+          then coalesce((req.payload->>'board_games')::boolean, false) else board_games end
       where id = req.record_id;
     end if;
 

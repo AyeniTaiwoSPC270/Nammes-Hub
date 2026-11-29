@@ -123,6 +123,61 @@ export function scrabbleTotals(seats) {
 }
 
 /**
+ * A four-level board season: one line per level, ranked by what it has scored across the games.
+ *
+ * A game counts only when all four seats are filled and scored. A three-seat game is half-entered, and
+ * posting it would award points for a table that never sat down — the same rule `seatsToTotals` applies to a
+ * two-sided board.
+ *
+ * Ludo sums `rankPoints(place)`, so 1st is 4 and last is 1; scrabble sums raw `score`. Ties break on firsts
+ * (ludo only), then on team id so the order is stable between two reads of the same data.
+ */
+export function boardSeason(games, presetSlug) {
+  const rows = new Map()
+  let counted = 0
+
+  for (const game of Array.isArray(games) ? games : []) {
+    const seats = Array.isArray(game?.seats) ? game.seats : []
+    const filled = seats.filter((seat) => {
+      if (!seat?.team_id) return false
+      if (presetSlug === 'ludo') {
+        const place = Number(seat.place)
+        return Number.isInteger(place) && place >= 1 && place <= 4
+      }
+      return recordedNumber(seat.score) !== null
+    })
+    if (filled.length !== 4) continue
+    counted += 1
+
+    for (const seat of filled) {
+      const value = presetSlug === 'ludo' ? rankPoints(seat.place) : recordedNumber(seat.score)
+      if (value === null) continue
+      const row = rows.get(seat.team_id) ?? { teamId: seat.team_id, played: 0, points: 0, firsts: 0 }
+      row.played += 1
+      row.points += value
+      if (Number(seat.place) === 1) row.firsts += 1
+      rows.set(seat.team_id, row)
+    }
+  }
+
+  const ordered = [...rows.values()]
+    .map((row) => ({ ...row, points: Math.round(row.points * 10) / 10 }))
+    .sort(
+      (a, b) =>
+        b.points - a.points ||
+        b.firsts - a.firsts ||
+        String(a.teamId).localeCompare(String(b.teamId)),
+    )
+
+  return {
+    games: counted,
+    rows: ordered.map((row, index) => ({ ...row, place: index + 1 })),
+    // The shape `applyResults` expects, so the overall cup reads a board sport like any other.
+    placements: ordered.map((row, index) => ({ team_id: row.teamId, place: index + 1 })),
+  }
+}
+
+/**
  * Seats ordered for display: home reps first, then away, each by rep number. A ludo board reads clockwise, so
  * the caller passes its own order; this is only the stable default.
  */

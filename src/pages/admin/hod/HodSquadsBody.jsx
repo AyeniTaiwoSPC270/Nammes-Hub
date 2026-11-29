@@ -10,6 +10,8 @@ import {
   useSavePlacementMutation,
   useSavePlayerMutation,
   useSaveTeamMutation,
+  useSaveBoardGameMutation,
+  useDeleteBoardGameMutation,
 } from '../../../data/hod'
 import {
   representativeLabel,
@@ -19,6 +21,129 @@ import {
 } from '../../../../api/_lib/hodPresets.js'
 import { LEVELS, teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { Notice, Panel, SaveState, Segmented, SportPicker } from './HodAdminPanels'
+
+/**
+ * One four-level table. Ludo is entered as a finishing order, scrabble as a score per level; which one is the
+ * sport's preset, exactly as the desk decides it for a two-sided board.
+ *
+ * Nothing is submitted half-filled: `boardSeason` refuses a game with fewer than four seats, so a partial entry
+ * saved here would show as no result at all. The form says so instead of writing a row the table ignores.
+ */
+function BoardGamesPanel({ sport, teams, games }) {
+  const saveMutation = useSaveBoardGameMutation()
+  const deleteMutation = useDeleteBoardGameMutation()
+  const isScore = sport.preset === 'scrabble'
+  const [order, setOrder] = useState(['', '', '', ''])
+  const [scores, setScores] = useState({})
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  async function record(event) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+
+    const picked = isScore
+      ? teams
+          .map((team) => ({ team_id: team.id, score: scores[team.id] }))
+          .filter((seat) => seat.score !== '' && seat.score != null)
+      : order
+          .map((teamId, index) => ({ team_id: teamId, place: index + 1 }))
+          .filter((seat) => seat.team_id)
+
+    if (picked.length !== 4) {
+      setError(isScore ? 'Enter a score for all four levels.' : 'Pick a level for every place, 1st to 4th.')
+      return
+    }
+    if (!isScore && new Set(order).size !== 4) {
+      setError('A level cannot finish in two places.')
+      return
+    }
+    try {
+      await saveMutation.mutateAsync({ sport_id: sport.id, seats: picked })
+      setOrder(['', '', '', ''])
+      setScores({})
+      setMessage('Game recorded.')
+    } catch (saveError) {
+      setError(saveError.message)
+    }
+  }
+
+  return (
+    <Panel
+      title="Board games"
+      description="Each table seats all four levels. The season table ranks levels by what they have scored across these games."
+    >
+      <form onSubmit={record} className="flex flex-col gap-3">
+        {isScore
+          ? teams.map((team) => (
+              <label key={team.id} className="flex items-center gap-3">
+                <span className="w-24 text-sm font-semibold text-ink-muted">{teamLabel(team)}</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={scores[team.id] ?? ''}
+                  onChange={(event) => setScores((previous) => ({ ...previous, [team.id]: event.target.value }))}
+                  className="min-h-11 w-32 rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink"
+                />
+              </label>
+            ))
+          : order.map((value, index) => (
+              <label key={index} className="flex items-center gap-3">
+                <span className="w-24 text-sm font-semibold text-ink-muted">{index + 1}.</span>
+                <select
+                  value={value}
+                  onChange={(event) =>
+                    setOrder((previous) => previous.map((row, rowIndex) => (rowIndex === index ? event.target.value : row)))
+                  }
+                  className="min-h-11 flex-1 rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink"
+                >
+                  <option value="">—</option>
+                  {teams.map((team) => (
+                    <option key={team.id} value={team.id}>
+                      {teamLabel(team)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+        <div>
+          <Button type="submit" loading={saveMutation.isPending}>
+            Record game
+          </Button>
+        </div>
+        <SaveState error={error} message={message} />
+      </form>
+
+      {games.length > 0 && (
+        <ul className="mt-4 flex flex-col divide-y divide-hairline border-t border-hairline">
+          {games.map((game) => (
+            <li key={game.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <span className="text-ink-muted">
+                {game.played_at ? new Date(game.played_at).toLocaleDateString() : 'Undated'} —{' '}
+                {(game.seats ?? [])
+                  .map((seat) => {
+                    const team = teams.find((row) => row.id === seat.team_id)
+                    return `${team ? teamLabel(team) : '—'} ${seat.place ? `(${seat.place})` : `(${seat.score ?? '—'})`}`
+                  })
+                  .join(' · ')}
+              </span>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => deleteMutation.mutate(game.id)}
+                loading={deleteMutation.isPending}
+              >
+                Delete
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  )
+}
 
 function PlayerForm({ teamId, sport, isOwner }) {
   const saveMutation = useSavePlayerMutation()
@@ -392,16 +517,19 @@ export default function HodSquadsBody({ bundle }) {
   const sport = sports.find((row) => row.id === sportId) ?? null
   const teams = (bundle.teams ?? []).filter((team) => team.sport_id === sportId)
   const placements = (bundle.placements ?? []).filter((row) => row.sport_id === sportId)
+  const boardGames = sport ? (bundle.boardGames ?? []).filter((game) => game.sport_id === sport.id) : []
 
   return (
     <div className="flex flex-col gap-6">
       <SportPicker sports={sports} value={sportId} onChange={setSportId} />
 
-      {sport && sport.format?.kind === 'placing' && (
+      {sport?.board_games && <BoardGamesPanel sport={sport} teams={teams} games={boardGames} />}
+
+      {sport && !sport.board_games && sport.format?.kind === 'placing' && (
         <PlacingEditor sportId={sport.id} teams={teams} placements={placements} />
       )}
 
-      {sport && sport.format?.kind !== 'placing' && (
+      {sport && !sport.board_games && sport.format?.kind !== 'placing' && (
         <Panel
           title={`${sport.name} squads`}
           description="One team per level. A level already through to the knockout is seeded and skips the group."
