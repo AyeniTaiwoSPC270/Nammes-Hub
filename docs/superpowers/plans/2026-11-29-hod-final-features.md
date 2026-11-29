@@ -36,6 +36,24 @@ Built so far, with what each one changed:
 - **5 Match gallery** — `20261129200000_hod_match_photos.sql` (+ rollback), `src/data/hodPhotos.js`, upload
   and delete on the desk, a grid on the match page. Files reuse the `event-gallery` bucket under
   `hod/<matchId>/`, so there is no second set of storage policies.
+- **6 Ballot and result emails** — `20261129240000_hod_fan_subscriptions.sql` (+ rollback), an opt-in table
+  because a vote and a prediction are anonymous, a signed `hod-notify` worker on `api/system.js` (no new
+  function), the `hod_fan` system email, and subscribe/unsubscribe pages. The cron line is commented out
+  until the migration is applied.
+- **7 Scorer and card predictions** — `20261129210000_hod_prediction_extras.sql` (+ rollback) puts an opt-in
+  `prediction_extras` on the match; the bonus (+3 scorer, +1 red card) is computed inside both leaderboard
+  functions, so `hod_prediction_points` (the body) is untouched.
+- **8 Fan comments** — `20261129220000_hod_comments.sql` (+ rollback), `src/data/hodComments.js` and
+  `MatchComments.jsx`. Reads go through a security-definer view because `profiles` is own-row-only.
+- **9 Form-to-squad signup** — `20261129230000_hod_signup_forms.sql` (+ rollback): a trigger on
+  `form_responses` inserts a `hod_players` row from the mapped questions, name-matched so a resubmission does
+  not duplicate a player.
+- **10 Review queue** — `20261129270000_hod_review_queue.sql` (+ rollback): `hod_sport`, `hod_team` and
+  `hod_player` in the entity check and three explicit-column branches in `apply_change_request`. The Sports and
+  Squads tabs submit a request when the signed-in admin is not the owner; a result still writes directly.
+- **11 Four-level boards** — `20261129260000_hod_board_games.sql` (+ rollback), `boardSeason` in
+  `api/_lib/hodBoardGames.js` (+ test), the board table on the sport page and the game recorder on the Squads
+  tab. A sport opts in with `board_games`; the season ranks into the same placements the overall cup reads.
 
 Each is its own commit on `feat/hod-finish`, and each leaves the site working on its own.
 
