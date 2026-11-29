@@ -136,6 +136,26 @@ function readExtras(entry, matchId, extrasByMatch) {
  * `kindByMatch` is a Map (or object) of matchId to the sport's prediction shape. Without it every pick
  * is read as a scoreline, which is what a caller with no sport in hand can honestly assume.
  */
+const EMAIL_SHAPE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
+
+/**
+ * An email alert opt-in. Lower-case the address so the same person subscribing twice from two keyboards is one
+ * row, and refuse a subscription that asks for neither kind of alert rather than storing a dead one.
+ */
+export function validateSubscription({ editionId, email, potm, predictions } = {}) {
+  if (!isUuid(editionId)) return { ok: false, error: 'That edition could not be read.' }
+  const address = String(email ?? '').trim().toLowerCase()
+  if (address.length > 120 || !EMAIL_SHAPE.test(address)) {
+    return { ok: false, error: 'Enter a valid email address.' }
+  }
+  const wantsPotm = Boolean(potm)
+  const wantsPredictions = Boolean(predictions)
+  if (!wantsPotm && !wantsPredictions) {
+    return { ok: false, error: 'Choose at least one kind of alert.' }
+  }
+  return { ok: true, value: { email: address, potm: wantsPotm, predictions: wantsPredictions } }
+}
+
 export const FIRST_SCORER_BONUS = 3
 export const RED_CARD_BONUS = 1
 

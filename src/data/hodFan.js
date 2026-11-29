@@ -255,6 +255,24 @@ export async function submitPredictions({ editionId, nickname, level, picks, tok
   })
 }
 
+export async function subscribeToHodAlerts({ editionId, email, potm, predictions, token }) {
+  await submitPublic({
+    type: 'hod_subscribe',
+    editionId,
+    email,
+    potm,
+    predictions,
+    token: token ?? '',
+  })
+}
+
+/** The unsubscribe link's token is the whole credential; the function matches on it and turns both flags off. */
+export async function unsubscribeFromHodAlerts(token) {
+  const { data, error } = await supabase.rpc('hod_unsubscribe', { p_token: token })
+  if (error) throw error
+  return data === true
+}
+
 export function useLeaderboardQuery(editionId) {
   return useQuery({
     queryKey: [...HOD_FAN_QUERY_KEY, 'leaderboard', editionId ?? 'none'],

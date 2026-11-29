@@ -11,6 +11,7 @@ import {
   cleanPredictionKind,
   validateEntrant,
   validatePredictions,
+  validateSubscription,
   validateVote,
   cleanRedCardPick,
   FIRST_SCORER_BONUS,
@@ -289,5 +290,29 @@ describe('prediction extras', () => {
   it('keeps the bonus worth no more than the rules say', () => {
     expect(FIRST_SCORER_BONUS).toBe(3)
     expect(RED_CARD_BONUS).toBe(1)
+  })
+})
+
+describe('email alert opt-in', () => {
+  const EDITION = '66666666-6666-4666-8666-666666666666'
+
+  it('lower-cases the address so one person is one row', () => {
+    const result = validateSubscription({ editionId: EDITION, email: '  Ada@Example.COM ', potm: true })
+    expect(result.ok).toBe(true)
+    expect(result.value).toEqual({ email: 'ada@example.com', potm: true, predictions: false })
+  })
+
+  it('refuses an address it cannot mail', () => {
+    for (const email of ['', 'ada', 'ada@', 'a b@example.com', 'ada@example']) {
+      expect(validateSubscription({ editionId: EDITION, email, potm: true }).ok, email).toBe(false)
+    }
+  })
+
+  it('refuses a subscription that asks for neither alert', () => {
+    expect(validateSubscription({ editionId: EDITION, email: 'ada@example.com' }).ok).toBe(false)
+  })
+
+  it('refuses an edition that is not an id', () => {
+    expect(validateSubscription({ editionId: 'x', email: 'ada@example.com', potm: true }).ok).toBe(false)
   })
 })

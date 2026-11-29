@@ -382,6 +382,21 @@ export const SYSTEM_EMAILS = [
       sizes: { title: 22 },
     },
   },
+  {
+    id: 'hod_fan',
+    label: 'HOD Games fan alert',
+    description: 'Sent when a Player of the Match ballot opens or a prediction round is settled.',
+    design: {
+      header: { tag: '', eyebrow: 'HOD Games', style: 'plain', rule: true },
+      colors: { headerText: '#0b2417' },
+      footer: {
+        text: 'An automated alert from NAMMES Hub about the departmental HOD Games.\nYou received this because you asked to hear about votes and prediction rounds; the link in this email turns that off.',
+        showPrefs: false,
+      },
+      button: { show: true, text: 'Open HOD Games →', url: 'site:/hod-games' },
+      sizes: { title: 22 },
+    },
+  },
 ]
 
 export function systemDesign(id) {
@@ -850,6 +865,33 @@ export function academicReminderContent({ title, kind, startsAt, endsAt, note, d
   return {
     subject: `${heading} — ${lead}`,
     eyebrow: kind ? `Academic calendar · ${text(kind, 40)}` : 'Academic calendar reminder',
+    blocks,
+  }
+}
+
+/**
+ * The two HOD fan alerts. `matchLabel` is a team pair the organiser typed, so it goes through `text` like every
+ * other admin-authored string that reaches a subject line.
+ */
+export function hodFanContent({ kind, matchLabel, voteUrl }) {
+  const label = text(matchLabel, 120).trim() || 'an HOD Games fixture'
+  const voting = kind === 'potm'
+  const blocks = [
+    {
+      ...newBlock('text'),
+      text: voting
+        ? `The Player of the Match ballot is open for **${label}**. Pick the player who decided it.`
+        : `**${label}** has a final result, so the predictions on it have been scored. See where the round left you.`,
+    },
+    {
+      ...newBlock('button'),
+      text: voting ? 'Vote now →' : 'See the leaderboard →',
+      url: voting ? voteUrl : 'site:/hod-games/leaderboard',
+    },
+  ]
+  return {
+    subject: voting ? `Vote: Player of the Match — ${label}` : `Predictions settled — ${label}`,
+    eyebrow: 'HOD Games',
     blocks,
   }
 }
