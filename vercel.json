@@ -41,6 +41,10 @@
       "destination": "/api/system?action=og"
     },
     {
+      "source": "/r/hod/(.*)",
+      "destination": "/api/system?action=og&type=hod-match&match=$1"
+    },
+    {
       "source": "/api/news-image",
       "destination": "/api/system?action=news-image"
     },

@@ -9,6 +9,7 @@ const LINKS = [
   { to: '/hod-games/teams', label: 'Teams', icon: 'groups' },
   { to: '/hod-games/players', label: 'Players', icon: 'person' },
   { to: '/hod-games/awards', label: 'Awards', icon: 'military_tech' },
+  { to: '/hod-games/hall-of-fame', label: 'Hall of fame', icon: 'emoji_events' },
 ]
 
 export default function HodNav({ className = '' }) {

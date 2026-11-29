@@ -1,0 +1,61 @@
+# HOD Games — final features
+
+Status: plan. Everything deferred by the earlier HOD specs, now chosen. Branding (Archivo/Oswald)
+stays deferred by request; the site's current type stack is kept.
+
+The pieces already shipped are #224 (docx pages), #225 (ten sport layouts) and #226 (per-sport
+squad and fixture vocabulary). Two columns are not yet in the live database:
+`hod_sports.representatives` and `hod_match_segments.seats`
+(`20261129180000_hod_representatives.sql`). Everything below assumes that file has been applied.
+
+## What is being built
+
+| # | Feature | New schema | Order |
+|---|---|---|---|
+| 1 | Past editions / hall of fame | none — reads existing rows | 1 |
+| 2 | HOD share link previews | none — new action on the existing `og` handler | 2 |
+| 3 | Live vote tallies | `hod_potm_ballots.live_tally` | 3 |
+| 4 | Per-match player stats | none — `hod_match_player_stats` already exists | 4 |
+| 5 | Match photo gallery | `hod_match_photos` + storage bucket policy | 5 |
+| 6 | Ballot / result emails | `hod_notify` opt-in table | 6 |
+| 7 | Scorer and card predictions | columns on `hod_predictions` | 7 |
+| 8 | Fan accounts and comments | `hod_comments` + profiles linkage | 8 |
+| 9 | Form-to-squad signup | none — reads `form_responses`, writes `hod_players` | 9 |
+| 10 | HOD edits through the review queue | widen `apply_change_request` | 10 |
+| 11 | Four-level boards | `hod_board_games` + `hod_board_seats` | 11 |
+
+Each is its own commit on `feat/hod-finish`, and each leaves the site working on its own.
+
+## Decisions
+
+- **The hall of fame reads rows, not a snapshot.** An edition is already a row; a champion is
+  `overallRows(bundle)[0]`. No archive table, and editing a past result corrects the hall.
+- **Share previews go through `/api/og`.** `api/system.js`'s function budget is deliberate
+  (AGENTS.md), so this is a new `type` in the existing handler and `PREVIEWS` map, not a new
+  serverless entry point. A `hod-match` preview names the two levels and the score, which the
+  person sharing has already chosen to publish.
+- **A live tally is a column, not a second RPC.** `hod_potm_tally` already refuses to count
+  before `revealed_at`; it gains `or live_tally`. The default is false, so the existing rule
+  ("a visible tally steers the vote") still holds until an admin opts in per ballot.
+- **Per-match player stats are entered on the match page by an admin**, not on the desk's score
+  sheet: a goal is a stat, a score is a record, and mixing them would make the compare-and-swap
+  save a stat row too.
+- **Photos reuse the events pattern** rather than the old single `photo_url` link. The user asked
+  for the gallery the events module uses, so a fixture gets many photos and the link stays as a
+  fallback for editions that already have one.
+- **Fan comments require a real account.** Anonymous comments on a WhatsApp-linked page are a
+  moderation problem with no author to act on. Comments therefore require signing in with the
+  site's existing Supabase auth, and are moderated from the Fans tab.
+- **Prediction extras are opt-in per match.** A scorer pick on a chess match is a question with
+  no answer, so the match desk decides whether scorers/cards are asked at all.
+- **Review-queue coverage is for content edits, not scores.** Sports, teams and players go
+  through the queue; a match result stays direct, because a score waiting for approval during a
+  live match is the reason the HOD tables bypassed it in the first place.
+- **A four-level board is a separate table.** It is not `hod_matches` with four sides: the
+  existing match, table and bracket are two-sided by construction, and a four-way result needs
+  its own rows. It contributes to the overall table through the same placement points.
+
+## Verification
+
+`npm test`, `npm run lint`, `npm run build` per feature. Nothing here can be checked visually
+without a Supabase login and a seeded edition; dark mode and 390px stay unverified.

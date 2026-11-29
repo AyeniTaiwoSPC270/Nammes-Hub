@@ -84,7 +84,8 @@ async function fetchVotePage(matchId) {
 
   const ballot = ballotResult.data
   let tally = []
-  if (ballot?.revealed_at) {
+  // `hod_potm_tally` itself refuses to count before the reveal; asking early only spends a round trip.
+  if (ballot?.revealed_at || ballot?.live_tally) {
     const { data, error } = await supabase.rpc('hod_potm_tally', { p_match: matchId })
     if (error) throw error
     tally = data ?? []
@@ -355,6 +356,16 @@ export async function setBallotDeadline(matchId, closesAt) {
   const { data, error } = await supabase
     .from('hod_potm_ballots')
     .update({ closes_at: closesAt })
+    .eq('match_id', matchId)
+    .select()
+  if (error) throw error
+  return ensure(data, 'this ballot')[0]
+}
+
+export async function setBallotLiveTally(matchId, live) {
+  const { data, error } = await supabase
+    .from('hod_potm_ballots')
+    .update({ live_tally: Boolean(live) })
     .eq('match_id', matchId)
     .select()
   if (error) throw error

@@ -21,8 +21,12 @@ export default function ShareResult({ edition, sport, match, home, away, label =
       match.home_pens != null && match.away_pens != null
         ? `Penalties ${match.home_pens}–${match.away_pens}`
         : null
+    // The share points at the preview route, not the page: WhatsApp reads the tags from a server, and a
+    // plain app URL renders the same generic card for every result. A person who taps it is redirected to
+    // the match page by the same handler, so the copy carries the readable link and the crawler gets the
+    // score.
     const pageUrl =
-      typeof window === 'undefined' ? null : `${window.location.origin}/hod-games/match/${match.id}`
+      typeof window === 'undefined' ? null : `${window.location.origin}/r/hod/${match.id}`
     const summary = playedLine(match, home, away)
 
     try {

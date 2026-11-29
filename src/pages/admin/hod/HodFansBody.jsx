@@ -8,6 +8,7 @@ import {
   promoteWriteIn,
   renameEntrant,
   revealBallot,
+  setBallotLiveTally,
   savePhotoUrl,
   setBallotDeadline,
   setEntrantHidden,
@@ -101,7 +102,7 @@ function BallotCard({ ballot, match, sport, home, away, data, action }) {
             ballot.revealed_at ? 'bg-success-bg text-success' : 'bg-surface-low text-ink-muted',
           ].join(' ')}
         >
-          {ballot.revealed_at ? 'Revealed' : 'Open'}
+          {ballot.revealed_at ? 'Revealed' : ballot.live_tally ? 'Live count' : 'Open'}
         </span>
       </div>
 
@@ -199,6 +200,20 @@ function BallotCard({ ballot, match, sport, home, away, data, action }) {
           }
         >
           Save time
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          loading={action.busy === 'live'}
+          onClick={() =>
+            action.run(
+              'live',
+              () => setBallotLiveTally(match.id, !ballot.live_tally),
+              ballot.live_tally ? 'The count is hidden until the reveal again.' : 'Voters can see the count while the ballot is open.',
+            )
+          }
+        >
+          {ballot.live_tally ? 'Hide live count' : 'Show live count'}
         </Button>
         <Button
           size="sm"

@@ -30,7 +30,7 @@ function Scoreline({ match }) {
   return played ? `${formatScore(match.home_score)} – ${formatScore(match.away_score)}` : 'v'
 }
 
-function Result({ tally, nominees }) {
+function Result({ tally, nominees, live = false }) {
   const rows = tally.length > 0 ? tally : nominees.map((row) => ({ nominee_id: row.id, display_name: row.display_name, votes: 0 }))
   const top = Math.max(1, ...rows.map((row) => Number(row.votes)))
   const winner = rows[0]
@@ -43,11 +43,17 @@ function Result({ tally, nominees }) {
         </span>
         Player of the Match
       </div>
+      {live && (
+        <p className="mt-1 font-mono text-[10px] font-semibold uppercase tracking-[.06em] text-ink-muted">
+          Live count · voting still open
+        </p>
+      )}
       {winner ? (
         <>
           <p className="mt-2 text-2xl font-bold text-ink-900">{winner.display_name}</p>
           <p className="mt-1 text-sm text-ink-muted">
             {winner.votes} {Number(winner.votes) === 1 ? 'vote' : 'votes'} from the fans
+            {live ? ' so far' : ''}
           </p>
         </>
       ) : (
@@ -91,6 +97,7 @@ export default function PotmVote({ page }) {
   const [error, setError] = useState('')
 
   const revealed = Boolean(ballot?.revealed_at)
+  const live = Boolean(ballot?.live_tally) && !revealed
   const closed = !ballot || revealed || (ballot.closes_at && new Date(ballot.closes_at) <= new Date())
   const homeName = home?.name || (home ? `${home.level} Level` : 'TBD')
   const awayName = away?.name || (away ? `${away.level} Level` : 'TBD')
@@ -146,16 +153,28 @@ export default function PotmVote({ page }) {
         </p>
       </header>
 
+      {/* The ballot decides before the reveal; this only appears when the organiser switched the count on. */}
+      {live && <Result tally={tally} nominees={nominees} live />}
+
       {revealed ? (
         <Result tally={tally} nominees={nominees} />
       ) : closed ? (
         <div className="rounded-lg border border-hairline bg-surface-low px-5 py-8 text-sm text-ink-muted">
-          {ballot ? 'Voting has closed for this match. The result appears here once it is revealed.' : 'Voting has not opened for this match yet.'}
+          {ballot
+            ? live
+              ? 'Voting has closed for this match. That count is final; the winner is confirmed with the reveal.'
+              : 'Voting has closed for this match. The result appears here once it is revealed.'
+            : 'Voting has not opened for this match yet.'}
         </div>
       ) : voted ? (
         <div className="rounded-lg border border-hairline bg-surface p-5 text-sm text-ink-muted shadow-md">
           <p className="font-semibold text-ink-900">You have already voted on this match.</p>
-          <p className="mt-1">One vote per device. The result appears here when the organisers reveal it.</p>
+          <p className="mt-1">
+            One vote per device.{' '}
+            {live
+              ? 'The count above is live while the ballot stays open.'
+              : 'The result appears here when the organisers reveal it.'}
+          </p>
         </div>
       ) : nominees.length === 0 ? (
         <div className="rounded-lg border border-hairline bg-surface-low px-5 py-8 text-sm text-ink-muted">
