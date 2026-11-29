@@ -2,6 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import { SkeletonCard } from '../components/ui/Skeleton'
+import MatchComments from '../components/hod/MatchComments'
 import MatchLineups from '../components/hod/MatchLineups'
 import MatchTimeline from '../components/hod/MatchTimeline'
 import SegmentBoard from '../components/hod/SegmentBoard'
@@ -233,6 +234,8 @@ export default function HodMatch() {
               </div>
             )}
           </section>
+
+          <MatchComments matchId={matchId} />
 
           {(photosQuery.data?.length ?? 0) > 0 && (
             <section id="match-photos" className="scroll-mt-24">
