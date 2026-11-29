@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
+import { PRESETS } from '../../api/_lib/hodPresets.js'
 import { HOD_SPORT_ICONS, isHodSportIcon } from './hodSportIcons.js'
 
 // An icon the subset font was not asked to load renders as its own name in text, and the public sport
@@ -25,8 +26,14 @@ describe('HOD sport icon picker', () => {
     expect([...HOD_SPORT_ICONS].sort()).toEqual(HOD_SPORT_ICONS)
   })
 
+  it('loads the icon every preset starts a new sport on', () => {
+    for (const preset of Object.values(PRESETS)) {
+      expect(listed.has(preset.icon), `${preset.slug} starts on an unloaded icon ${preset.icon}`).toBe(true)
+    }
+  })
+
   it('rejects an icon outside the list', () => {
     expect(isHodSportIcon('sports_soccer')).toBe(true)
-    expect(isHodSportIcon('sports_esports')).toBe(false)
+    expect(isHodSportIcon('rocket_launch')).toBe(false)
   })
 })

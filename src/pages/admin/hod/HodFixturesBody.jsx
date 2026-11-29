@@ -13,6 +13,7 @@ import {
   generateFixtures,
   knockoutSize,
 } from '../../../../api/_lib/hodFormat.js'
+import { formatScore } from '../../../../api/_lib/hodPresets.js'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { formatDateTimeLocal, formatKickoff, lagosInputToIso } from '../../../lib/hodTime'
 import { Notice, Panel, SaveState, SportPicker } from './HodAdminPanels'
@@ -154,7 +155,9 @@ function FixtureRow({ match, teams, stageCount }) {
       </td>
       <td className="px-3 py-3 text-sm font-semibold text-ink-900">{home ? teamLabel(home) : 'TBD'}</td>
       <td className="px-3 py-3 text-sm tabular-nums text-ink">
-        {match.home_score != null ? `${match.home_score} – ${match.away_score}` : '—'}
+        {match.home_score != null
+          ? `${formatScore(match.home_score)} – ${formatScore(match.away_score)}`
+          : '—'}
       </td>
       <td className="px-3 py-3 text-sm font-semibold text-ink-900">{away ? teamLabel(away) : 'TBD'}</td>
       <td className="px-3 py-3 text-sm text-ink">{formatKickoff(match.starts_at)}</td>
@@ -244,7 +247,12 @@ export default function HodFixturesBody({ bundle }) {
     setError('')
     setMessage('')
     try {
-      const updated = await fillMutation.mutateAsync({ teams, format: sport.format, matches })
+      const updated = await fillMutation.mutateAsync({
+        teams,
+        format: sport.format,
+        preset: sport.preset,
+        matches,
+      })
       setMessage(updated === 0 ? 'The bracket is already up to date.' : `${updated} knockout slots filled.`)
     } catch (fillError) {
       setError(fillError.message)

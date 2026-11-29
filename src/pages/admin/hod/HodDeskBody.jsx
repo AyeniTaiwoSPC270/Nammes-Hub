@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/ui/Button'
 import { HOD_QUERY_KEY, fillBracket, saveMatchFields, saveMatchResult } from '../../../data/hod'
-import { MatchClockPanel, MatchEventPanel } from './HodMatchPanels'
+import { MatchClockPanel, MatchEventPanel, MatchSegmentsPanel } from './HodMatchPanels'
 import {
   HOD_FAN_QUERY_KEY,
   saveBallot,
@@ -11,6 +11,7 @@ import {
 } from '../../../data/hodFan'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { compareMatches } from '../../../../api/_lib/hodFormat.js'
+import { presetFor, scoreLabel } from '../../../../api/_lib/hodPresets.js'
 import { stageLabel } from '../../../lib/hodView'
 import {
   dayKeyOfMatch,
@@ -21,15 +22,15 @@ import {
 } from '../../../lib/hodTime'
 import { Notice, Panel, SportPicker } from './HodAdminPanels'
 
-function Stepper({ label, value, onChange }) {
+function Stepper({ label, value, onChange, step = 1 }) {
   const number = value === '' ? 0 : Number(value)
   return (
     <div className="flex flex-col items-center gap-1">
       <span className="sr-only">{label}</span>
       <button
         type="button"
-        aria-label={`${label} plus one`}
-        onClick={() => onChange(String(number + 1))}
+        aria-label={`${label} plus ${step}`}
+        onClick={() => onChange(String(Math.round((number + step) * 10) / 10))}
         className="flex h-11 w-11 items-center justify-center rounded-md border border-hairline bg-surface text-ink hover:bg-surface-low"
       >
         <span className="material-symbols-outlined" aria-hidden="true">
@@ -39,7 +40,8 @@ function Stepper({ label, value, onChange }) {
       <input
         type="number"
         min="0"
-        inputMode="numeric"
+        step={step}
+        inputMode="decimal"
         aria-label={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
@@ -47,9 +49,9 @@ function Stepper({ label, value, onChange }) {
       />
       <button
         type="button"
-        aria-label={`${label} minus one`}
+        aria-label={`${label} minus ${step}`}
         disabled={number <= 0}
-        onClick={() => onChange(String(Math.max(0, number - 1)))}
+        onClick={() => onChange(String(Math.max(0, Math.round((number - step) * 10) / 10)))}
         className="flex h-11 w-11 items-center justify-center rounded-md border border-hairline bg-surface text-ink hover:bg-surface-low disabled:opacity-40"
       >
         <span className="material-symbols-outlined" aria-hidden="true">
@@ -90,8 +92,12 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
     })
   }, [savedLine, match.home_score, match.away_score, match.home_pens, match.away_pens, match.status])
 
+  const preset = presetFor(sport?.preset)
   const level = scores.home !== '' && scores.away !== '' && Number(scores.home) === Number(scores.away)
-  const needsPens = level && match.stage !== 'group'
+  // Only a sport that can draw and is decided by a shootout asks for penalties. A level volleyball match is
+  // not waiting for a shootout, it is a score that has not been finished yet.
+  const needsPens = level && match.stage !== 'group' && preset.draw && ['football', 'fifa', 'efootball'].includes(preset.slug)
+  const step = preset.slug === 'chess' ? 0.5 : 1
 
   async function save(status) {
     setError('')
@@ -102,6 +108,12 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
     const awayScore = scores.away === '' ? null : Number(scores.away)
     if (status === 'final' && (homeScore === null || awayScore === null)) {
       setError('Enter both scores before marking the match final.')
+      return
+    }
+    if (status === 'final' && level && !preset.draw) {
+      setError(
+        `${preset.label} cannot end level — record the overtime or the winning ${preset.segments.label.toLowerCase()}.`,
+      )
       return
     }
     if (status === 'final' && needsPens) {
@@ -142,6 +154,7 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
           await fillBracket({
             teams,
             format: sport.format,
+            preset: sport.preset,
             matches: sportMatches.map((row) => (row.id === match.id ? rows[0] : row)),
           })
         } catch {
@@ -203,18 +216,25 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
         <div className="min-w-0 pt-2 text-right">
           <div className="text-base font-bold text-ink-900">{home ? teamLabel(home) : 'TBD'}</div>
         </div>
-        <div className="flex items-start gap-2">
-          <Stepper
-            label={`${home ? teamLabel(home) : 'Home'} score`}
-            value={scores.home}
-            onChange={(value) => setScores((previous) => ({ ...previous, home: value }))}
-          />
-          <span className="pt-4 text-lg font-bold text-ink-muted">:</span>
-          <Stepper
-            label={`${away ? teamLabel(away) : 'Away'} score`}
-            value={scores.away}
-            onChange={(value) => setScores((previous) => ({ ...previous, away: value }))}
-          />
+        <div className="flex flex-col items-center">
+          <span className="text-[10px] font-semibold uppercase tracking-[.05em] text-ink-muted">
+            {scoreLabel(preset.slug)}
+          </span>
+          <div className="flex items-start gap-2">
+            <Stepper
+              label={`${home ? teamLabel(home) : 'Home'} ${scoreLabel(preset.slug).toLowerCase()}`}
+              step={step}
+              value={scores.home}
+              onChange={(value) => setScores((previous) => ({ ...previous, home: value }))}
+            />
+            <span className="pt-4 text-lg font-bold text-ink-muted">:</span>
+            <Stepper
+              label={`${away ? teamLabel(away) : 'Away'} ${scoreLabel(preset.slug).toLowerCase()}`}
+              step={step}
+              value={scores.away}
+              onChange={(value) => setScores((previous) => ({ ...previous, away: value }))}
+            />
+          </div>
         </div>
         <div className="min-w-0 pt-2">
           <div className="text-base font-bold text-ink-900">{away ? teamLabel(away) : 'TBD'}</div>
@@ -247,6 +267,12 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
       )}
 
       <MatchClockPanel match={match} sport={sport} saving={saving} onPatch={saveClock} />
+
+      <MatchSegmentsPanel
+        match={match}
+        sport={sport}
+        onTotals={(totals) => setScores((previous) => ({ ...previous, ...totals }))}
+      />
 
       <div className="mt-3 text-xs text-ink-muted">
         {formatKickoff(match.starts_at)}

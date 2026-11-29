@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatScore } from '../../../api/_lib/hodPresets.js'
 import { matchWinner, teamLabel } from '../../../api/_lib/hodStandings.js'
 import { formatKickoff } from '../../lib/hodTime'
 import { shareResultCard } from '../../lib/hodResultCard'
@@ -67,7 +68,7 @@ export default function ShareResult({ edition, sport, match, home, away, label =
 
 function playedLine(match, home, away) {
   if (match.home_score == null || match.away_score == null) return ''
-  return `${teamLabel(home)} ${match.home_score}–${match.away_score} ${teamLabel(away)}`
+  return `${teamLabel(home)} ${formatScore(match.home_score)}–${formatScore(match.away_score)} ${teamLabel(away)}`
 }
 
 function eventName(sport, edition) {

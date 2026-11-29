@@ -75,15 +75,28 @@ function emptyRow(team) {
 }
 
 /**
- * The group (or league) table. Three points for a win, one for a draw.
+ * The group (or league) table.
  *
- * Ordering is total and stable: points, goal difference, goals for, then level ascending. Without the
- * last key two levels on identical records would swap places between requests, which would move a
- * qualification line and a bracket slot on refresh.
+ * `rules` is the sport's own scale, from `hodPresets.matchRules` — football is 3/1/0, basketball 2/1,
+ * chess 2/1/0 on match points, and volleyball pays a losing bonus point for a 2-3 set defeat. Omitting it
+ * keeps the football scale, which is what every existing caller and test means by "the table".
+ *
+ * Ordering is total and stable: points, difference, for, then level ascending. Without the last key two
+ * levels on identical records would swap places between requests, which would move a qualification line
+ * and a bracket slot on refresh.
  */
-export function groupTable({ teams = [], matches = [] } = {}) {
+export function groupTable({ teams = [], matches = [], rules } = {}) {
   const groupTeams = teams.filter((team) => (team.entry ?? 'group') === 'group')
   const rows = new Map(groupTeams.map((team) => [team.id, emptyRow(team)]))
+  const winPoints = Number.isFinite(rules?.win) ? rules.win : 3
+  const drawPoints = Number.isFinite(rules?.draw) ? rules.draw : 1
+  const lossPoints = Number.isFinite(rules?.loss) ? rules.loss : 0
+  const bonus = rules?.bonus ?? null
+
+  // A losing point is paid on the sets won in *this* defeat, never the row's cumulative total: a level that
+  // won 3-0 earlier has three sets in `gf`, and reading that would pay it a bonus for a 0-3 loss.
+  const losingPoint = (setsFor) =>
+    bonus && Number(setsFor) >= Number(bonus.minSetsFor) ? Number(bonus.points) || 0 : 0
 
   for (const match of matches) {
     if (match.stage !== 'group' || !isPlayed(match)) continue
@@ -93,29 +106,31 @@ export function groupTable({ teams = [], matches = [] } = {}) {
 
     home.played += 1
     away.played += 1
-    home.gf += match.home_score
-    home.ga += match.away_score
-    away.gf += match.away_score
-    away.ga += match.home_score
+    home.gf += Number(match.home_score)
+    home.ga += Number(match.away_score)
+    away.gf += Number(match.away_score)
+    away.ga += Number(match.home_score)
 
     if (match.home_score > match.away_score) {
       home.won += 1
       away.lost += 1
-      home.points += 3
+      home.points += winPoints
+      away.points += lossPoints + losingPoint(match.away_score)
     } else if (match.home_score < match.away_score) {
       away.won += 1
       home.lost += 1
-      away.points += 3
+      away.points += winPoints
+      home.points += lossPoints + losingPoint(match.home_score)
     } else {
       home.drawn += 1
       away.drawn += 1
-      home.points += 1
-      away.points += 1
+      home.points += drawPoints
+      away.points += drawPoints
     }
   }
 
   return [...rows.values()]
-    .map((row) => ({ ...row, gd: row.gf - row.ga }))
+    .map((row) => ({ ...row, gd: Math.round((row.gf - row.ga) * 10) / 10 }))
     .sort(
       (a, b) =>
         b.points - a.points ||

@@ -72,11 +72,52 @@ export function validateEntrant(body) {
   return { ok: true, value: { nickname, level } }
 }
 
+// ---------- Prediction shapes ----------
+// A sport decides what its card asks for. Football, basketball, volleyball and scrabble are a scoreline;
+// chess is win, draw or lose; ludo and athletics only have a winner. `winner` differs from `outcome` in
+// exactly one way: it has no draw button, because those games cannot end level.
+export const PREDICTION_KINDS = ['score', 'outcome', 'winner']
+
+/** Unknown values fall back to the scoreline, which is the column default in the database. */
+export function cleanPredictionKind(value) {
+  return PREDICTION_KINDS.includes(value) ? value : 'score'
+}
+
+/** New sports start on the shape their game actually has; the admin can still pick another. */
+export function defaultPredictionKind(slug) {
+  if (slug === 'chess') return 'outcome'
+  if (slug === 'ludo' || slug === 'athletics') return 'winner'
+  return 'score'
+}
+
+export function allowsDraw(kind) {
+  return cleanPredictionKind(kind) !== 'winner'
+}
+
+export const PICK_LABELS = { home: 'Home win', draw: 'Draw', away: 'Away win' }
+
+/** The result a finished scoreline stands for, in the same words a pick is stored in. */
+export function resultPick(homeScore, awayScore) {
+  // `Number(null)` is 0, which would read an unplayed match as a draw.
+  if (homeScore === null || homeScore === undefined || awayScore === null || awayScore === undefined) return null
+  const home = Number(homeScore)
+  const away = Number(awayScore)
+  // Finite, not integer: a chess tie is 3.5-1.5 and still stands for a win. `Number(null)` is 0, so the
+  // null check above has to come first, which it does.
+  if (!Number.isFinite(home) || !Number.isFinite(away)) return null
+  if (home > away) return 'home'
+  if (home < away) return 'away'
+  return 'draw'
+}
+
 /**
  * A whole card at once. It is validated in full before anything is written: a half-saved batch is
  * worse than a refusal, because the student cannot tell which picks landed.
+ *
+ * `kindByMatch` is a Map (or object) of matchId to the sport's prediction shape. Without it every pick
+ * is read as a scoreline, which is what a caller with no sport in hand can honestly assume.
  */
-export function validatePredictions(list) {
+export function validatePredictions(list, kindByMatch = null) {
   if (!Array.isArray(list) || list.length === 0) {
     return { ok: false, error: 'Enter at least one prediction.' }
   }
@@ -90,6 +131,21 @@ export function validatePredictions(list) {
     if (!isUuid(entry?.matchId)) return { ok: false, error: 'A fixture could not be read.' }
     if (seen.has(entry.matchId)) return { ok: false, error: 'That fixture appears twice.' }
     seen.add(entry.matchId)
+
+    const kind = cleanPredictionKind(
+      kindByMatch instanceof Map ? kindByMatch.get(entry.matchId) : kindByMatch?.[entry.matchId],
+    )
+    if (kind !== 'score') {
+      const pick = entry.pick
+      if (!Object.hasOwn(PICK_LABELS, pick)) {
+        return { ok: false, error: 'Pick a winner for this sport.' }
+      }
+      if (kind === 'winner' && pick === 'draw') {
+        return { ok: false, error: 'This sport cannot end in a draw.' }
+      }
+      rows.push({ matchId: entry.matchId, pick })
+      continue
+    }
 
     const home = Number(entry.homeScore)
     const away = Number(entry.awayScore)
@@ -106,19 +162,35 @@ export function isDeviceHash(value) {
   return typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
 }
 
-// Mirrors `hod_prediction_points` in 20261129130000_hod_fan_engagement.sql, which is what the leaderboard
+// Mirrors `hod_prediction_points` in 20261129150000_hod_prediction_kind.sql, which is what the leaderboard
 // scores with. The prediction page needs the same answer per row and cannot call a set-returning RPC for it,
-// so the rule is written once in JS and pinned to the SQL by a test rather than left to drift.
-export const PREDICTION_EXACT_POINTS = 5
-export const PREDICTION_RESULT_POINTS = 2
+// so the rule is written once in JS and pinned to the SQL by a test rather than left to drift. A sport with
+// no scoreline pays the exact line for the right pick, because there is nothing closer to be right about.
+// The document the organisers work from says 3 for the exact score and 1 for the right result.
+export const PREDICTION_EXACT_POINTS = 3
+export const PREDICTION_RESULT_POINTS = 1
 
-export function predictionPoints(prediction, actual) {
+export function predictionPoints(prediction, actual, kind = 'score') {
+  // `Number(null)` is 0, so an unplayed match would read as a 0-0 draw and pay every draw pick. The absence
+  // has to be checked before the conversion, not after it.
+  const rawHome = actual?.homeScore ?? actual?.home_score
+  const rawAway = actual?.awayScore ?? actual?.away_score
+  const missing = (value) => value === null || value === undefined || value === ''
+  const realHome = missing(rawHome) ? NaN : Number(rawHome)
+  const realAway = missing(rawAway) ? NaN : Number(rawAway)
+
+  if (cleanPredictionKind(kind) !== 'score') {
+    const realPick = resultPick(realHome, realAway)
+    const pick = prediction?.pick
+    if (!realPick || !Object.hasOwn(PICK_LABELS, pick)) return null
+    return pick === realPick ? PREDICTION_EXACT_POINTS : 0
+  }
+
   const pickHome = Number(prediction?.homeScore ?? prediction?.home_score)
   const pickAway = Number(prediction?.awayScore ?? prediction?.away_score)
-  const realHome = Number(actual?.homeScore ?? actual?.home_score)
-  const realAway = Number(actual?.awayScore ?? actual?.away_score)
-  const all = [pickHome, pickAway, realHome, realAway]
-  if (!all.every((value) => Number.isInteger(value))) return null
+  // A prediction is a whole number (the card accepts nothing else); the recorded result may be fractional.
+  if (![pickHome, pickAway].every((value) => Number.isInteger(value))) return null
+  if (![realHome, realAway].every((value) => Number.isFinite(value))) return null
 
   if (pickHome === realHome && pickAway === realAway) return PREDICTION_EXACT_POINTS
   if (Math.sign(pickHome - pickAway) === Math.sign(realHome - realAway)) return PREDICTION_RESULT_POINTS

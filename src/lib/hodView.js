@@ -4,6 +4,7 @@
 
 import { applyResults, describeFormat } from '../../api/_lib/hodFormat.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
+import { formatScore, matchRules, presetFor } from '../../api/_lib/hodPresets.js'
 import { LEVELS, overallTable, teamLabel } from '../../api/_lib/hodStandings.js'
 import { formatKickoff } from './hodTime'
 
@@ -33,12 +34,19 @@ export function placementsForSport(bundle, sportId) {
   return (bundle?.placements ?? []).filter((row) => row.sport_id === sportId)
 }
 
+/** The sport's shape (halves, boards, sets, maps…), falling back to football for an older row. */
+export function sportPreset(sport) {
+  return presetFor(sport?.preset)
+}
+
 export function sportResults(bundle, sport) {
   return applyResults({
     teams: teamsForSport(bundle, sport.id),
     format: sport.format,
     matches: matchesForSport(bundle, sport.id),
     placements: placementsForSport(bundle, sport.id),
+    // The page's table and the bracket's qualifiers read the same scale, whichever sport this is.
+    rules: matchRules(sport?.preset),
   })
 }
 
@@ -141,7 +149,8 @@ export function matchScoreLine(match) {
   const pens = match.home_pens != null && match.away_pens != null
     ? ` (${match.home_pens}–${match.away_pens} pens)`
     : ''
-  return `${match.home_score} – ${match.away_score}${pens}`
+  // Chess is 3.5-1.5, so the scoreline goes through the one formatter rather than printing the raw number.
+  return `${formatScore(match.home_score)} – ${formatScore(match.away_score)}${pens}`
 }
 
 export function matchKickoffLine(match) {
