@@ -1,6 +1,6 @@
 # HOD Games — final features
 
-Status: plan. Everything deferred by the earlier HOD specs, now chosen. Branding (Archivo/Oswald)
+Status: in progress. Items 1–5 are built on `feat/hod-finish`; 6–11 remain. Branding (Archivo/Oswald)
 stays deferred by request; the site's current type stack is kept.
 
 The pieces already shipped are #224 (docx pages), #225 (ten sport layouts) and #226 (per-sport
@@ -23,6 +23,19 @@ squad and fixture vocabulary). Two columns are not yet in the live database:
 | 9 | Form-to-squad signup | none — reads `form_responses`, writes `hod_players` | 9 |
 | 10 | HOD edits through the review queue | widen `apply_change_request` | 10 |
 | 11 | Four-level boards | `hod_board_games` + `hod_board_seats` | 11 |
+
+Built so far, with what each one changed:
+
+- **1 Hall of fame** — `src/pages/HodHallOfFame.jsx`, `src/lib/hodHall.js` (+ test), route and nav link.
+- **2 Share previews** — a `hod-match` type on `api/_lib/handlers/og.js`, the `/r/hod/<id>` rewrite in
+  `vercel.json`, and `ShareResult` points at it. No new serverless entry point.
+- **3 Live tallies** — `20261129190000_hod_live_tally.sql` (+ rollback), a per-ballot switch on the Fans
+  tab, and a live count on the vote page before the reveal.
+- **4 Per-match player stats** — `api/_lib/hodPlayerStats.js` (+ test) defines the fields per preset; the
+  desk writes a line, the match page prints it under the lineup. Chess and ludo have none by design.
+- **5 Match gallery** — `20261129200000_hod_match_photos.sql` (+ rollback), `src/data/hodPhotos.js`, upload
+  and delete on the desk, a grid on the match page. Files reuse the `event-gallery` bucket under
+  `hod/<matchId>/`, so there is no second set of storage policies.
 
 Each is its own commit on `feat/hod-finish`, and each leaves the site working on its own.
 
