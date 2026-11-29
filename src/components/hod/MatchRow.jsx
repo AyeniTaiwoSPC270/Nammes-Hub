@@ -1,16 +1,32 @@
 import { Link } from 'react-router-dom'
 import { StatusPill, TeamName } from './HodPrimitives'
-import { formatScore } from '../../../api/_lib/hodPresets.js'
+import { formatScore, startLabel } from '../../../api/_lib/hodPresets.js'
 import { formatKickoff } from '../../lib/hodTime'
 import { useScoreFlash } from '../../lib/useScoreFlash'
 
-function GoalTag() {
+// What a new score is called in this sport. A chess board is not a goal, and a row that says so is a row
+// that tells the visitor this page was written for football.
+const FLASH_TAGS = {
+  football: { icon: 'sports_soccer', label: 'Goal' },
+  fifa: { icon: 'sports_soccer', label: 'Goal' },
+  efootball: { icon: 'sports_soccer', label: 'Goal' },
+  basketball: { icon: 'sports_basketball', label: 'Basket' },
+  volleyball: { icon: 'sports_volleyball', label: 'Point' },
+  chess: { icon: 'strategy', label: 'Board' },
+  scrabble: { icon: 'spellcheck', label: 'Word' },
+  ludo: { icon: 'casino', label: 'Roll' },
+  cod: { icon: 'military_tech', label: 'Map' },
+  athletics: { icon: 'directions_run', label: 'Mark' },
+}
+
+function ScoreTag({ sport }) {
+  const tag = FLASH_TAGS[sport?.preset] ?? FLASH_TAGS.football
   return (
     <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-orange-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[.08em] text-orange-600">
       <span className="material-symbols-outlined text-xs" aria-hidden="true">
-        sports_soccer
+        {tag.icon}
       </span>
-      Goal
+      {tag.label}
     </span>
   )
 }
@@ -26,6 +42,7 @@ export default function MatchRow({
   match,
   home,
   away,
+  sport,
   stageText,
   share,
   potm,
@@ -45,7 +62,7 @@ export default function MatchRow({
     <div className="mt-3 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
       <div className="min-w-0 text-right text-sm font-semibold text-ink-900 sm:text-base">
         <TeamName team={home} className="block truncate" />
-        {flash === 'home' && <GoalTag />}
+        {flash === 'home' && <ScoreTag sport={sport} />}
       </div>
       <div
         className={[
@@ -57,7 +74,7 @@ export default function MatchRow({
       </div>
       <div className="min-w-0 text-sm font-semibold text-ink-900 sm:text-base">
         <TeamName team={away} className="block truncate" />
-        {flash === 'away' && <GoalTag />}
+        {flash === 'away' && <ScoreTag sport={sport} />}
       </div>
     </div>
   )
@@ -103,7 +120,7 @@ export default function MatchRow({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
         <span>
-          {formatKickoff(match.starts_at)}
+          {formatKickoff(match.starts_at, startLabel(sport?.preset))}
           {match.venue ? ` · ${match.venue}` : ''}
         </span>
         <span className="flex flex-wrap items-center gap-3">

@@ -11,7 +11,7 @@ import { useHodEditionQuery, useHodFlag, useMatchEventsQuery, useMatchSegmentsQu
 import { useHodFanFlag, usePotmWinnersQuery, useVotePageQuery } from '../data/hodFan'
 import { clockState } from '../../api/_lib/hodClock.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
-import { formatScore, segmentPlural } from '../../api/_lib/hodPresets.js'
+import { formatScore, segmentPlural, startLabel } from '../../api/_lib/hodPresets.js'
 import { teamLabel } from '../../api/_lib/hodStandings.js'
 import { formatKickoff } from '../lib/hodTime'
 import { sportPreset, stageLabel } from '../lib/hodView'
@@ -195,7 +195,7 @@ export default function HodMatch() {
 
           <section>
             <SectionHeading title="Lineups" note="The squads registered for this sport." />
-            <MatchLineups home={home} away={away} />
+            <MatchLineups home={home} away={away} sport={sport} />
           </section>
 
           <section>
@@ -222,7 +222,9 @@ export default function HodMatch() {
               <InfoRow label="Stage">
                 {match.stage === 'third' ? 'Third-place match' : stageLabel(match.stage, match.slot)}
               </InfoRow>
-              <InfoRow label="Kick-off">{formatKickoff(match.starts_at)}</InfoRow>
+              <InfoRow label={startLabel(sport?.preset)}>
+                {formatKickoff(match.starts_at, startLabel(sport?.preset))}
+              </InfoRow>
               <InfoRow label="Venue">{match.venue || 'Not set'}</InfoRow>
               {liveClock?.enabled && (
                 <InfoRow label="Clock">

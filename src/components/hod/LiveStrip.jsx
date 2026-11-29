@@ -41,6 +41,7 @@ export default function LiveStrip({ matches, teamsById, sportsById, potmByMatch,
                 match={match}
                 home={home}
                 away={away}
+                sport={sport}
                 stageText={`${sport?.name ?? 'Match'} · ${stageLabel(match.stage, match.slot)}`}
                 clockLabel={clockState({ match, sport }).shortLabel}
                 matchTo={`/hod-games/match/${match.id}`}

@@ -129,7 +129,7 @@ export default function HodEditionBody({ bundle, onSelectEdition }) {
 
       <Panel
         title={edition ? 'Edition details' : 'Create the edition'}
-        description="Dates are calendar days. Kick-off times are entered per fixture."
+        description="Dates are calendar days. Match times are entered per fixture."
         actions={
           edition && (
             <div className="flex flex-wrap gap-2">

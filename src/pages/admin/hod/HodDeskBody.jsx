@@ -516,7 +516,7 @@ export default function HodDeskBody({ bundle }) {
       )}
 
       {undated.length > 0 && (
-        <Panel title="No kick-off time" description="Give these a time on the Fixtures tab, or score them here.">
+        <Panel title="No start time" description="Give these a time on the Fixtures tab, or score them here.">
           <div className="grid gap-4 lg:grid-cols-2">
             {undated.map((match) => {
               const sport = sports.find((row) => row.id === match.sport_id)

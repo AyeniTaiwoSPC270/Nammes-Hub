@@ -389,6 +389,74 @@ export function representativeLabel(value) {
   return 'Player'
 }
 
+/** '5 players', '5 boards', '2 reps' — the noun a squad count is printed with. */
+export function representativeNoun(value, count = 2) {
+  const label = representativeLabel(value).toLowerCase()
+  return Number(count) === 1 ? label : `${label}s`
+}
+
+/**
+ * The columns a squad card shows. Football's No./Position/Captain trio is not every sport's: a chess level
+ * fields boards, a scrabble level reps, and athletics has events rather than positions. The form hides a
+ * field the sport cannot fill, and the list stops printing a jersey number a board game never had.
+ */
+export function squadFields(value) {
+  const slug = cleanPreset(value)
+  switch (slug) {
+    case 'football':
+      return { number: 'No.', role: 'Position', rolePlaceholder: 'Goalkeeper', captain: true }
+    case 'basketball':
+      return { number: 'No.', role: 'Position', rolePlaceholder: 'Point guard', captain: true }
+    case 'volleyball':
+      return { number: 'No.', role: 'Position', rolePlaceholder: 'Setter', captain: true }
+    // One gamer a level: there is no position to name and nobody to make captain.
+    case 'fifa':
+    case 'efootball':
+      return { number: 'No.', role: null, rolePlaceholder: '', captain: false }
+    case 'cod':
+      return { number: null, role: 'Role', rolePlaceholder: 'Slayer', captain: true }
+    case 'chess':
+      return { number: 'Board', role: null, rolePlaceholder: '', captain: false }
+    case 'athletics':
+      return { number: null, role: 'Event', rolePlaceholder: '100m', captain: false }
+    default:
+      // Scrabble and ludo field reps at a table, not a numbered team.
+      return { number: null, role: null, rolePlaceholder: '', captain: false }
+  }
+}
+
+/** '#7' for a team sheet, 'Board 2' for a chess level, nothing where the sport has no numbers. */
+export function squadNumber(value, number) {
+  const n = Number(number)
+  if (!Number.isInteger(n) || n < 1) return null
+  const label = squadFields(value).number
+  if (label === 'Board') return `Board ${n}`
+  if (label === 'No.') return `#${n}`
+  return null
+}
+
+/**
+ * What a match's start time is called: "Kick-off", "Tip-off", "Start". A chess board and a scrabble
+ * table do not kick off, and the fixture screens were saying they did.
+ */
+export function startLabel(value) {
+  const slug = cleanPreset(value)
+  if (slug === 'football' || slug === 'fifa' || slug === 'efootball') return 'Kick-off'
+  if (slug === 'basketball') return 'Tip-off'
+  return 'Start'
+}
+
+/** The venue example a new fixture's box is filled with, so chess is not promised a pitch. */
+export function venuePlaceholder(value) {
+  const slug = cleanPreset(value)
+  if (slug === 'football' || slug === 'fifa' || slug === 'efootball') return 'Pitch A'
+  if (slug === 'basketball' || slug === 'volleyball') return 'Court A'
+  if (slug === 'chess' || slug === 'scrabble' || slug === 'ludo') return 'Table 3'
+  if (slug === 'cod') return 'Server'
+  if (slug === 'athletics') return 'Track'
+  return 'Venue'
+}
+
 /** One line in the sport's own vocabulary, for the card on the hub. */
 export function presetSummary(value) {
   const preset = presetFor(value)
