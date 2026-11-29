@@ -2,12 +2,21 @@ import { useState } from 'react'
 import Button from '../../../components/ui/Button'
 import {
   useDeleteMatchEventMutation,
+  useDeletePlayerStatsMutation,
   useMatchEventsQuery,
+  useMatchPlayerStatsQuery,
   useSaveMatchEventMutation,
+  useSavePlayerStatsMutation,
 } from '../../../data/hod'
+import {
+  cleanPlayerStats,
+  playerStatFields,
+  playerStatLine,
+} from '../../../../api/_lib/hodPlayerStats.js'
 import { clockState, nextPeriodPatch, pausePatch, resetClockPatch, startPatch } from '../../../../api/_lib/hodClock.js'
 import { HOD_EVENT_KINDS } from '../../../lib/hodEvents'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
+import { cleanPreset } from '../../../../api/_lib/hodPresets.js'
 import { useNow } from '../../../lib/useNow'
 
 /**
@@ -280,10 +289,162 @@ export function MatchEventPanel({ match, sport, teams }) {
                   onClick={() => removeEvent(event.id)}
                   className="shrink-0 text-xs font-semibold text-danger hover:underline"
                 >
-                  Remove
+                                    Remove
                 </button>
               </li>
             ))}
+          </ul>
+        )}
+      </div>
+    </details>
+  )
+}
+
+/**
+ * Per-player counts for one match. Separate from the score sheet on purpose: a goal is a stat and the score
+ * is the record, and the score already goes through a compare-and-swap. A stat line is a tally a person
+ * corrects at their leisure, so it saves on its own and cannot move a result.
+ */
+export function MatchPlayerStatsPanel({ match, sport, teams }) {
+  const preset = cleanPreset(sport?.preset)
+  const fields = playerStatFields(preset)
+  const query = useMatchPlayerStatsQuery(match.id)
+  const saveMutation = useSavePlayerStatsMutation()
+  const removeMutation = useDeletePlayerStatsMutation()
+  const [playerId, setPlayerId] = useState('')
+  const [values, setValues] = useState({})
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const sides = [match.home_team_id, match.away_team_id].filter(Boolean)
+  const squad = teams.filter((team) => sides.includes(team.id))
+  const playersById = new Map(squad.flatMap((team) => (team.players ?? []).map((player) => [player.id, player])))
+  const rows = query.data ?? []
+  const rowFor = (id) => rows.find((row) => row.player_id === id) ?? null
+
+  if (fields.length === 0) {
+    return (
+      <p className="mt-3 rounded-md border border-hairline bg-surface-low px-3 py-2 text-xs text-ink-muted">
+        {sport?.name ?? 'This sport'} records no per-player counts — its result is the board or the
+        finishing order, which the segment sheet already holds.
+      </p>
+    )
+  }
+
+  function pick(id) {
+    setPlayerId(id)
+    setError('')
+    const existing = rowFor(id)
+    const next = {}
+    for (const field of fields) next[field.key] = existing?.stats?.[field.key] ?? ''
+    setValues(next)
+  }
+
+  async function save() {
+    if (!playerId) {
+      setError('Pick a player first.')
+      return
+    }
+    setError('')
+    setSaving(true)
+    try {
+      const stats = cleanPlayerStats(values, preset)
+      const existing = rowFor(playerId)
+      if (Object.keys(stats).length === 0) {
+        if (existing) await removeMutation.mutateAsync(existing.id)
+      } else {
+        await saveMutation.mutateAsync({ id: existing?.id ?? null, matchId: match.id, playerId, stats })
+      }
+      setPlayerId('')
+      setValues({})
+    } catch (saveError) {
+      setError(saveError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <details className="mt-3 border-t border-hairline pt-3">
+      <summary className="cursor-pointer text-sm font-semibold text-brand">
+        Player stats {rows.length > 0 ? `(${rows.length})` : ''}
+      </summary>
+
+      <div className="mt-3 flex flex-col gap-2">
+        <select
+          value={playerId}
+          onChange={(event) => pick(event.target.value)}
+          className="min-h-10 rounded-md border border-hairline bg-surface px-2.5 py-1.5 text-sm text-ink"
+          aria-label="Player"
+        >
+          <option value="">Add a player’s line…</option>
+          {squad.map((team) => (
+            <optgroup key={team.id} label={teamLabel(team)}>
+              {(team.players ?? []).map((player) => (
+                <option key={player.id} value={player.id}>
+                  {player.full_name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+
+        {playerId && (
+          <>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {fields.map((field) => (
+                <label key={field.key} className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-ink-muted">{field.label}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    max="99"
+                    inputMode="numeric"
+                    value={values[field.key] ?? ''}
+                    onChange={(event) =>
+                      setValues((previous) => ({ ...previous, [field.key]: event.target.value }))
+                    }
+                    className="h-10 w-20 rounded-md border border-hairline bg-surface text-center text-sm font-bold text-ink-900"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="flex items-center gap-3">
+              <Button size="sm" variant="secondary" loading={saving} onClick={save}>
+                Save line
+              </Button>
+              <span className="text-xs text-ink-muted">Emptying every box removes the line.</span>
+            </div>
+          </>
+        )}
+
+        {error && <p className="text-sm text-danger">{error}</p>}
+
+        {rows.length > 0 && (
+          <ul className="mt-1 divide-y divide-hairline">
+            {rows.map((row) => {
+              const player = playersById.get(row.player_id)
+              const line = playerStatLine(row.stats, preset)
+              if (!player || line.length === 0) return null
+              return (
+                <li key={row.id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
+                  <span className="min-w-0 truncate">
+                    <span className="font-semibold text-ink-900">{player.full_name}</span>
+                    <span className="text-ink-muted">
+                      {' '}
+                      · {line.map((entry) => `${entry.label} ${entry.value}`).join(' · ')}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeMutation.mutate(row.id)}
+                    className="shrink-0 text-xs font-semibold text-danger hover:underline"
+                  >
+                    Remove
+                  </button>
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>

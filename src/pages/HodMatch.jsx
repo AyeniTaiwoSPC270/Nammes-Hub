@@ -7,7 +7,13 @@ import MatchTimeline from '../components/hod/MatchTimeline'
 import SegmentBoard from '../components/hod/SegmentBoard'
 import ShareResult from '../components/hod/ShareResult'
 import { BackLink, Eyebrow, SectionHeading, StatusPill } from '../components/hod/HodPrimitives'
-import { useHodEditionQuery, useHodFlag, useMatchEventsQuery, useMatchSegmentsQuery } from '../data/hod'
+import {
+  useHodEditionQuery,
+  useHodFlag,
+  useMatchEventsQuery,
+  useMatchPlayerStatsQuery,
+  useMatchSegmentsQuery,
+} from '../data/hod'
 import { useHodFanFlag, usePotmWinnersQuery, useVotePageQuery } from '../data/hodFan'
 import { clockState } from '../../api/_lib/hodClock.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
@@ -33,6 +39,7 @@ export default function HodMatch() {
   const query = useHodEditionQuery()
   const eventsQuery = useMatchEventsQuery(matchId)
   const segmentsQuery = useMatchSegmentsQuery(matchId)
+  const statsQuery = useMatchPlayerStatsQuery(matchId)
   const voteQuery = useVotePageQuery(fanEnabled ? matchId : null)
   const winnersQuery = usePotmWinnersQuery(fanEnabled ? query.data?.edition?.id : null)
 
@@ -195,7 +202,7 @@ export default function HodMatch() {
 
           <section>
             <SectionHeading title="Lineups" note="The squads registered for this sport." />
-            <MatchLineups home={home} away={away} sport={sport} />
+            <MatchLineups home={home} away={away} sport={sport} stats={statsQuery.data ?? []} />
           </section>
 
           <section>

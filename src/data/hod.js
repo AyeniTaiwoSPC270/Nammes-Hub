@@ -392,6 +392,49 @@ async function fetchMatchEvents(matchId) {
   return data ?? []
 }
 
+/** Every per-player stat row for one match. Whole-match rows only: a segment row is a period's slice. */
+export function useMatchPlayerStatsQuery(matchId) {
+  return useQuery({
+    queryKey: [...HOD_QUERY_KEY, 'player-stats', matchId ?? 'none'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('hod_match_player_stats')
+        .select('*')
+        .eq('match_id', matchId)
+        .is('segment_no', null)
+      if (error) throw error
+      return data ?? []
+    },
+    enabled: Boolean(matchId),
+  })
+}
+
+/**
+ * One player's line for one match.
+ *
+ * Not an upsert: the table's uniqueness is two partial indexes (null segment vs numbered segment), and
+ * PostgREST can only name a constraint as an upsert arbiter. So an existing row is updated by id and a new
+ * one is inserted; the index still refuses a second whole-match row for the same player.
+ */
+export async function savePlayerStats({ id = null, matchId, playerId, stats }) {
+  const query = id
+    ? supabase.from('hod_match_player_stats').update({ stats }).eq('id', id).select()
+    : supabase
+        .from('hod_match_player_stats')
+        .insert({ match_id: matchId, player_id: playerId, segment_no: null, stats })
+        .select()
+  const { data, error } = await query
+  if (error) throw error
+  return (data ?? [])[0] ?? null
+}
+
+export async function deletePlayerStats(id) {
+  await unwrap(supabase.from('hod_match_player_stats').delete().eq('id', id).select(), 'these player stats')
+}
+
+export const useSavePlayerStatsMutation = () => useHodMutation(savePlayerStats)
+export const useDeletePlayerStatsMutation = () => useHodMutation(deletePlayerStats)
+
 export function useMatchEventsQuery(matchId) {
   return useQuery({
     queryKey: [...HOD_QUERY_KEY, 'events', matchId ?? 'none'],
