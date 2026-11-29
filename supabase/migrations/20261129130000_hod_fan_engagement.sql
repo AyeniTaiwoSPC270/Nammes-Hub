@@ -196,8 +196,11 @@ as $$
   order by n.match_id, count(v.id) desc, n.sort, n.display_name
 $$;
 
+-- `position` is quoted throughout: it is a keyword, so Postgres reads a bare one in a column
+-- definition as the POSITION(...) function and the whole migration fails to parse. The name itself is
+-- kept because the leaderboard pages read `row.position` off the returned JSON.
 create or replace function public.hod_leaderboard(p_edition uuid)
-returns table (nickname text, level smallint, points int, exacts int, played int, position int)
+returns table (nickname text, level smallint, points int, exacts int, played int, "position" int)
 language sql
 stable
 security definer
@@ -233,7 +236,7 @@ as $$
   )
   select
     nickname, level, points, exacts, played,
-    (row_number() over (order by points desc, exacts desc, created_at asc))::int as position
+    (row_number() over (order by points desc, exacts desc, created_at asc))::int as "position"
   from totals
   order by points desc, exacts desc, created_at asc
 $$;
@@ -242,7 +245,7 @@ $$;
 -- separate from hod_leaderboard because that function's shape is the public board; the device hash
 -- is the only way to name "me" without an account.
 create or replace function public.hod_my_leaderboard(p_edition uuid, p_device_hash text)
-returns table (nickname text, level smallint, points int, exacts int, played int, position int)
+returns table (nickname text, level smallint, points int, exacts int, played int, "position" int)
 language sql
 stable
 security definer
@@ -274,10 +277,10 @@ as $$
     group by e.id
   ),
   ranked as (
-    select *, (row_number() over (order by points desc, exacts desc, created_at asc))::int as position
+    select *, (row_number() over (order by points desc, exacts desc, created_at asc))::int as "position"
     from totals
   )
-  select nickname, level, points, exacts, played, position
+  select nickname, level, points, exacts, played, "position"
   from ranked
   where device_hash = p_device_hash
 $$;

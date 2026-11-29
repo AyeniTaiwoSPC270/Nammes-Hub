@@ -136,7 +136,7 @@ Unique `(entrant_id, match_id)`: one prediction per fixture, editable until lock
 - **`hod_potm_winners(p_edition uuid)`** → `(match_id, display_name, votes)`, the winning name per revealed
   match, so a fixture row can print `POTM · …` without a tally call per row. Gated the same way.
 - **`hod_leaderboard(p_edition uuid)`** → `(nickname text, level smallint, points int, exacts int,
-  played int, position int)` for non-hidden entrants, ordered points, exacts, earliest entry. Gated on
+  played int, "position" int)` for non-hidden entrants, ordered points, exacts, earliest entry. Gated on
   `hod_fan`, except for an admin (the Fans tab still needs the board when the public switch is off).
   Predictions are never returned. Execute is granted to `anon` and `authenticated`.
 - **`hod_my_leaderboard(p_edition uuid, p_device_hash text)`** → the reader's own leaderboard row, so the
