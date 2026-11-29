@@ -8,8 +8,11 @@ import {
   PRESETS,
   PRESET_SLUGS,
   cleanPreset,
+  cleanRepresentatives,
+  defaultRepresentatives,
   presetClock,
   presetFor,
+  representativeLabel,
 } from '../../../../api/_lib/hodPresets.js'
 import { DEFAULT_SPORT_ICON, HOD_SPORT_ICONS } from '../../../lib/hodSportIcons'
 import { Notice, Panel, SaveState, Segmented } from './HodAdminPanels'
@@ -45,6 +48,7 @@ function blankForm(sport) {
       clock_periods: 0,
       clock_minutes: 0,
       prediction_kind: 'score',
+      representatives: defaultRepresentatives('football'),
     }
   }
   const format = sport.format || {}
@@ -59,6 +63,7 @@ function blankForm(sport) {
     clock_periods: sport.clock_periods ?? 0,
     clock_minutes: sport.clock_minutes ?? 0,
     prediction_kind: cleanPredictionKind(sport.prediction_kind),
+    representatives: cleanRepresentatives(sport.representatives, defaultRepresentatives(sport.preset)),
   }
 }
 
@@ -122,6 +127,9 @@ export default function HodSportsBody({ bundle }) {
       preset: preset.slug,
       icon: editing ? previous.icon : preset.icon,
       prediction_kind: editing ? previous.prediction_kind : preset.prediction,
+      // The count follows the preset only on a new sport: changing the preset on a live sport must not quietly
+      // reseat a level the admin already set.
+      ...(editing ? {} : { representatives: defaultRepresentatives(slug) }),
       ...(editing ? {} : { clock_periods: presetClock(slug).periods, clock_minutes: presetClock(slug).minutes }),
     }))
   }
@@ -153,6 +161,7 @@ export default function HodSportsBody({ bundle }) {
         clock_periods: Number(form.clock_periods) || 0,
         clock_minutes: Number(form.clock_minutes) || 0,
         prediction_kind: cleanPredictionKind(form.prediction_kind),
+        representatives: cleanRepresentatives(form.representatives, defaultRepresentatives(form.preset)),
       })
       setMessage(editing ? 'Sport saved.' : 'Sport added. Set up its squads next.')
       setEditingId(null)
@@ -359,6 +368,14 @@ export default function HodSportsBody({ bundle }) {
                 helper="Football 45, basketball 10. Ignored when the period count is 0."
               />
             </div>
+
+            <FormField
+              label={`${representativeLabel(form.preset)}s a level`}
+              type="number"
+              value={form.representatives}
+              onChange={(event) => setField('representatives', event.target.value)}
+              helper="How many people one level fields. It is a count, not a roster — the names live on the Squads tab, and a seat with no name yet shows as Rep 1."
+            />
 
             <FormField
               label="Order"

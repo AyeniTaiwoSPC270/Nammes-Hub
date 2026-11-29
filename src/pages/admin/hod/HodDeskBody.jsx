@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/ui/Button'
 import { HOD_QUERY_KEY, fillBracket, saveMatchFields, saveMatchResult } from '../../../data/hod'
-import { MatchClockPanel, MatchEventPanel, MatchSegmentsPanel } from './HodMatchPanels'
+import { MatchClockPanel, MatchEventPanel } from './HodMatchPanels'
+import MatchSegmentSheet from './MatchSegmentSheet'
 import {
   HOD_FAN_QUERY_KEY,
   saveBallot,
@@ -268,9 +269,10 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
 
       <MatchClockPanel match={match} sport={sport} saving={saving} onPatch={saveClock} />
 
-      <MatchSegmentsPanel
+      <MatchSegmentSheet
         match={match}
         sport={sport}
+        teams={teams}
         onTotals={(totals) => setScores((previous) => ({ ...previous, ...totals }))}
       />
 

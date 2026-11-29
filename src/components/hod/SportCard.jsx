@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { presetSummary } from '../../../api/_lib/hodPresets.js'
 
 const toneClass = {
   live: 'text-orange-600 font-semibold',
@@ -22,6 +23,8 @@ export default function SportCard({ sport, status }) {
         <span className={['mt-0.5 block text-sm', toneClass[status.tone] ?? toneClass.pending].join(' ')}>
           {status.label}
         </span>
+        {/* In the sport's own vocabulary: "Best of 5", "5 boards a level", "Two legs". */}
+        <span className="mt-0.5 block text-xs text-ink-muted">{presetSummary(sport.preset)}</span>
       </span>
       <span
         className="material-symbols-outlined text-lg text-hairline transition-colors group-hover:text-brand"

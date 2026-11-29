@@ -37,6 +37,7 @@ export const PRESETS = {
   football: {
     slug: 'football',
     label: 'Football',
+    representatives: 11,
     icon: 'sports_soccer',
     segments: { label: 'Half', count: 2, max: 4, bestOf: null, target: null, lastTarget: null },
     total: 'sum',
@@ -74,6 +75,7 @@ export const PRESETS = {
   basketball: {
     slug: 'basketball',
     label: 'Basketball',
+    representatives: 5,
     icon: 'sports_basketball',
     // A level match goes to overtime, so a quarter count is a default and `max` is headroom.
     segments: { label: 'Quarter', count: 4, max: 6, bestOf: null, target: null, lastTarget: null },
@@ -108,6 +110,7 @@ export const PRESETS = {
   volleyball: {
     slug: 'volleyball',
     label: 'Volleyball',
+    representatives: 6,
     icon: 'sports_volleyball',
     // Best of five: the match score is sets won, not the sum of set points (25-23 + 19-25 + ... is noise).
     segments: { label: 'Set', count: 5, max: 5, bestOf: 5, target: 25, lastTarget: 15 },
@@ -141,6 +144,7 @@ export const PRESETS = {
   chess: {
     slug: 'chess',
     label: 'Chess',
+    representatives: 5,
     icon: 'strategy',
     // A board is a segment: board points (1, ½, 0) sum to the team score, so 3.5 - 1.5 is a real result.
     segments: { label: 'Board', count: 5, max: 9, bestOf: null, target: null, lastTarget: null },
@@ -172,6 +176,7 @@ export const PRESETS = {
   scrabble: {
     slug: 'scrabble',
     label: 'Scrabble',
+    representatives: 2,
     icon: 'spellcheck',
     // A game's team total is the sum of its players' scores, recorded on the player stat sheet.
     segments: { label: 'Game', count: 1, max: 3, bestOf: null, target: null, lastTarget: null },
@@ -204,6 +209,7 @@ export const PRESETS = {
   ludo: {
     slug: 'ludo',
     label: 'Ludo',
+    representatives: 2,
     icon: 'casino',
     // One game per segment; the desk records the finishing points each level earned in that game.
     segments: { label: 'Game', count: 3, max: 5, bestOf: null, target: null, lastTarget: null },
@@ -230,6 +236,7 @@ export const PRESETS = {
   fifa: {
     slug: 'fifa',
     label: 'FIFA',
+    representatives: 1,
     icon: 'sports_esports',
     // Console football: one or two legs, a level leg can be decided on penalties.
     segments: { label: 'Leg', count: 2, max: 2, bestOf: null, target: null, lastTarget: null },
@@ -263,6 +270,7 @@ export const PRESETS = {
   efootball: {
     slug: 'efootball',
     label: 'eFootball',
+    representatives: 1,
     icon: 'sports_esports',
     segments: { label: 'Leg', count: 2, max: 2, bestOf: null, target: null, lastTarget: null },
     total: 'sum',
@@ -295,6 +303,7 @@ export const PRESETS = {
   cod: {
     slug: 'cod',
     label: 'Call of Duty',
+    representatives: 4,
     icon: 'military_tech',
     // A series is best of five maps; the match score is maps won, the map row carries the round score.
     segments: { label: 'Map', count: 5, max: 5, bestOf: 5, target: null, lastTarget: null },
@@ -326,6 +335,7 @@ export const PRESETS = {
   athletics: {
     slug: 'athletics',
     label: 'Athletics',
+    representatives: 1,
     icon: 'directions_run',
     // No head-to-head matches: an event's finishing order is the result, so the table is the edition table.
     segments: { label: 'Event', count: 0, max: 0, bestOf: null, target: null, lastTarget: null },
@@ -353,6 +363,59 @@ export function cleanPreset(value) {
 
 export function presetFor(value) {
   return PRESETS[cleanPreset(value)]
+}
+
+/**
+ * How many people a level fields. It is only a default — `hod_sports.representatives` wins, because an admin
+ * who runs two reps a level in scrabble must not be overruled by the preset.
+ */
+export function defaultRepresentatives(value) {
+  return presetFor(value).representatives
+}
+
+/** 0 and "many" both become 1: a sport with no seats has no score box to label. */
+export function cleanRepresentatives(value, fallback = 1) {
+  const n = Math.round(Number(value))
+  const base = Number.isFinite(n) && n >= 1 ? n : Math.round(Number(fallback)) || 1
+  return Math.max(1, Math.min(15, base))
+}
+
+/** The word for one seat in this sport: a chess level fields five *boards*, ludo two *reps*. */
+export function representativeLabel(value) {
+  const slug = cleanPreset(value)
+  if (slug === 'chess') return 'Board'
+  if (slug === 'scrabble' || slug === 'ludo') return 'Rep'
+  if (slug === 'athletics') return 'Athlete'
+  return 'Player'
+}
+
+/** One line in the sport's own vocabulary, for the card on the hub. */
+export function presetSummary(value) {
+  const preset = presetFor(value)
+  switch (preset.slug) {
+    case 'football':
+      return `${preset.representatives} a side`
+    case 'basketball':
+      return `${preset.representatives} a side · 4 quarters`
+    case 'volleyball':
+      return `Best of ${preset.segments.bestOf}`
+    case 'chess':
+      return `${preset.representatives} boards a level`
+    case 'scrabble':
+      return `${preset.representatives} reps a level`
+    case 'ludo':
+      return `4 at a table · ${preset.representatives} a level`
+    case 'fifa':
+      return 'Two legs'
+    case 'efootball':
+      return 'Knockout ladder'
+    case 'cod':
+      return `Best of ${preset.segments.bestOf} maps`
+    case 'athletics':
+      return 'Placings, no fixtures'
+    default:
+      return preset.label
+  }
 }
 
 /** The standings rules a preset asks for. `bonus` is a losing point, as volleyball's 2-3 defeat. */
