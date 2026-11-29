@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { getSupabaseAdmin } from './_lib/supabaseAdmin.js'
 import { verifyTurnstile } from './_lib/turnstileVerify.js'
 import { validateContact, validateReport, validateFeedback, validateAnswers } from './_lib/publicSubmission.js'
-import { validateVote, validateEntrant, validatePredictions } from './_lib/hodFan.js'
+import { validateSubscription, validateVote, validateEntrant, validatePredictions } from './_lib/hodFan.js'
 import { isUuid } from './_lib/validate.js'
 
 // The raw token never reaches the database; only this hash does. 100 characters is generous for a
@@ -28,7 +28,15 @@ export function createSubmitPublicHandler({
     }
 
     const body = req.body ?? {}
-    const SUPPORTED = ['contact', 'form_response', 'report', 'feedback', 'hod_vote', 'hod_prediction']
+    const SUPPORTED = [
+      'contact',
+      'form_response',
+      'report',
+      'feedback',
+      'hod_vote',
+      'hod_prediction',
+      'hod_subscribe',
+    ]
     if (!SUPPORTED.includes(body.type)) {
       res.status(400).json({ error: 'Unsupported submission type' })
       return
@@ -63,7 +71,7 @@ export function createSubmitPublicHandler({
         ? 'reports'
         : body.type === 'feedback'
           ? 'feedback'
-          : body.type === 'hod_vote' || body.type === 'hod_prediction'
+          : body.type === 'hod_vote' || body.type === 'hod_prediction' || body.type === 'hod_subscribe'
             ? 'hod_fan'
             : 'public_forms'
     const { data: flag } = await supabaseAdmin.from('feature_flags').select('enabled').eq('key', flagKey).maybeSingle()
@@ -208,6 +216,25 @@ export function createSubmitPublicHandler({
       return
     }
 
+    if (body.type === 'hod_subscribe') {
+      const checked = validateSubscription(body)
+      if (!checked.ok) {
+        res.status(400).json({ error: checked.error })
+        return
+      }
+      const { error } = await supabaseAdmin.from('hod_fan_subscriptions').upsert(
+        { edition_id: body.editionId, ...checked.value },
+        { onConflict: 'edition_id,email' },
+      )
+      if (error) {
+        console.error('submit-public: hod subscription upsert failed', error)
+        res.status(500).json({ error: 'Could not save your alert. Please try again.' })
+        return
+      }
+      res.status(200).json({ ok: true })
+      return
+    }
+
     if (body.type === 'hod_prediction') {
       if (!isUuid(body.editionId)) {
         res.status(400).json({ error: 'Invalid edition' })
@@ -236,7 +263,7 @@ export function createSubmitPublicHandler({
       const { data: matches } = requestedIds.length
         ? await supabaseAdmin
             .from('hod_matches')
-            .select('id, sport_id, status, starts_at')
+            .select('id, sport_id, status, starts_at, home_team_id, away_team_id, prediction_extras')
             .in('id', requestedIds)
         : { data: [] }
 
@@ -249,7 +276,36 @@ export function createSubmitPublicHandler({
         (matches ?? []).map((match) => [match.id, kindBySport.get(match.sport_id)]),
       )
 
-      const picks = validatePredictions(body.predictions, kindByMatch)
+      // Which players a first-scorer pick may name is read from the two squads actually playing, never from
+      // the payload: a player id from another fixture would otherwise be storable and ungradeable.
+      const teamIds = [
+        ...new Set(
+          (matches ?? [])
+            .filter((match) => match.prediction_extras)
+            .flatMap((match) => [match.home_team_id, match.away_team_id])
+            .filter(Boolean),
+        ),
+      ]
+      const { data: squadRows } = teamIds.length
+        ? await supabaseAdmin.from('hod_players').select('id, team_id').in('team_id', teamIds)
+        : { data: [] }
+      const playersByTeam = new Map()
+      for (const row of squadRows ?? []) {
+        const list = playersByTeam.get(row.team_id) ?? []
+        list.push(row.id)
+        playersByTeam.set(row.team_id, list)
+      }
+      const extrasByMatch = new Map()
+      for (const match of matches ?? []) {
+        if (!match.prediction_extras) continue
+        const ids = new Set([
+          ...(playersByTeam.get(match.home_team_id) ?? []),
+          ...(playersByTeam.get(match.away_team_id) ?? []),
+        ])
+        extrasByMatch.set(match.id, ids)
+      }
+
+      const picks = validatePredictions(body.predictions, kindByMatch, extrasByMatch)
       if (!picks.ok) {
         res.status(400).json({ error: picks.error })
         return
@@ -330,6 +386,8 @@ export function createSubmitPublicHandler({
         home_score: pick.homeScore ?? null,
         away_score: pick.awayScore ?? null,
         pick: pick.pick ?? null,
+        first_scorer_id: pick.firstScorerId ?? null,
+        red_card_pick: pick.redCardPick ?? null,
       }))
       const { error } = await supabaseAdmin
         .from('hod_predictions')

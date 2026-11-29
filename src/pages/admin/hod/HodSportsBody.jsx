@@ -15,6 +15,8 @@ import {
   representativeLabel,
 } from '../../../../api/_lib/hodPresets.js'
 import { DEFAULT_SPORT_ICON, HOD_SPORT_ICONS } from '../../../lib/hodSportIcons'
+import { useOwnAdminRowQuery } from '../../../data/admins'
+import { useAuth } from '../../../lib/AuthContext'
 import { Notice, Panel, SaveState, Segmented } from './HodAdminPanels'
 
 const KIND_OPTIONS = [
@@ -49,6 +51,7 @@ function blankForm(sport) {
       clock_minutes: 0,
       prediction_kind: 'score',
       representatives: defaultRepresentatives('football'),
+      board_games: false,
     }
   }
   const format = sport.format || {}
@@ -64,10 +67,13 @@ function blankForm(sport) {
     clock_minutes: sport.clock_minutes ?? 0,
     prediction_kind: cleanPredictionKind(sport.prediction_kind),
     representatives: cleanRepresentatives(sport.representatives, defaultRepresentatives(sport.preset)),
+    board_games: Boolean(sport.board_games),
   }
 }
 
 export default function HodSportsBody({ bundle }) {
+  const { user } = useAuth()
+  const isOwner = Boolean(useOwnAdminRowQuery(user?.id).data?.is_owner)
   const edition = bundle?.edition ?? null
   const sports = useMemo(() => bundle?.sports ?? [], [bundle])
   const teams = bundle?.teams ?? []
@@ -162,8 +168,17 @@ export default function HodSportsBody({ bundle }) {
         clock_minutes: Number(form.clock_minutes) || 0,
         prediction_kind: cleanPredictionKind(form.prediction_kind),
         representatives: cleanRepresentatives(form.representatives, defaultRepresentatives(form.preset)),
+        board_games: Boolean(form.board_games),
+        // Sports are content: a non-owner admin's change goes through the owner's queue.
+        review: isOwner ? null : editing?.id ? 'update' : 'insert',
       })
-      setMessage(editing ? 'Sport saved.' : 'Sport added. Set up its squads next.')
+      setMessage(
+        isOwner
+          ? editing
+            ? 'Sport saved.'
+            : 'Sport added. Set up its squads next.'
+          : 'Sport change submitted for review.',
+      )
       setEditingId(null)
     } catch (saveError) {
       setError(saveError.message)
@@ -376,6 +391,22 @@ export default function HodSportsBody({ bundle }) {
               onChange={(event) => setField('representatives', event.target.value)}
               helper="How many people one level fields. It is a count, not a roster — the names live on the Squads tab, and a seat with no name yet shows as Rep 1."
             />
+
+            <label className="flex items-start gap-3 rounded-md border border-hairline p-3">
+              <input
+                type="checkbox"
+                checked={Boolean(form.board_games)}
+                onChange={(event) => setField('board_games', event.target.checked)}
+                className="mt-1"
+              />
+              <span className="text-sm text-ink">
+                <span className="font-semibold text-ink-900">Four-level boards</span>
+                <span className="mt-1 block text-ink-muted">
+                  One table seats all four levels and the finishing order is recorded on the Squads tab. The sport
+                  has no fixtures; its placings come from the board table.
+                </span>
+              </span>
+            </label>
 
             <FormField
               label="Order"

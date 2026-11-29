@@ -32,6 +32,7 @@ function setup({
   matches = [{ id: MATCH, sport_id: SPORT, status: 'scheduled', starts_at: '2099-01-01T00:00:00Z' }],
   sports = [{ id: SPORT }],
   entrant = null,
+  players = [],
   insertedEntrant = { id: 'entrant-1' },
   voteError = null,
   entrantError = null,
@@ -75,7 +76,14 @@ function setup({
         }),
         single: async () => ({ data: insertedEntrant, error }),
         then: (resolve, reject) => Promise.resolve({
-          data: table === 'hod_matches' ? matches : table === 'hod_sports' ? sports : [],
+          data:
+            table === 'hod_matches'
+              ? matches
+              : table === 'hod_sports'
+                ? sports
+                : table === 'hod_players'
+                  ? players
+                  : [],
           error,
         }).then(resolve, reject),
       }
@@ -178,7 +186,17 @@ describe('submit-public: HOD predictions', () => {
     })
     const saved = upserts.find((call) => call.table === 'hod_predictions')
     expect(saved.rows).toEqual([
-      { entrant_id: 'entrant-1', match_id: MATCH, home_score: 2, away_score: 1, pick: null },
+      {
+        entrant_id: 'entrant-1',
+        match_id: MATCH,
+        home_score: 2,
+        away_score: 1,
+        pick: null,
+        // Sent as null, not omitted: a fan clearing a scorer pick has to clear the stored one too, and an
+        // upsert that leaves the key out would keep the old answer.
+        first_scorer_id: null,
+        red_card_pick: null,
+      },
     ])
     expect(saved.options).toEqual({ onConflict: 'entrant_id,match_id' })
   })
@@ -190,8 +208,48 @@ describe('submit-public: HOD predictions', () => {
 
     expect(res.statusCode).toBe(200)
     expect(upserts.find((call) => call.table === 'hod_predictions').rows).toEqual([
-      { entrant_id: 'entrant-1', match_id: MATCH, home_score: null, away_score: null, pick: 'draw' },
+      {
+        entrant_id: 'entrant-1',
+        match_id: MATCH,
+        home_score: null,
+        away_score: null,
+        pick: 'draw',
+        first_scorer_id: null,
+        red_card_pick: null,
+      },
     ])
+  })
+
+  it('stores a first scorer only from this fixture’s squads', async () => {
+    const HOME = '66666666-6666-4666-8666-666666666666'
+    const AWAY = '77777777-7777-4777-8777-777777777777'
+    const PLAYER = '88888888-8888-4888-8888-888888888888'
+    const STRANGER = '99999999-9999-4999-8999-999999999999'
+    const extrasMatch = {
+      id: MATCH,
+      sport_id: SPORT,
+      status: 'scheduled',
+      starts_at: '2099-01-01T00:00:00Z',
+      home_team_id: HOME,
+      away_team_id: AWAY,
+      prediction_extras: true,
+    }
+    const card = { matchId: MATCH, homeScore: 2, awayScore: 1, firstScorerId: PLAYER, redCardPick: 'yes' }
+
+    const ok = setup({ matches: [extrasMatch], players: [{ id: PLAYER, team_id: HOME }] })
+    const res = fakeRes()
+    await ok.handler(req(prediction({ predictions: [card] })), res)
+    expect(res.statusCode).toBe(200)
+    expect(ok.upserts.find((call) => call.table === 'hod_predictions').rows[0]).toMatchObject({
+      first_scorer_id: PLAYER,
+      red_card_pick: true,
+    })
+
+    const foreign = setup({ matches: [extrasMatch], players: [{ id: PLAYER, team_id: HOME }] })
+    const refused = fakeRes()
+    await foreign.handler(req(prediction({ predictions: [{ ...card, firstScorerId: STRANGER }] })), refused)
+    expect(refused.statusCode).toBe(400)
+    expect(foreign.upserts).toEqual([])
   })
 
   it('refuses a draw for a sport that has no draw, and a scoreline for one that has no score', async () => {

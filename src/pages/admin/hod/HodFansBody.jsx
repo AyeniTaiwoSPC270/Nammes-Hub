@@ -8,12 +8,18 @@ import {
   promoteWriteIn,
   renameEntrant,
   revealBallot,
+  setBallotLiveTally,
   savePhotoUrl,
   setBallotDeadline,
   setEntrantHidden,
   useFansAdminQuery,
   useLeaderboardQuery,
 } from '../../../data/hodFan'
+import {
+  useAdminCommentsQuery,
+  useDeleteCommentMutation,
+  useSetCommentHiddenMutation,
+} from '../../../data/hodComments'
 import { normaliseWriteIn } from '../../../../api/_lib/hodFan.js'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { stageLabel } from '../../../lib/hodView'
@@ -101,7 +107,7 @@ function BallotCard({ ballot, match, sport, home, away, data, action }) {
             ballot.revealed_at ? 'bg-success-bg text-success' : 'bg-surface-low text-ink-muted',
           ].join(' ')}
         >
-          {ballot.revealed_at ? 'Revealed' : 'Open'}
+          {ballot.revealed_at ? 'Revealed' : ballot.live_tally ? 'Live count' : 'Open'}
         </span>
       </div>
 
@@ -199,6 +205,20 @@ function BallotCard({ ballot, match, sport, home, away, data, action }) {
           }
         >
           Save time
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          loading={action.busy === 'live'}
+          onClick={() =>
+            action.run(
+              'live',
+              () => setBallotLiveTally(match.id, !ballot.live_tally),
+              ballot.live_tally ? 'The count is hidden until the reveal again.' : 'Voters can see the count while the ballot is open.',
+            )
+          }
+        >
+          {ballot.live_tally ? 'Hide live count' : 'Show live count'}
         </Button>
         <Button
           size="sm"
@@ -328,6 +348,66 @@ function PhotoRow({ match, sport, home, away, action }) {
   )
 }
 
+/**
+ * Comment moderation. Hiding is reversible and leaves the comment readable by its author with a note, which
+ * is why it is a column rather than a delete; deleting is the permanent action.
+ */
+function CommentsPanel({ bundle, matchesById }) {
+  const matchIds = (bundle?.matches ?? []).map((match) => match.id)
+  const query = useAdminCommentsQuery(matchIds)
+  const hideMutation = useSetCommentHiddenMutation()
+  const deleteMutation = useDeleteCommentMutation()
+  const comments = query.data ?? []
+
+  return (
+    <Panel
+      title="Comments"
+      description="Student comments on this edition's fixtures. Hiding keeps the row — the author still sees it, with a note — so it can be undone."
+    >
+      {query.isLoading ? (
+        <p className="text-sm text-ink-muted">Loading comments…</p>
+      ) : query.isError ? (
+        <p className="text-sm text-danger">Comments could not be loaded.</p>
+      ) : comments.length === 0 ? (
+        <Notice>No comments yet.</Notice>
+      ) : (
+        <ul className="flex flex-col gap-2">
+          {comments.map((comment) => {
+            const match = matchesById.get(comment.match_id)
+            return (
+              <li key={comment.id} className="rounded-md border border-hairline bg-surface px-3 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-[.05em] text-ink-muted">
+                    {match ? `${stageLabel(match.stage, match.slot)} · ${formatKickoff(match.starts_at)}` : 'Fixture'}
+                    {comment.hidden && <span className="ml-2 text-danger">hidden</span>}
+                  </span>
+                  <span className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => hideMutation.mutate({ id: comment.id, hidden: !comment.hidden })}
+                      className="text-xs font-semibold text-brand hover:underline"
+                    >
+                      {comment.hidden ? 'Unhide' : 'Hide'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteMutation.mutate(comment.id)}
+                      className="text-xs font-semibold text-danger hover:underline"
+                    >
+                      Delete
+                    </button>
+                  </span>
+                </div>
+                <p className="mt-1 whitespace-pre-line break-words text-sm text-ink">{comment.body}</p>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
 export default function HodFansBody({ bundle, editionId }) {
   const admin = useFansAdminQuery(editionId)
   const potmAction = useFanAction()
@@ -444,6 +524,8 @@ export default function HodFansBody({ bundle, editionId }) {
         </div>
         <SaveState error={leagueAction.error} message={leagueAction.message} />
       </Panel>
+
+      <CommentsPanel bundle={bundle} matchesById={matchesById} />
 
       <Panel
         title="Photos"

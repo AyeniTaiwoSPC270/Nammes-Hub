@@ -87,6 +87,8 @@ export default function PredictionBoard({ data }) {
         home: pick.home_score != null ? String(pick.home_score) : '',
         away: pick.away_score != null ? String(pick.away_score) : '',
         pick: pick.pick ?? '',
+        scorerId: pick.first_scorer_id ?? '',
+        redCard: pick.red_card_pick === true ? 'yes' : pick.red_card_pick === false ? 'no' : '',
       }
     }
     return initial
@@ -188,6 +190,20 @@ export default function PredictionBoard({ data }) {
     setEntries((previous) => ({ ...previous, [matchId]: { ...previous[matchId], pick } }))
   }
 
+  function setExtra(matchId, key, value) {
+    setEntries((previous) => ({ ...previous, [matchId]: { ...previous[matchId], [key]: value } }))
+  }
+
+  // Only a match the organiser marked for extras sends them; a blank answer is `null`, not an empty string,
+  // because the column is a uuid or a boolean and "not answered" has to stay distinguishable.
+  function extraPicks(match, row) {
+    if (!match.prediction_extras) return {}
+    return {
+      firstScorerId: row?.scorerId || null,
+      redCardPick: row?.redCard || null,
+    }
+  }
+
   const kindOf = (match) => cleanPredictionKind(sportsById.get(match.sport_id)?.prediction_kind)
 
   async function handleSubmit(event) {
@@ -208,7 +224,7 @@ export default function PredictionBoard({ data }) {
 
       if (kindOf(match) !== 'score') {
         if (!row.pick) continue
-        picks.push({ matchId: match.id, pick: row.pick })
+        picks.push({ matchId: match.id, pick: row.pick, ...extraPicks(match, row) })
         continue
       }
 
@@ -219,7 +235,7 @@ export default function PredictionBoard({ data }) {
         setError('Scores must be whole numbers from 0 to 99.')
         return
       }
-      picks.push({ matchId: match.id, homeScore, awayScore })
+      picks.push({ matchId: match.id, homeScore, awayScore, ...extraPicks(match, row) })
     }
 
     if (picks.length === 0) {
@@ -446,6 +462,47 @@ export default function PredictionBoard({ data }) {
                             >
                               {teamName(away)}
                             </PickButton>
+                          </div>
+                        )}
+
+                        {match.prediction_extras && (
+                          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                            <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[.05em] text-ink-muted">
+                              First scorer
+                              <select
+                                value={row.scorerId ?? ''}
+                                disabled={Boolean(locked)}
+                                onChange={(event) => setExtra(match.id, 'scorerId', event.target.value)}
+                                className="min-h-10 rounded-md border border-hairline bg-surface px-2 text-sm font-normal normal-case tracking-normal text-ink disabled:bg-surface-low"
+                              >
+                                <option value="">Not picked</option>
+                                {[home, away].filter(Boolean).map((team) => (
+                                  <optgroup key={team.id} label={teamName(team)}>
+                                    {(team.players ?? []).map((player) => (
+                                      <option key={player.id} value={player.id}>
+                                        {player.full_name}
+                                      </option>
+                                    ))}
+                                  </optgroup>
+                                ))}
+                              </select>
+                            </label>
+                            <label className="flex flex-col gap-1 text-[11px] font-semibold uppercase tracking-[.05em] text-ink-muted">
+                              Red card shown?
+                              <select
+                                value={row.redCard ?? ''}
+                                disabled={Boolean(locked)}
+                                onChange={(event) => setExtra(match.id, 'redCard', event.target.value)}
+                                className="min-h-10 rounded-md border border-hairline bg-surface px-2 text-sm font-normal normal-case tracking-normal text-ink disabled:bg-surface-low"
+                              >
+                                <option value="">Not picked</option>
+                                <option value="yes">Yes</option>
+                                <option value="no">No</option>
+                              </select>
+                            </label>
+                            <p className="text-[11px] text-ink-muted sm:col-span-2">
+                              Right first scorer +3, right card call +1. Both are optional.
+                            </p>
                           </div>
                         )}
 

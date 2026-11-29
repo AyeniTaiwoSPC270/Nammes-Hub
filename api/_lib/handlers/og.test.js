@@ -146,6 +146,60 @@ describe('one URL, two audiences', () => {
     expect(r.redirected.location).toBe('/')
   })
 })
+describe('an HOD result preview', () => {
+  const BROWSER = { 'user-agent': 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36' }
+  // The fake returns the embedded rows on the match the way Supabase does for to-one relations; `select` is
+  // ignored, so the shape is seeded rather than joined.
+  const match = (overrides = {}) =>
+    fakeDb({
+      hod_matches: [
+        {
+          id: UUID,
+          status: 'final',
+          stage: 'final',
+          home_score: 3,
+          away_score: 1,
+          sport: { name: 'Football' },
+          home: { level: 300, name: 'Aurora' },
+          away: { level: 500, name: null },
+          ...overrides,
+        },
+      ],
+    })
+
+  it('names the levels and the score on a finished match', async () => {
+    const r = await run(match(), { type: 'hod-match', match: UUID })
+    expect(r.statusCode).toBe(200)
+    expect(r.body).toContain('Aurora 3–1 500 Level · Football')
+    expect(r.body).toContain('Final · HOD Games')
+  })
+
+  it('does not print a score for a match that has not finished', async () => {
+    const r = await run(match({ status: 'live', home_score: 2, away_score: 0 }), { type: 'hod-match', match: UUID })
+    expect(r.body).toContain('Aurora v 500 Level · Football')
+    expect(r.body).not.toContain('2–0')
+  })
+
+  it('keeps the generic card when the match does not exist', async () => {
+    const r = await run(fakeDb({ hod_matches: [] }), { type: 'hod-match', match: UUID })
+    expect(r.body).toContain('An HOD Games result')
+    expect(r.body).not.toContain('TBD v TBD')
+  })
+
+  it('sends a browser to the match page and a junk id to the hub', async () => {
+    const page = await run(match(), { type: 'hod-match', match: UUID }, BROWSER)
+    expect(page.redirected.location).toBe(`/hod-games/match/${UUID}`)
+    const junk = await run(match(), { type: 'hod-match', match: 'nope' }, BROWSER)
+    expect(junk.redirected.location).toBe('/hod-games')
+  })
+
+  it('is reachable from the pretty share path', () => {
+    const config = JSON.parse(readFileSync(path.join(process.cwd(), 'vercel.json'), 'utf8'))
+    const rule = config.rewrites.find((row) => row.source === '/r/hod/(.*)')
+    expect(rule?.destination).toBe('/api/system?action=og&type=hod-match&match=$1')
+  })
+})
+
 describe('escaping', () => {
   it('neutralises every character that could close the attribute or open a tag', () => {
     expect(escapeHtml('<script>alert(1)</script>')).toBe('&lt;script&gt;alert(1)&lt;/script&gt;')

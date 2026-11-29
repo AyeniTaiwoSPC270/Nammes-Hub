@@ -6,6 +6,7 @@ import HodNav from '../components/hod/HodNav'
 import LiveStrip from '../components/hod/LiveStrip'
 import OverallTable from '../components/hod/OverallTable'
 import SportCard from '../components/hod/SportCard'
+import HodAlerts from '../components/hod/HodAlerts'
 import SponsorStrip from '../components/hod/SponsorStrip'
 import { SectionHeading } from '../components/hod/HodPrimitives'
 import { useHodEditionQuery, useHodFlag } from '../data/hod'
@@ -204,6 +205,8 @@ export default function HodGames() {
             </div>
           )}
         </section>
+
+        {fanEnabled && <HodAlerts editionId={bundle.edition.id} />}
 
         <SponsorStrip sponsors={sponsors} />
 

@@ -1,4 +1,10 @@
+import { formatScore } from '../hodPresets.js'
+import { teamLabel } from '../hodStandings.js'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
+
+// A stage's public name. `src/lib/hodView.js` has the same map for the pages, but that module is browser-side;
+// this one is four entries and a preview is the only consumer here.
+const HOD_STAGES = { group: 'Group', quarter: 'Quarter-final', semi: 'Semi-final', final: 'Final', third: 'Third-place match' }
 
 // Server-rendered Open Graph tags, so a quiz link pasted into a WhatsApp group previews as itself instead of as a bare
 // "Nammes Hub". WhatsApp does not run JavaScript, so the only thing it can read is what this function returns.
@@ -44,6 +50,13 @@ export const PREVIEWS = {
     title: 'Quiz results',
     description: 'The final leaderboard for this quiz. Open the link to see the board.',
     target: (q) => (UUID.test(String(q.session ?? '')) ? `/host/${q.session}` : '/'),
+  },
+  // An HOD result is shared into a WhatsApp group, the same audience as a quiz. The match was already
+  // published on the public page, so naming the levels and the score discloses nothing new.
+  'hod-match': {
+    title: 'An HOD Games result',
+    description: 'Open the link for the score, the lineups and the player of the match vote.',
+    target: (q) => (UUID.test(String(q.match ?? '')) ? `/hod-games/match/${q.match}` : '/hod-games'),
   },
 }
 
@@ -127,6 +140,37 @@ export function createOgHandler(getClient) {
         .maybeSingle()
       const quizTitle = Array.isArray(data?.quizzes) ? data.quizzes[0]?.title : data?.quizzes?.title
       if (data?.state === 'finished' && quizTitle) copy = { ...copy, title: `${quizTitle} — final scores` }
+    }
+
+    if (type === 'hod-match') {
+      const matchId = typeof query.match === 'string' ? query.match : ''
+      if (UUID.test(matchId)) {
+        const { data } = await getClient()
+          .from('hod_matches')
+          .select(
+            'status, stage, home_score, away_score, sport:hod_sports(name), ' +
+              'home:hod_teams!hod_matches_home_team_id_fkey(level, name), ' +
+              'away:hod_teams!hod_matches_away_team_id_fkey(level, name)',
+          )
+          .eq('id', matchId)
+          .maybeSingle()
+        const one = (value) => (Array.isArray(value) ? value[0] : value)
+        const sport = one(data?.sport)
+        const home = one(data?.home)
+        const away = one(data?.away)
+        // A deleted or mistyped id keeps the generic card rather than "TBD v TBD".
+        if (data && (home || away)) {
+          // Only a finished match names a score. A live one would be cached for five minutes and read as final.
+          const scored =
+            data.status === 'final' && data.home_score != null && data.away_score != null
+              ? `${teamLabel(home)} ${formatScore(data.home_score)}–${formatScore(data.away_score)} ${teamLabel(away)}`
+              : `${teamLabel(home)} v ${teamLabel(away)}`
+          copy = {
+            title: [scored, sport?.name].filter(Boolean).join(' · '),
+            description: [HOD_STAGES[data.stage], 'HOD Games'].filter(Boolean).join(' · '),
+          }
+        }
+      }
     }
 
     // WhatsApp refetches aggressively. Without this, every preview cold-starts a serverless handler, which is how a

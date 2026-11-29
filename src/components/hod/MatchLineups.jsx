@@ -1,5 +1,6 @@
 import { representativeNoun, squadFields, squadNumber } from '../../../api/_lib/hodPresets.js'
 import { teamLabel } from '../../../api/_lib/hodStandings.js'
+import { playerStatLine } from '../../../api/_lib/hodPlayerStats.js'
 
 /**
  * Both squads. The register (Squads tab) is the lineup: the department's teams are small enough that the whole
@@ -9,19 +10,22 @@ import { teamLabel } from '../../../api/_lib/hodStandings.js'
  * The numbers and the captain badge follow the sport's preset, so a chess level shows its boards rather than
  * five jersey numbers it never had.
  */
-export default function MatchLineups({ home, away, sport }) {
+export default function MatchLineups({ home, away, sport, stats = [] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Squad team={home} sport={sport} />
-      <Squad team={away} sport={sport} />
+      <Squad team={home} sport={sport} stats={stats} />
+      <Squad team={away} sport={sport} stats={stats} />
     </div>
   )
 }
 
-function Squad({ team, sport }) {
+function Squad({ team, sport, stats }) {
   const players = team?.players ?? []
   const preset = sport?.preset
   const fields = squadFields(preset)
+  // A player with no line is a player who did nothing countable; the match page stays quiet rather than
+  // printing four zeroes beside every name.
+  const statsByPlayer = new Map(stats.filter((row) => row.segment_no == null).map((row) => [row.player_id, row.stats]))
   return (
     <section className="rounded-lg border border-hairline bg-surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -36,10 +40,18 @@ function Squad({ team, sport }) {
         <ul className="mt-2 divide-y divide-hairline">
           {players.map((player) => {
             const number = squadNumber(preset, player.jersey_no)
+            const line = playerStatLine(statsByPlayer.get(player.id), preset)
             return (
               <li key={player.id} className="flex items-center gap-2 py-1.5 text-sm">
                 {number && <span className="w-14 shrink-0 font-mono text-xs text-ink-muted">{number}</span>}
-                <span className="min-w-0 flex-1 truncate font-semibold text-ink-900">{player.full_name}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-ink-900">{player.full_name}</span>
+                  {line.length > 0 && (
+                    <span className="block truncate text-[11px] text-ink-muted">
+                      {line.map((entry) => `${entry.label} ${entry.value}`).join(' · ')}
+                    </span>
+                  )}
+                </span>
                 {fields.role && player.role && (
                   <span className="shrink-0 text-xs text-ink-muted">{player.role}</span>
                 )}

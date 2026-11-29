@@ -2,10 +2,14 @@
 // six tabs use.
 //
 // Every table is public-read, so this is the anon client, not an admin one. Writes are gated by
-// `is_admin()` at the database (supabase/migrations/20261129120000_hod_games.sql) and deliberately
-// bypass the review queue: a score queued for owner approval is a score missing from the page during
-// a live match.
+// `is_admin()` at the database (supabase/migrations/20261129120000_hod_games.sql).
+//
+// A result deliberately bypasses the review queue: a score queued for owner approval is a score missing
+// from the page during a live match. The setup a competition is built from — a sport, a squad, a player —
+// is content, so a caller may pass `review: 'insert' | 'update'` and the write becomes a change request
+// instead (20261129270000_hod_review_queue.sql).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { submitChangeRequest } from './changeRequests'
 import { supabase } from '../lib/supabaseClient'
 import { sanitizeSportFormat, generateFixtures, deriveBracket } from '../../api/_lib/hodFormat.js'
 import { sanitizeClock } from '../../api/_lib/hodClock.js'
@@ -66,10 +70,10 @@ export async function fetchHodBundle(editionId) {
 
   const sportIds = (sports ?? []).map((sport) => sport.id)
   if (sportIds.length === 0) {
-    return { edition, sports: [], teams: [], matches: [], placements: [], sponsors: [] }
+    return { edition, sports: [], teams: [], matches: [], placements: [], sponsors: [], boardGames: [] }
   }
 
-  const [teamsResult, matchesResult, placementsResult, sponsorsResult] = await Promise.all([
+  const [teamsResult, matchesResult, placementsResult, sponsorsResult, boardResult] = await Promise.all([
     // Players come back nested, one query rather than a second round for every team.
     supabase
       .from('hod_teams')
@@ -83,9 +87,15 @@ export async function fetchHodBundle(editionId) {
       .order('slot', { ascending: true }),
     supabase.from('hod_placements').select('*').in('sport_id', sportIds),
     supabase.from('hod_sponsors').select('*').eq('edition_id', editionId).order('sort', { ascending: true }),
+    // Four-level boards. Nested seats, one query, same shape the two-sided segments use.
+    supabase
+      .from('hod_board_games')
+      .select('*, hod_board_seats(*)')
+      .in('sport_id', sportIds)
+      .order('played_at', { ascending: true }),
   ])
 
-  for (const result of [teamsResult, matchesResult, placementsResult, sponsorsResult]) {
+  for (const result of [teamsResult, matchesResult, placementsResult, sponsorsResult, boardResult]) {
     if (result.error) throw result.error
   }
 
@@ -103,6 +113,10 @@ export async function fetchHodBundle(editionId) {
     matches: matchesResult.data ?? [],
     placements: placementsResult.data ?? [],
     sponsors: sponsorsResult.data ?? [],
+    boardGames: (boardResult.data ?? []).map(({ hod_board_seats: seats, ...game }) => ({
+      ...game,
+      seats: (seats ?? []).sort((a, b) => Number(a.place ?? 99) - Number(b.place ?? 99)),
+    })),
   }
 }
 
@@ -221,29 +235,29 @@ export async function makeEditionCurrent(id) {
 
 export async function saveSport(fields) {
   const clock = sanitizeClock({ periods: fields.clock_periods, minutes: fields.clock_minutes })
+  // A non-owner admin queues the change instead of writing it. `review` is the action the request carries;
+  // the row below is exactly the payload the apply function reads, so both paths write the same columns.
+  const row = {
+    id: fields.id,
+    edition_id: fields.edition_id,
+    name: String(fields.name || '').trim(),
+    slug: hodSlug(fields.slug || fields.name),
+    preset: cleanPreset(fields.preset),
+    representatives: cleanRepresentatives(fields.representatives, defaultRepresentatives(fields.preset)),
+    icon: fields.icon || 'trophy',
+    sort: Number(fields.sort) || 0,
+    format: sanitizeSportFormat(fields.format),
+    clock_periods: clock.periods,
+    clock_minutes: clock.minutes,
+    prediction_kind: cleanPredictionKind(fields.prediction_kind),
+    board_games: Boolean(fields.board_games),
+  }
+  if (fields.review === 'insert' || fields.review === 'update') {
+    await submitChangeRequest('hod_sport', fields.review, fields.id ?? null, row)
+    return { pending: true }
+  }
   const rows = await unwrap(
-    supabase
-      .from('hod_sports')
-      .upsert(
-        {
-          id: fields.id,
-          edition_id: fields.edition_id,
-          name: String(fields.name || '').trim(),
-          slug: hodSlug(fields.slug || fields.name),
-          preset: cleanPreset(fields.preset),
-          // A count, not a roster: it is what the desk labels its seats with, and it comes from the preset only
-          // until an admin sets the sport's own number.
-          representatives: cleanRepresentatives(fields.representatives, defaultRepresentatives(fields.preset)),
-          icon: fields.icon || 'trophy',
-          sort: Number(fields.sort) || 0,
-          format: sanitizeSportFormat(fields.format),
-          clock_periods: clock.periods,
-          clock_minutes: clock.minutes,
-          prediction_kind: cleanPredictionKind(fields.prediction_kind),
-        },
-        { onConflict: 'id' },
-      )
-      .select(),
+    supabase.from('hod_sports').upsert(row, { onConflict: 'id' }).select(),
     'this sport',
   )
   return rows[0]
@@ -254,41 +268,45 @@ export async function deleteSport(id) {
 }
 
 export async function saveTeam(fields) {
+  const row = {
+    id: fields.id,
+    sport_id: fields.sport_id,
+    level: Number(fields.level),
+    name: fields.name ? String(fields.name).trim().slice(0, 60) : null,
+    entry: fields.entry === 'knockout' ? 'knockout' : 'group',
+    // The signup bridge: a form and the three questions that carry a player's details. A question mapped
+    // without a form would never fire, so the questions are cleared with it.
+    signup_form_id: fields.signup_form_id || null,
+    signup_name_question: fields.signup_form_id ? fields.signup_name_question || null : null,
+    signup_role_question: fields.signup_form_id ? fields.signup_role_question || null : null,
+    signup_jersey_question: fields.signup_form_id ? fields.signup_jersey_question || null : null,
+  }
+  if (fields.review === 'insert' || fields.review === 'update') {
+    await submitChangeRequest('hod_team', fields.review, fields.id ?? null, row)
+    return { pending: true }
+  }
   const rows = await unwrap(
-    supabase
-      .from('hod_teams')
-      .upsert(
-        {
-          id: fields.id,
-          sport_id: fields.sport_id,
-          level: Number(fields.level),
-          name: fields.name ? String(fields.name).trim().slice(0, 60) : null,
-          entry: fields.entry === 'knockout' ? 'knockout' : 'group',
-        },
-        { onConflict: 'id' },
-      )
-      .select(),
+    supabase.from('hod_teams').upsert(row, { onConflict: 'id' }).select(),
     'this team',
   )
   return rows[0]
 }
 
 export async function savePlayer(fields) {
+  const row = {
+    id: fields.id,
+    team_id: fields.team_id,
+    full_name: String(fields.full_name || '').trim().slice(0, 80),
+    jersey_no: fields.jersey_no === '' || fields.jersey_no == null ? null : Number(fields.jersey_no),
+    role: fields.role ? String(fields.role).trim().slice(0, 40) : null,
+    is_captain: Boolean(fields.is_captain),
+  }
+  if (fields.review === 'insert' || fields.review === 'update') {
+    await submitChangeRequest('hod_player', fields.review, fields.id ?? null, row)
+    return { pending: true }
+  }
   const rows = await unwrap(
-    supabase
-      .from('hod_players')
-      .upsert(
-        {
-          id: fields.id,
-          team_id: fields.team_id,
-          full_name: String(fields.full_name || '').trim().slice(0, 80),
-          jersey_no: fields.jersey_no === '' || fields.jersey_no == null ? null : Number(fields.jersey_no),
-          role: fields.role ? String(fields.role).trim().slice(0, 40) : null,
-          is_captain: Boolean(fields.is_captain),
-        },
-        { onConflict: 'id' },
-      )
-      .select(),
+    supabase.from('hod_players').upsert(row, { onConflict: 'id' }).select(),
     'this player',
   )
   return rows[0]
@@ -391,6 +409,49 @@ async function fetchMatchEvents(matchId) {
   if (error) throw error
   return data ?? []
 }
+
+/** Every per-player stat row for one match. Whole-match rows only: a segment row is a period's slice. */
+export function useMatchPlayerStatsQuery(matchId) {
+  return useQuery({
+    queryKey: [...HOD_QUERY_KEY, 'player-stats', matchId ?? 'none'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('hod_match_player_stats')
+        .select('*')
+        .eq('match_id', matchId)
+        .is('segment_no', null)
+      if (error) throw error
+      return data ?? []
+    },
+    enabled: Boolean(matchId),
+  })
+}
+
+/**
+ * One player's line for one match.
+ *
+ * Not an upsert: the table's uniqueness is two partial indexes (null segment vs numbered segment), and
+ * PostgREST can only name a constraint as an upsert arbiter. So an existing row is updated by id and a new
+ * one is inserted; the index still refuses a second whole-match row for the same player.
+ */
+export async function savePlayerStats({ id = null, matchId, playerId, stats }) {
+  const query = id
+    ? supabase.from('hod_match_player_stats').update({ stats }).eq('id', id).select()
+    : supabase
+        .from('hod_match_player_stats')
+        .insert({ match_id: matchId, player_id: playerId, segment_no: null, stats })
+        .select()
+  const { data, error } = await query
+  if (error) throw error
+  return (data ?? [])[0] ?? null
+}
+
+export async function deletePlayerStats(id) {
+  await unwrap(supabase.from('hod_match_player_stats').delete().eq('id', id).select(), 'these player stats')
+}
+
+export const useSavePlayerStatsMutation = () => useHodMutation(savePlayerStats)
+export const useDeletePlayerStatsMutation = () => useHodMutation(deletePlayerStats)
 
 export function useMatchEventsQuery(matchId) {
   return useQuery({
@@ -576,6 +637,52 @@ export async function savePlacement(fields) {
   return rows[0]
 }
 
+/**
+ * One four-level table: the game row, then its four seats.
+ *
+ * The seats are replaced wholesale rather than upserted. There are four of them and their identity is the
+ * place the level finished in, which changes on a correction — a seat edit that kept the old row would trip
+ * the unique place index instead of moving the level.
+ */
+export async function saveBoardGame(fields) {
+  const id = fields.id ?? crypto.randomUUID()
+  await unwrap(
+    supabase
+      .from('hod_board_games')
+      .upsert(
+        {
+          id,
+          sport_id: fields.sport_id,
+          played_at: fields.played_at || new Date().toISOString(),
+          note: fields.note ? String(fields.note).trim().slice(0, 120) : null,
+        },
+        { onConflict: 'id' },
+      )
+      .select(),
+    'this board game',
+  )
+
+  await unwrap(supabase.from('hod_board_seats').delete().eq('game_id', id), 'these seats')
+
+  const seats = (fields.seats ?? [])
+    .filter((seat) => seat?.team_id)
+    .map((seat) => ({
+      id: crypto.randomUUID(),
+      game_id: id,
+      team_id: seat.team_id,
+      place: seat.place === '' || seat.place == null ? null : Number(seat.place),
+      score: seat.score === '' || seat.score == null ? null : Number(seat.score),
+    }))
+  if (seats.length > 0) {
+    await unwrap(supabase.from('hod_board_seats').insert(seats).select(), 'these seats')
+  }
+  return { id }
+}
+
+export async function deleteBoardGame(id) {
+  await unwrap(supabase.from('hod_board_games').delete().eq('id', id).select(), 'this board game')
+}
+
 export async function deletePlacement(id) {
   await unwrap(supabase.from('hod_placements').delete().eq('id', id).select(), 'this placement')
 }
@@ -634,5 +741,7 @@ export const useGenerateFixturesMutation = () => useHodMutation(generateFixtures
 export const useFillBracketMutation = () => useHodMutation(fillBracket)
 export const useSavePlacementMutation = () => useHodMutation(savePlacement)
 export const useDeletePlacementMutation = () => useHodMutation(deletePlacement)
+export const useSaveBoardGameMutation = () => useHodMutation(saveBoardGame)
+export const useDeleteBoardGameMutation = () => useHodMutation(deleteBoardGame)
 export const useSaveSponsorMutation = () => useHodMutation(saveSponsor)
 export const useDeleteSponsorMutation = () => useHodMutation(deleteSponsor)

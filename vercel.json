@@ -37,8 +37,16 @@
       "destination": "/api/system?action=calendar-ics"
     },
     {
+      "source": "/api/hod-notify",
+      "destination": "/api/system?action=hod-notify"
+    },
+    {
       "source": "/api/og",
       "destination": "/api/system?action=og"
+    },
+    {
+      "source": "/r/hod/(.*)",
+      "destination": "/api/system?action=og&type=hod-match&match=$1"
     },
     {
       "source": "/api/news-image",

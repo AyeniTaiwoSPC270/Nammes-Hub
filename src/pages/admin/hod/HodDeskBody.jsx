@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/ui/Button'
 import { HOD_QUERY_KEY, fillBracket, saveMatchFields, saveMatchResult } from '../../../data/hod'
-import { MatchClockPanel, MatchEventPanel } from './HodMatchPanels'
+import { MatchClockPanel, MatchEventPanel, MatchPhotoPanel, MatchPlayerStatsPanel } from './HodMatchPanels'
 import MatchSegmentSheet from './MatchSegmentSheet'
 import {
   HOD_FAN_QUERY_KEY,
@@ -174,7 +174,7 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
   // The clock is written through the same compare-and-swap as a score, so a period change cannot revert a
   // result another admin saved a second earlier. Its own save is deliberately quiet: no bracket fill, because a
   // clock is not a result.
-  async function saveClock(patch) {
+  async function saveClock(patch, successMessage = 'Clock saved.') {
     if (!patch) return
     setError('')
     setMessage('')
@@ -189,7 +189,7 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
         return
       }
       setSeenUpdatedAt(rows[0].updated_at)
-      setMessage('Clock saved.')
+      setMessage(successMessage)
       queryClient.invalidateQueries({ queryKey: HOD_QUERY_KEY })
     } catch (saveError) {
       setError(saveError.message)
@@ -275,6 +275,29 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
         teams={teams}
         onTotals={(totals) => setScores((previous) => ({ ...previous, ...totals }))}
       />
+
+      <MatchPlayerStatsPanel match={match} sport={sport} teams={teams} />
+      <MatchPhotoPanel match={match} />
+
+      {/* Per match, not per sport: an early round may ask only for the score, and the same football sport
+          can ask for a scorer in the final. */}
+      <label className="mt-3 flex items-center gap-2 text-xs font-semibold text-ink-muted">
+        <input
+          type="checkbox"
+          checked={Boolean(match.prediction_extras)}
+          disabled={saving}
+          onChange={(event) =>
+            saveClock(
+              { prediction_extras: event.target.checked },
+              event.target.checked
+                ? 'Fans will also be asked for the first scorer and a red card.'
+                : 'Fans will only be asked for the result.',
+            )
+          }
+          className="h-4 w-4 accent-orange-500"
+        />
+        Ask fans for the first scorer and a red card
+      </label>
 
       <div className="mt-3 text-xs text-ink-muted">
         {formatKickoff(match.starts_at)}

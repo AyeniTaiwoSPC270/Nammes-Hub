@@ -84,7 +84,8 @@ async function fetchVotePage(matchId) {
 
   const ballot = ballotResult.data
   let tally = []
-  if (ballot?.revealed_at) {
+  // `hod_potm_tally` itself refuses to count before the reveal; asking early only spends a round trip.
+  if (ballot?.revealed_at || ballot?.live_tally) {
     const { data, error } = await supabase.rpc('hod_potm_tally', { p_match: matchId })
     if (error) throw error
     tally = data ?? []
@@ -195,7 +196,9 @@ async function fetchPredictPage(editionId) {
   }
 
   const [teamsResult, matchesResult] = await Promise.all([
-    supabase.from('hod_teams').select('*').in('sport_id', sportIds),
+    // Players come back nested: a first-scorer pick names one, so the card needs both squads without a
+    // second round of queries per fixture.
+    supabase.from('hod_teams').select('*, hod_players(id, full_name)').in('sport_id', sportIds),
     supabase.from('hod_matches').select('*').in('sport_id', sportIds).order('starts_at', { ascending: true }),
   ])
   if (teamsResult.error) throw teamsResult.error
@@ -215,7 +218,10 @@ async function fetchPredictPage(editionId) {
   return {
     editionId,
     sports: sports ?? [],
-    teams: teamsResult.data ?? [],
+    teams: (teamsResult.data ?? []).map(({ hod_players: players, ...team }) => ({
+      ...team,
+      players: [...(players ?? [])].sort((a, b) => a.full_name.localeCompare(b.full_name)),
+    })),
     matches: matchesResult.data ?? [],
     mine,
     nickname: mine[0]?.nickname ?? '',
@@ -247,6 +253,24 @@ export async function submitPredictions({ editionId, nickname, level, picks, tok
     predictions: picks,
     token: token ?? '',
   })
+}
+
+export async function subscribeToHodAlerts({ editionId, email, potm, predictions, token }) {
+  await submitPublic({
+    type: 'hod_subscribe',
+    editionId,
+    email,
+    potm,
+    predictions,
+    token: token ?? '',
+  })
+}
+
+/** The unsubscribe link's token is the whole credential; the function matches on it and turns both flags off. */
+export async function unsubscribeFromHodAlerts(token) {
+  const { data, error } = await supabase.rpc('hod_unsubscribe', { p_token: token })
+  if (error) throw error
+  return data === true
 }
 
 export function useLeaderboardQuery(editionId) {
@@ -355,6 +379,16 @@ export async function setBallotDeadline(matchId, closesAt) {
   const { data, error } = await supabase
     .from('hod_potm_ballots')
     .update({ closes_at: closesAt })
+    .eq('match_id', matchId)
+    .select()
+  if (error) throw error
+  return ensure(data, 'this ballot')[0]
+}
+
+export async function setBallotLiveTally(matchId, live) {
+  const { data, error } = await supabase
+    .from('hod_potm_ballots')
+    .update({ live_tally: Boolean(live) })
     .eq('match_id', matchId)
     .select()
   if (error) throw error

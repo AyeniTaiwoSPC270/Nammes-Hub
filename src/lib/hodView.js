@@ -6,6 +6,7 @@ import { applyResults, describeFormat } from '../../api/_lib/hodFormat.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
 import { formatScore, matchRules, presetFor } from '../../api/_lib/hodPresets.js'
 import { LEVELS, overallTable, teamLabel } from '../../api/_lib/hodStandings.js'
+import { boardSeason } from '../../api/_lib/hodBoardGames.js'
 import { formatKickoff } from './hodTime'
 
 export const STAGE_LABELS = {
@@ -39,12 +40,31 @@ export function sportPreset(sport) {
   return presetFor(sport?.preset)
 }
 
+/** A sport's four-level games, oldest first. Empty for a two-sided sport. */
+export function boardGamesForSport(bundle, sportId) {
+  return (bundle?.boardGames ?? []).filter((game) => game.sport_id === sportId)
+}
+
+/**
+ * A board sport's season: one line per level, ranked by board points.
+ *
+ * Null for a two-sided sport, which is how the page knows to draw a fixture list rather than a board table.
+ */
+export function boardSeasonForSport(bundle, sport) {
+  if (!sport?.board_games) return null
+  return boardSeason(boardGamesForSport(bundle, sport.id), sport.preset)
+}
+
 export function sportResults(bundle, sport) {
+  // A four-level sport has no fixtures: its finishing order is the board season, ranked by points. Forcing
+  // the placing branch here is what makes the overall cup count it; a league or knockout branch would look
+  // for matches that do not exist and report the sport as unplayed.
+  const board = boardSeasonForSport(bundle, sport)
   return applyResults({
     teams: teamsForSport(bundle, sport.id),
-    format: sport.format,
+    format: board ? { kind: 'placing' } : sport.format,
     matches: matchesForSport(bundle, sport.id),
-    placements: placementsForSport(bundle, sport.id),
+    placements: board ? board.placements : placementsForSport(bundle, sport.id),
     // The page's table and the bracket's qualifiers read the same scale, whichever sport this is.
     rules: matchRules(sport?.preset),
   })

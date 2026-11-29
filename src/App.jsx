@@ -41,6 +41,8 @@ const HodStats = lazyRetry(() => import('./pages/HodStats'))
 const HodTeams = lazyRetry(() => import('./pages/HodTeams'))
 const HodPlayers = lazyRetry(() => import('./pages/HodPlayers'))
 const HodAwards = lazyRetry(() => import('./pages/HodAwards'))
+const HodHallOfFame = lazyRetry(() => import('./pages/HodHallOfFame'))
+const HodUnsubscribe = lazyRetry(() => import('./pages/HodUnsubscribe'))
 const Resources = lazyRetry(() => import('./pages/Resources'))
 const ResourceLevel = lazyRetry(() => import('./pages/resources/ResourceLevel'))
 const ResourceList = lazyRetry(() => import('./pages/resources/ResourceList'))
@@ -311,6 +313,8 @@ export default function App() {
             <Route path="hod-games/teams" element={<HodTeams />} />
             <Route path="hod-games/players" element={<HodPlayers />} />
             <Route path="hod-games/awards" element={<HodAwards />} />
+            <Route path="hod-games/hall-of-fame" element={<HodHallOfFame />} />
+            <Route path="hod-games/unsubscribe" element={<HodUnsubscribe />} />
             <Route path="hod-games/:sport" element={<HodSport />} />
             <Route path="resources" element={<Resources />} />
             <Route path="resources/:level" element={<ResourceLevel />} />
