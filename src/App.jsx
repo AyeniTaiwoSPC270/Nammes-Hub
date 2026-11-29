@@ -37,6 +37,10 @@ const HodPredict = lazyRetry(() => import('./pages/HodPredict'))
 const HodLeaderboard = lazyRetry(() => import('./pages/HodLeaderboard'))
 const HodSport = lazyRetry(() => import('./pages/HodSport'))
 const HodMatch = lazyRetry(() => import('./pages/HodMatch'))
+const HodStats = lazyRetry(() => import('./pages/HodStats'))
+const HodTeams = lazyRetry(() => import('./pages/HodTeams'))
+const HodPlayers = lazyRetry(() => import('./pages/HodPlayers'))
+const HodAwards = lazyRetry(() => import('./pages/HodAwards'))
 const Resources = lazyRetry(() => import('./pages/Resources'))
 const ResourceLevel = lazyRetry(() => import('./pages/resources/ResourceLevel'))
 const ResourceList = lazyRetry(() => import('./pages/resources/ResourceList'))
@@ -301,6 +305,12 @@ export default function App() {
             <Route path="hod-games/match/:matchId" element={<HodMatch />} />
             <Route path="hod-games/predict" element={<HodPredict />} />
             <Route path="hod-games/leaderboard" element={<HodLeaderboard />} />
+            {/* These four must stay above the `:sport` route: React Router returns the first match, so
+                `hod-games/stats` would otherwise open the Stats sport, not the Stats page. */}
+            <Route path="hod-games/stats" element={<HodStats />} />
+            <Route path="hod-games/teams" element={<HodTeams />} />
+            <Route path="hod-games/players" element={<HodPlayers />} />
+            <Route path="hod-games/awards" element={<HodAwards />} />
             <Route path="hod-games/:sport" element={<HodSport />} />
             <Route path="resources" element={<Resources />} />
             <Route path="resources/:level" element={<ResourceLevel />} />
