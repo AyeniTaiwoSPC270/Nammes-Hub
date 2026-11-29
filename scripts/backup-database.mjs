@@ -17,7 +17,9 @@ const TABLES = [
   'admins', 'audit_log', 'award_categories', 'award_nominations', 'award_nominees', 'award_seasons',
   'award_votes', 'broadcasts', 'cgpa_courses', 'cgpa_semesters', 'change_requests', 'contact_messages',
   'email_templates', 'event_photos', 'events', 'excos', 'feature_flags', 'form_looks', 'form_questions',
-  'form_responses', 'forms', 'news', 'opportunities', 'outline_submissions', 'outlines',
+  'form_responses', 'forms', 'hod_editions', 'hod_matches', 'hod_placements', 'hod_players',
+  'hod_potm_ballots', 'hod_potm_nominees', 'hod_potm_votes', 'hod_prediction_entrants', 'hod_predictions',
+  'hod_sports', 'hod_sponsors', 'hod_teams', 'news', 'opportunities', 'outline_submissions', 'outlines',
   'page_banners', 'profiles', 'quiz_looks', 'resources', 'site_content', 'timetables',
 ]
 const PAGE = 1000

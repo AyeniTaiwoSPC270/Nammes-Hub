@@ -58,6 +58,42 @@ the `profiles` table, find their row by `user_id` (cross-reference `auth.users` 
 email if needed), and edit `student_id` there. It must match the department format
 (`240406XXX`) or the save will be rejected.
 
+## HOD Games
+
+**Admin → HOD Games** is one page with seven tabs: Edition, Sports, Squads, Fixtures, Desk, Fans and
+Sponsors. The public page appears at `/hod-games` once the `hod_games` feature flag is on.
+
+### Player of the Match
+
+When a match is marked **final** on the Desk, a nomination panel opens on that match card: choose up
+to four players and **Open ballot**. Voting stays open for 24 hours by default. The vote link
+(`/hod-games/vote/<match>`), the closing time, the reveal and any write-ins are managed on the
+**Fans** tab. A write-in never appears publicly until an admin promotes it; promotion turns it into a
+nominee and moves its votes across.
+
+The fan vote has its own switch, `feature_flags.hod_fan`, seeded **off**. Turning it off hides the
+vote, prediction and leaderboard pages and refuses new write-ins; it does not take the scoreboard
+down. Turn `hod_games` off to hide the whole tournament.
+
+### Score predictions
+
+Fans get one entry per device: a nickname and level, no account. Exact score is 5 points, the correct
+result 2. A fixture locks at kick-off, or when it is marked live; a fixture with no kick-off time stays
+open until the desk marks it live, and the Fans tab warns about those. Hide or rename an entry on the
+Fans tab if a nickname is unsuitable.
+
+### Match photos
+
+Each fixture row can carry one `https://` album link (Drive folder or similar), entered on the
+**Fans → Photos** table and shown as **Photos** on the public fixture. Make one folder per match:
+
+```
+HODG-<year>_<YYYY-MM-DD>_<sport-slug>_<stage>-<slot>_<home-level>-v-<away-level>
+```
+
+Example: `HODG-2026_2026-12-01_football_semi-1_300-v-400`. Name the files inside `001_<caption>.jpg`,
+`002_<caption>.jpg` so the folder sorts in shooting order.
+
 ## If the admin forms don't cover something
 
 The Supabase dashboard's **Table Editor** can view and edit any row directly, in any

@@ -73,6 +73,15 @@ export const ADMIN_SECTIONS = [
     category: 'Academics',
     description: 'Manage the academic calendar: dates, paste import, page design and session.',
   },
+  // Not flag-gated: the `hod_games` switch hides the public page, and setup has to be reachable
+  // before that switch is flipped. One tile, seven tabs.
+  {
+    path: '/admin/hod-games',
+    label: 'HOD Games',
+    icon: 'trophy',
+    category: 'Engagement',
+    description: 'Run the inter-level sports games: sports, squads, fixtures, the phone desk, fans and sponsors.',
+  },
   {
     path: '/admin/resources',
     label: 'Resources',

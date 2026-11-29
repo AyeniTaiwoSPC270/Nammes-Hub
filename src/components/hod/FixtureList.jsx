@@ -1,0 +1,78 @@
+import { compareMatches } from '../../../api/_lib/hodFormat.js'
+import { STAGE_LABELS, stageLabel } from '../../lib/hodView'
+
+const PLURALS = {
+  group: 'Group matches',
+  quarter: 'Quarter-finals',
+  semi: 'Semi-finals',
+  final: 'Final',
+  third: 'Third-place match',
+}
+import MatchRow from './MatchRow'
+import ShareResult from './ShareResult'
+
+/**
+ * Fixtures grouped by stage. The stage order is the tournament's (group, quarter, semi, third, final),
+ * not kick-off order: a list that sorts by time puts the final before a postponed group match and
+ * reads as if the tournament is over.
+ */
+export default function FixtureList({ matches, teamsById, edition, sport, emptyText, potmByMatch, predictBase }) {
+  const sorted = [...matches].sort(compareMatches)
+  if (sorted.length === 0) {
+    return <p className="rounded-lg border border-hairline bg-surface-low px-5 py-8 text-sm text-ink-muted">{emptyText}</p>
+  }
+
+  const groups = []
+  for (const match of sorted) {
+    let group = groups.find((entry) => entry.stage === match.stage)
+    if (!group) {
+      group = { stage: match.stage, matches: [] }
+      groups.push(group)
+    }
+    group.matches.push(match)
+  }
+
+  return (
+    <div className="flex flex-col gap-7">
+      {groups.map((group) => {
+        const count = group.matches.length
+        return (
+          <section key={group.stage}>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-[.05em] text-orange-600">
+              {count > 1 ? PLURALS[group.stage] ?? STAGE_LABELS[group.stage] : STAGE_LABELS[group.stage]}
+            </h3>
+            <div className="flex flex-col gap-3">
+              {group.matches.map((match) => {
+                const home = teamsById.get(match.home_team_id)
+                const away = teamsById.get(match.away_team_id)
+                const decided = match.status === 'final' && match.home_score != null
+                return (
+                  <MatchRow
+                    key={match.id}
+                    match={match}
+                    home={home}
+                    away={away}
+                    stageText={stageLabel(match.stage, match.slot, count)}
+                    potm={potmByMatch?.get(match.id)?.display_name ?? null}
+                    predictTo={predictBase && match.status === 'scheduled' ? `${predictBase}#${match.id}` : null}
+                    share={
+                      decided && home && away && edition && sport ? (
+                        <ShareResult
+                          edition={edition}
+                          sport={sport}
+                          match={match}
+                          home={home}
+                          away={away}
+                        />
+                      ) : null
+                    }
+                  />
+                )
+              })}
+            </div>
+          </section>
+        )
+      })}
+    </div>
+  )
+}

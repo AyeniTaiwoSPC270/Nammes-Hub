@@ -1,7 +1,17 @@
+import { createHash } from 'node:crypto'
 import { getSupabaseAdmin } from './_lib/supabaseAdmin.js'
 import { verifyTurnstile } from './_lib/turnstileVerify.js'
 import { validateContact, validateReport, validateFeedback, validateAnswers } from './_lib/publicSubmission.js'
+import { validateVote, validateEntrant, validatePredictions } from './_lib/hodFan.js'
 import { isUuid } from './_lib/validate.js'
+
+// The raw token never reaches the database; only this hash does. 100 characters is generous for a
+// UUID and still bounded, so a payload cannot store an essay in the identity column.
+function deviceHashFrom(body) {
+  const device = typeof body?.device === 'string' ? body.device.trim() : ''
+  if (device.length < 8 || device.length > 100) return null
+  return createHash('sha256').update(device).digest('hex')
+}
 
 // Public submissions (contact form, and responses to public forms from people who are not signed in).
 // The Turnstile check happens here, on the server, so a bot cannot skip it by talking to the database directly.
@@ -18,7 +28,8 @@ export function createSubmitPublicHandler({
     }
 
     const body = req.body ?? {}
-    if (body.type !== 'contact' && body.type !== 'form_response' && body.type !== 'report' && body.type !== 'feedback') {
+    const SUPPORTED = ['contact', 'form_response', 'report', 'feedback', 'hod_vote', 'hod_prediction']
+    if (!SUPPORTED.includes(body.type)) {
       res.status(400).json({ error: 'Unsupported submission type' })
       return
     }
@@ -47,7 +58,14 @@ export function createSubmitPublicHandler({
 
     // Same pause switch the database rules honour for direct inserts. Reports have their own key:
     // pausing anonymous form responses must not also stop a visitor reporting a broken link.
-    const flagKey = body.type === 'report' ? 'reports' : body.type === 'feedback' ? 'feedback' : 'public_forms'
+    const flagKey =
+      body.type === 'report'
+        ? 'reports'
+        : body.type === 'feedback'
+          ? 'feedback'
+          : body.type === 'hod_vote' || body.type === 'hod_prediction'
+            ? 'hod_fan'
+            : 'public_forms'
     const { data: flag } = await supabaseAdmin.from('feature_flags').select('enabled').eq('key', flagKey).maybeSingle()
     if (flag && flag.enabled === false) {
       res.status(503).json({ error: 'Submissions are temporarily paused' })
@@ -106,6 +124,200 @@ export function createSubmitPublicHandler({
       if (error) {
         console.error('submit-public: feedback insert failed', error)
         res.status(500).json({ error: 'Could not save your rating. Please try again.' })
+        return
+      }
+      res.status(200).json({ ok: true })
+      return
+    }
+
+    if (body.type === 'hod_vote') {
+      if (!isUuid(body.matchId)) {
+        res.status(400).json({ error: 'Invalid match' })
+        return
+      }
+      const checked = validateVote(body)
+      if (!checked.ok) {
+        res.status(400).json({ error: checked.error })
+        return
+      }
+      const deviceHash = deviceHashFrom(body)
+      if (!deviceHash) {
+        res.status(400).json({ error: 'Your device could not be read. Reload the page.' })
+        return
+      }
+
+      // The match decides whether voting is open; a payload cannot claim it is final.
+      const { data: match } = await supabaseAdmin
+        .from('hod_matches')
+        .select('id, status')
+        .eq('id', body.matchId)
+        .maybeSingle()
+      if (!match) {
+        res.status(404).json({ error: 'Match not found' })
+        return
+      }
+      if (match.status !== 'final') {
+        res.status(409).json({ error: 'Voting opens when the match is marked final.' })
+        return
+      }
+
+      const { data: ballot } = await supabaseAdmin
+        .from('hod_potm_ballots')
+        .select('match_id, closes_at, revealed_at')
+        .eq('match_id', body.matchId)
+        .maybeSingle()
+      if (!ballot) {
+        res.status(409).json({ error: 'Voting has not opened for this match.' })
+        return
+      }
+      if (ballot.revealed_at || (ballot.closes_at && new Date(ballot.closes_at) <= new Date())) {
+        res.status(409).json({ error: 'Voting has closed for this match.' })
+        return
+      }
+
+      if (checked.value.nomineeId) {
+        const { data: nominee } = await supabaseAdmin
+          .from('hod_potm_nominees')
+          .select('id')
+          .eq('id', checked.value.nomineeId)
+          .eq('match_id', body.matchId)
+          .maybeSingle()
+        if (!nominee) {
+          res.status(400).json({ error: 'That player is not on this ballot.' })
+          return
+        }
+      }
+
+      const { error } = await supabaseAdmin.from('hod_potm_votes').insert({
+        match_id: body.matchId,
+        nominee_id: checked.value.nomineeId,
+        write_in_name: checked.value.writeIn,
+        device_hash: deviceHash,
+      })
+      if (error) {
+        // A unique violation is the one-vote rule doing its job, not a server fault.
+        if (error.code === '23505') {
+          res.status(409).json({ error: 'You have already voted on this match.' })
+          return
+        }
+        console.error('submit-public: hod vote insert failed', error)
+        res.status(500).json({ error: 'Could not save your vote. Please try again.' })
+        return
+      }
+      res.status(200).json({ ok: true })
+      return
+    }
+
+    if (body.type === 'hod_prediction') {
+      if (!isUuid(body.editionId)) {
+        res.status(400).json({ error: 'Invalid edition' })
+        return
+      }
+      const entrant = validateEntrant(body)
+      if (!entrant.ok) {
+        res.status(400).json({ error: entrant.error })
+        return
+      }
+      const picks = validatePredictions(body.predictions)
+      if (!picks.ok) {
+        res.status(400).json({ error: picks.error })
+        return
+      }
+      const deviceHash = deviceHashFrom(body)
+      if (!deviceHash) {
+        res.status(400).json({ error: 'Your device could not be read. Reload the page.' })
+        return
+      }
+
+      const ids = picks.value.map((pick) => pick.matchId)
+      const { data: matches } = await supabaseAdmin
+        .from('hod_matches')
+        .select('id, sport_id, status, starts_at')
+        .in('id', ids)
+      const byId = new Map((matches ?? []).map((match) => [match.id, match]))
+      if (byId.size !== ids.length) {
+        res.status(400).json({ error: 'A fixture could not be found.' })
+        return
+      }
+
+      const { data: sports } = await supabaseAdmin
+        .from('hod_sports')
+        .select('id')
+        .eq('edition_id', body.editionId)
+      const sportIds = new Set((sports ?? []).map((sport) => sport.id))
+      if (sportIds.size === 0) {
+        res.status(400).json({ error: 'That edition has no sports.' })
+        return
+      }
+
+      const now = Date.now()
+      for (const pick of picks.value) {
+        const match = byId.get(pick.matchId)
+        if (!sportIds.has(match.sport_id)) {
+          res.status(400).json({ error: 'That fixture is not part of this edition.' })
+          return
+        }
+        if (match.status !== 'scheduled' || (match.starts_at && new Date(match.starts_at).getTime() <= now)) {
+          res.status(409).json({ error: 'That match has started, so its prediction is locked.' })
+          return
+        }
+      }
+
+      let { data: entrantRow } = await supabaseAdmin
+        .from('hod_prediction_entrants')
+        .select('id')
+        .eq('edition_id', body.editionId)
+        .eq('device_hash', deviceHash)
+        .maybeSingle()
+
+      if (!entrantRow) {
+        const { data, error } = await supabaseAdmin
+          .from('hod_prediction_entrants')
+          .insert({
+            edition_id: body.editionId,
+            device_hash: deviceHash,
+            nickname: entrant.value.nickname,
+            level: entrant.value.level,
+          })
+          .select('id')
+          .single()
+        if (error) {
+          if (error.code === '23505') {
+            // Two taps from one device in flight: adopt the row the other one created.
+            const { data: existing } = await supabaseAdmin
+              .from('hod_prediction_entrants')
+              .select('id')
+              .eq('edition_id', body.editionId)
+              .eq('device_hash', deviceHash)
+              .maybeSingle()
+            entrantRow = existing
+          } else {
+            console.error('submit-public: hod entrant insert failed', error)
+            res.status(500).json({ error: 'Could not start your entry. Please try again.' })
+            return
+          }
+        } else {
+          entrantRow = data
+        }
+      }
+
+      if (!entrantRow) {
+        res.status(500).json({ error: 'Could not start your entry. Please try again.' })
+        return
+      }
+
+      const rows = picks.value.map((pick) => ({
+        entrant_id: entrantRow.id,
+        match_id: pick.matchId,
+        home_score: pick.homeScore,
+        away_score: pick.awayScore,
+      }))
+      const { error } = await supabaseAdmin
+        .from('hod_predictions')
+        .upsert(rows, { onConflict: 'entrant_id,match_id' })
+      if (error) {
+        console.error('submit-public: hod predictions upsert failed', error)
+        res.status(500).json({ error: 'Could not save your predictions. Please try again.' })
         return
       }
       res.status(200).json({ ok: true })
