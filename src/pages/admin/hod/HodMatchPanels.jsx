@@ -13,6 +13,11 @@ import {
   playerStatFields,
   playerStatLine,
 } from '../../../../api/_lib/hodPlayerStats.js'
+import {
+  useDeleteMatchPhotoMutation,
+  useMatchPhotosQuery,
+  useUploadMatchPhotoMutation,
+} from '../../../data/hodPhotos'
 import { clockState, nextPeriodPatch, pausePatch, resetClockPatch, startPatch } from '../../../../api/_lib/hodClock.js'
 import { HOD_EVENT_KINDS } from '../../../lib/hodEvents'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
@@ -294,6 +299,93 @@ export function MatchEventPanel({ match, sport, teams }) {
               </li>
             ))}
           </ul>
+        )}
+      </div>
+    </details>
+  )
+}
+
+/**
+ * The fixture's gallery. Uploads go to the events bucket under `hod/<matchId>/`, so the bucket and its
+ * policies are one place for both modules; the public match page renders the same rows.
+ *
+ * A batch of files is uploaded one at a time and the progress is a count, so a slow venue connection does
+ * not look frozen.
+ */
+export function MatchPhotoPanel({ match }) {
+  const query = useMatchPhotosQuery(match.id)
+  const uploadMutation = useUploadMatchPhotoMutation()
+  const deleteMutation = useDeleteMatchPhotoMutation()
+  const [progress, setProgress] = useState(null)
+  const [error, setError] = useState('')
+
+  const photos = query.data ?? []
+
+  async function handleFiles(event) {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    if (files.length === 0) return
+    setError('')
+    try {
+      for (let index = 0; index < files.length; index += 1) {
+        setProgress({ done: index, total: files.length })
+        await uploadMutation.mutateAsync({ matchId: match.id, file: files[index] })
+      }
+    } catch (uploadError) {
+      setError(uploadError.message)
+    } finally {
+      setProgress(null)
+    }
+  }
+
+  return (
+    <details className="mt-3 border-t border-hairline pt-3">
+      <summary className="cursor-pointer text-sm font-semibold text-brand">
+        Photos {photos.length > 0 ? `(${photos.length})` : ''}
+      </summary>
+
+      <div className="mt-3 flex flex-col gap-3">
+        <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed border-hairline bg-surface-low px-3 py-2.5 text-xs font-semibold text-ink-muted hover:bg-hairline/20">
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">
+            add_photo_alternate
+          </span>
+          {progress ? `Uploading ${progress.done + 1} of ${progress.total}…` : 'Upload photos'}
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFiles}
+            disabled={Boolean(progress)}
+            className="hidden"
+          />
+        </label>
+
+        {match.photo_url && (
+          <p className="text-xs text-ink-muted">
+            The old album link is still shown on the page until this gallery has a photo.
+          </p>
+        )}
+
+        {error && <p className="text-sm text-danger">{error}</p>}
+
+        {photos.length > 0 && (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {photos.map((photo) => (
+              <div key={photo.id} className="relative aspect-[4/3] overflow-hidden rounded-md bg-surface-low">
+                <img src={photo.image_url} alt="" loading="lazy" className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => deleteMutation.mutate(photo)}
+                  aria-label="Delete photo"
+                  className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-danger text-white"
+                >
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true">
+                    close
+                  </span>
+                </button>
+              </div>
+            ))}
+          </div>
         )}
       </div>
     </details>

@@ -15,6 +15,7 @@ import {
   useMatchSegmentsQuery,
 } from '../data/hod'
 import { useHodFanFlag, usePotmWinnersQuery, useVotePageQuery } from '../data/hodFan'
+import { useMatchPhotosQuery } from '../data/hodPhotos'
 import { clockState } from '../../api/_lib/hodClock.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
 import { formatScore, segmentPlural, startLabel } from '../../api/_lib/hodPresets.js'
@@ -40,6 +41,7 @@ export default function HodMatch() {
   const eventsQuery = useMatchEventsQuery(matchId)
   const segmentsQuery = useMatchSegmentsQuery(matchId)
   const statsQuery = useMatchPlayerStatsQuery(matchId)
+  const photosQuery = useMatchPhotosQuery(matchId)
   const voteQuery = useVotePageQuery(fanEnabled ? matchId : null)
   const winnersQuery = usePotmWinnersQuery(fanEnabled ? query.data?.edition?.id : null)
 
@@ -148,18 +150,30 @@ export default function HodMatch() {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 border-t border-white/10 px-5 py-3 sm:px-6">
-          {match.photo_url && (
+          {(photosQuery.data?.length ?? 0) > 0 ? (
             <a
-              href={match.photo_url}
-              target="_blank"
-              rel="noreferrer noopener"
+              href="#match-photos"
               className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-white no-underline hover:text-orange-500"
             >
               <span className="material-symbols-outlined text-base" aria-hidden="true">
                 photo_library
               </span>
-              Match photos
+              Match photos ({photosQuery.data.length})
             </a>
+          ) : (
+            match.photo_url && (
+              <a
+                href={match.photo_url}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-white no-underline hover:text-orange-500"
+              >
+                <span className="material-symbols-outlined text-base" aria-hidden="true">
+                  photo_library
+                </span>
+                Match photos
+              </a>
+            )
           )}
           {canVote && (
             <Link
@@ -219,6 +233,28 @@ export default function HodMatch() {
               </div>
             )}
           </section>
+
+          {(photosQuery.data?.length ?? 0) > 0 && (
+            <section id="match-photos" className="scroll-mt-24">
+              <SectionHeading title="Photos" note="From the match, uploaded by the organisers." />
+              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {photosQuery.data.map((photo) => (
+                  <li key={photo.id} className="overflow-hidden rounded-lg border border-hairline bg-surface-low">
+                    <a href={photo.image_url} target="_blank" rel="noreferrer noopener" className="block">
+                      <img
+                        src={photo.image_url}
+                        alt={photo.caption || ''}
+                        loading="lazy"
+                        decoding="async"
+                        className="aspect-[4/3] w-full object-cover"
+                      />
+                    </a>
+                    {photo.caption && <p className="px-2.5 py-1.5 text-xs text-ink-muted">{photo.caption}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
 
         <aside className="flex flex-col gap-6">
@@ -239,7 +275,9 @@ export default function HodMatch() {
                 </InfoRow>
               )}
               <InfoRow label="Photos">
-                {match.photo_url ? (
+                {(photosQuery.data?.length ?? 0) > 0 ? (
+                  `${photosQuery.data.length} in the gallery`
+                ) : match.photo_url ? (
                   <a
                     href={match.photo_url}
                     target="_blank"
