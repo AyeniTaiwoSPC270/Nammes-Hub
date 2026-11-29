@@ -264,6 +264,12 @@ export async function saveTeam(fields) {
           level: Number(fields.level),
           name: fields.name ? String(fields.name).trim().slice(0, 60) : null,
           entry: fields.entry === 'knockout' ? 'knockout' : 'group',
+          // The signup bridge: a form and the three questions that carry a player's details. A question mapped
+          // without a form would never fire, so the questions are cleared with it.
+          signup_form_id: fields.signup_form_id || null,
+          signup_name_question: fields.signup_form_id ? fields.signup_name_question || null : null,
+          signup_role_question: fields.signup_form_id ? fields.signup_role_question || null : null,
+          signup_jersey_question: fields.signup_form_id ? fields.signup_jersey_question || null : null,
         },
         { onConflict: 'id' },
       )

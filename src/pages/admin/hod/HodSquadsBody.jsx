@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/ui/Button'
 import FormField from '../../../components/ui/FormField'
+import { useAllFormsQuery, useFormQuery } from '../../../data/forms'
 import {
   useDeletePlayerMutation,
   useDeletePlacementMutation,
@@ -91,13 +92,25 @@ function LevelTeam({ sportId, level, team, sport }) {
   const deletePlayer = useDeletePlayerMutation()
   const [name, setName] = useState(team?.name ?? '')
   const [entry, setEntry] = useState(team?.entry ?? 'group')
+  const [signupFormId, setSignupFormId] = useState(team?.signup_form_id ?? '')
+  const [nameQuestion, setNameQuestion] = useState(team?.signup_name_question ?? '')
+  const [roleQuestion, setRoleQuestion] = useState(team?.signup_role_question ?? '')
+  const [jerseyQuestion, setJerseyQuestion] = useState(team?.signup_jersey_question ?? '')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+
+  const formsQuery = useAllFormsQuery()
+  const questionsQuery = useFormQuery(signupFormId || null)
+  const questions = questionsQuery.data?.questions ?? []
 
   useEffect(() => {
     setName(team?.name ?? '')
     setEntry(team?.entry ?? 'group')
-  }, [team?.id, team?.name, team?.entry])
+    setSignupFormId(team?.signup_form_id ?? '')
+    setNameQuestion(team?.signup_name_question ?? '')
+    setRoleQuestion(team?.signup_role_question ?? '')
+    setJerseyQuestion(team?.signup_jersey_question ?? '')
+  }, [team?.id, team?.name, team?.entry, team?.signup_form_id, team?.signup_name_question, team?.signup_role_question, team?.signup_jersey_question])
 
   async function handleTeam(event) {
     event.preventDefault()
@@ -110,6 +123,10 @@ function LevelTeam({ sportId, level, team, sport }) {
         level,
         name,
         entry,
+        signup_form_id: signupFormId,
+        signup_name_question: nameQuestion,
+        signup_role_question: roleQuestion,
+        signup_jersey_question: jerseyQuestion,
       })
       setMessage('Team saved.')
     } catch (saveError) {
@@ -178,6 +195,65 @@ function LevelTeam({ sportId, level, team, sport }) {
             { value: 'knockout', label: 'Already qualified' },
           ]}
         />
+
+        <fieldset className="rounded-md border border-hairline p-3">
+          <legend className="px-1 text-xs font-semibold uppercase tracking-[.05em] text-brand-orange">
+            Squad signup form
+          </legend>
+          <label className="flex flex-col gap-1 text-xs text-ink-muted">
+            Form
+            <select
+              value={signupFormId}
+              onChange={(event) => {
+                // A different form has different questions, so the old mapping cannot survive it.
+                setSignupFormId(event.target.value)
+                setNameQuestion('')
+                setRoleQuestion('')
+                setJerseyQuestion('')
+              }}
+              className="min-h-10 rounded-md border border-hairline bg-surface px-2.5 text-sm text-ink"
+            >
+              <option value="">No form — enter the squad by hand</option>
+              {(formsQuery.data ?? []).map((form) => (
+                <option key={form.id} value={form.id}>
+                  {form.title}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {signupFormId && (
+            <div className="mt-2 grid gap-2 sm:grid-cols-3">
+              {[
+                { label: 'Name question', value: nameQuestion, set: setNameQuestion },
+                { label: 'Role question', value: roleQuestion, set: setRoleQuestion },
+                { label: 'Jersey question', value: jerseyQuestion, set: setJerseyQuestion },
+              ].map((field) => (
+                <label key={field.label} className="flex flex-col gap-1 text-xs text-ink-muted">
+                  {field.label}
+                  <select
+                    value={field.value}
+                    onChange={(event) => field.set(event.target.value)}
+                    className="min-h-10 rounded-md border border-hairline bg-surface px-2.5 text-sm text-ink"
+                  >
+                    <option value="">Not mapped</option>
+                    {questions.map((question) => (
+                      <option key={question.id} value={question.id}>
+                        {question.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
+
+          <p className="mt-2 text-xs text-ink-muted">
+            Save the team to keep this mapping. A response to that form adds its player to this squad once,
+            matched on the name, and a jersey that is not 1–99 is left blank rather than refusing the answer.
+          </p>
+        </fieldset>
+
         <SaveState error={error} message={message} />
         <div className="flex gap-2">
           <Button type="submit" size="sm" loading={saveTeam.isPending}>
