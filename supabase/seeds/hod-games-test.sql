@@ -42,23 +42,32 @@ values
    '{"1":5,"2":3,"3":1,"4":0,"5":0}'::jsonb);
 
 -- ---------- Sports ----------
--- Icons are from `HOD_SPORT_ICONS`: the closed list `index.html` actually loads. `target`, `extension`
--- and `scoreboard` stand in for the board games the font has no glyph for.
--- The last two columns are the match clock. Football and basketball are timed with different period shapes on
+-- Icons are from `HOD_SPORT_ICONS`: the closed list `index.html` actually loads. `strategy`, `spellcheck`,
+-- `casino` and `sports_esports` are the four the ten presets added to that list.
+-- `preset` is the sport's whole shape: segments, table points, stat fields and prediction card. Ten sports here,
+-- not seven, so the page can be checked against every preset the organisers run.
+-- The clock columns are the match timer. Football and basketball are timed with different period shapes on
 -- purpose, so the desk's clock and the per-sport labels can be checked against two answers rather than one. A
 -- period count of 0 is the "not timed" state volleyball and the board games use.
-insert into public.hod_sports (edition_id, name, slug, icon, sort, format, clock_periods, clock_minutes)
-select e.id, v.name, v.slug, v.icon, v.sort, v.format::jsonb, v.clock_periods, v.clock_minutes
+-- The last column is what a prediction asks for: a scoreline, a win/draw/lose pick, or a winner with no draw.
+insert into public.hod_sports
+  (edition_id, name, slug, preset, icon, sort, format, clock_periods, clock_minutes, prediction_kind)
+select
+  e.id, v.name, v.slug, v.preset, v.icon, v.sort, v.format::jsonb,
+  v.clock_periods, v.clock_minutes, v.prediction_kind
 from public.hod_editions e
 cross join (values
-  ('Football',   'football',   'sports_soccer',     1, '{"kind":"group_knockout","qualifiers":3,"third_place":true}', 2, 45),
-  ('Basketball', 'basketball', 'sports_basketball', 2, '{"kind":"group_knockout","qualifiers":4,"third_place":true}', 4, 10),
-  ('Volleyball', 'volleyball', 'sports_volleyball', 3, '{"kind":"group_knockout","qualifiers":4,"third_place":true}', 0, 0),
-  ('Chess',      'chess',      'extension',         4, '{"kind":"league"}', 0, 0),
-  ('Scrabble',   'scrabble',   'target',            5, '{"kind":"league"}', 0, 0),
-  ('Ludo',       'ludo',       'scoreboard',        6, '{"kind":"league"}', 0, 0),
-  ('Athletics',  'athletics',  'sprint',            7, '{"kind":"placing"}', 0, 0)
-) as v(name, slug, icon, sort, format, clock_periods, clock_minutes)
+  ('Football',      'football',   'football',   'sports_soccer',     1,  '{"kind":"group_knockout","qualifiers":3,"third_place":true}', 2, 45, 'score'),
+  ('Basketball',    'basketball', 'basketball', 'sports_basketball', 2,  '{"kind":"group_knockout","qualifiers":4,"third_place":true}', 4, 10, 'score'),
+  ('Volleyball',    'volleyball', 'volleyball', 'sports_volleyball', 3,  '{"kind":"group_knockout","qualifiers":4,"third_place":true}', 0, 0,  'score'),
+  ('Chess',         'chess',      'chess',      'extension',         4,  '{"kind":"league"}', 0, 0, 'outcome'),
+  ('Scrabble',      'scrabble',   'scrabble',   'spellcheck',        5,  '{"kind":"league"}', 0, 0, 'score'),
+  ('Ludo',          'ludo',       'ludo',       'casino',            6,  '{"kind":"league"}', 0, 0, 'winner'),
+  ('Athletics',     'athletics',  'athletics',  'directions_run',    7,  '{"kind":"placing"}', 0, 0, 'winner'),
+  ('FIFA',          'fifa',       'fifa',       'sports_esports',    8,  '{"kind":"league"}', 2, 6, 'score'),
+  ('eFootball',     'efootball',  'efootball',  'sports_esports',    9,  '{"kind":"league"}', 2, 6, 'score'),
+  ('Call of Duty',  'cod',        'cod',        'military_tech',    10,  '{"kind":"league"}', 0, 0, 'winner')
+) as v(name, slug, preset, icon, sort, format, clock_periods, clock_minutes, prediction_kind)
 where e.slug = 'hod-games-test';
 
 -- ---------- Teams ----------
@@ -214,6 +223,39 @@ set status = 'final',
 from target
 where m.id = target.id;
 
+-- A finished chess match, so the outcome card has a result to grade against. Chess scores are board points,
+-- and five boards sum to 2.5-2.5: a draw pick pays 3 and either side's win pays nothing.
+with target as (
+  select m.id
+  from public.hod_matches m
+  join public.hod_sports s on s.id = m.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+  where s.slug = 'chess' and m.stage = 'group' and m.slot = 1
+)
+update public.hod_matches m
+set status = 'final',
+    home_score = 2.5,
+    away_score = 2.5
+from target
+where m.id = target.id;
+
+-- ---------- Segment sheet ----------
+-- The chess result written board by board, so the match centre's Boards table and the 2.5-2.5 total are the
+-- same five rows rather than two unrelated numbers. Two wins each and a drawn board is the arithmetic.
+insert into public.hod_match_segments (match_id, segment_no, home, away, note)
+select m.id, v.segment_no, v.home, v.away, v.note
+from public.hod_matches m
+join public.hod_sports s on s.id = m.sport_id
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+join (values
+  (1::smallint, 1::numeric,   0::numeric,  'Home won on board 1'),
+  (2::smallint, 1::numeric,   0::numeric,  'Home won on board 2'),
+  (3::smallint, 0.5::numeric, 0.5::numeric, 'Drawn board'),
+  (4::smallint, 0::numeric,   1::numeric,  'Away won on board 4'),
+  (5::smallint, 0::numeric,   1::numeric,  'Away won on board 5')
+) as v(segment_no, home, away, note) on true
+where s.slug = 'chess' and m.stage = 'group' and m.slot = 1;
+
 -- ---------- Match events ----------
 -- The finished football match's 2-1, spelled out, so the timeline on /hod-games/match/:id has goals in the
 -- right order and the live match has one to animate. Minutes are what the clock would have read.
@@ -262,11 +304,29 @@ join (
   where s.slug = 'football' and m.stage = 'group' and m.slot = 1
 ) m on true
 join (values
-  (repeat('a', 64), 2::smallint, 1::smallint),  -- exact: 5
-  (repeat('b', 64), 3::smallint, 2::smallint),  -- right result: 2
+  (repeat('a', 64), 2::smallint, 1::smallint),  -- exact: 3
+  (repeat('b', 64), 3::smallint, 2::smallint),  -- right result: 1
   (repeat('c', 64), 1::smallint, 2::smallint),  -- wrong: 0
   (repeat('d', 64), 1::smallint, 1::smallint)   -- wrong, and hidden from the board: 0
 ) as v(device_hash, home_score, away_score) on v.device_hash = en.device_hash;
+
+-- Chess picks are a shape, not a scoreline, so they go in the pick column. The draw is worth 3 to Ada and
+-- nothing to Bola, which is the visible difference between the two prediction kinds on the leaderboard.
+insert into public.hod_predictions (entrant_id, match_id, pick)
+select en.id, m.id, v.pick
+from public.hod_prediction_entrants en
+join public.hod_editions e on e.id = en.edition_id and e.slug = 'hod-games-test'
+join (
+  select m.id
+  from public.hod_matches m
+  join public.hod_sports s on s.id = m.sport_id
+  join public.hod_editions e2 on e2.id = s.edition_id and e2.slug = 'hod-games-test'
+  where s.slug = 'chess' and m.stage = 'group' and m.slot = 1
+) m on true
+join (values
+  (repeat('a', 64), 'draw'),  -- exact: 3
+  (repeat('b', 64), 'home')   -- wrong: 0
+) as v(device_hash, pick) on v.device_hash = en.device_hash;
 
 -- ---------- Player of the Match: one revealed, one open ----------
 -- Revealed on the finished match, so `hod_potm_tally` and `hod_potm_winners` return something.
@@ -329,13 +389,13 @@ limit 3;
 
 -- ---------- What you should now see ----------
 -- Counts per sport, then the two fan RPCs the public pages call.
-select s.slug, s.name, s.format->>'kind' as kind,
+select s.slug, s.name, s.preset, s.format->>'kind' as kind, s.prediction_kind,
        count(distinct t.id) as teams, count(distinct m.id) as matches
 from public.hod_sports s
 join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
 left join public.hod_teams t on t.sport_id = s.id
 left join public.hod_matches m on m.sport_id = s.id
-group by s.slug, s.name, s.format->>'kind', s.sort
+group by s.slug, s.name, s.preset, s.format->>'kind', s.prediction_kind, s.sort
 order by s.sort;
 
 select b."position", b.nickname, b.level, b.points, b.exacts, b.played

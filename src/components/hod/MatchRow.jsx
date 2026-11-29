@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { StatusPill, TeamName } from './HodPrimitives'
+import { formatScore } from '../../../api/_lib/hodPresets.js'
 import { formatKickoff } from '../../lib/hodTime'
 import { useScoreFlash } from '../../lib/useScoreFlash'
 
@@ -52,7 +53,7 @@ export default function MatchRow({
           flash ? 'hod-score-pop' : '',
         ].join(' ')}
       >
-        {played ? `${match.home_score} – ${match.away_score}` : 'v'}
+        {played ? `${formatScore(match.home_score)} – ${formatScore(match.away_score)}` : 'v'}
       </div>
       <div className="min-w-0 text-sm font-semibold text-ink-900 sm:text-base">
         <TeamName team={away} className="block truncate" />

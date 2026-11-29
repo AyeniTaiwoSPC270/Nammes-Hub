@@ -4,15 +4,17 @@ import ErrorState from '../components/ui/ErrorState'
 import { SkeletonCard } from '../components/ui/Skeleton'
 import MatchLineups from '../components/hod/MatchLineups'
 import MatchTimeline from '../components/hod/MatchTimeline'
+import SegmentBoard from '../components/hod/SegmentBoard'
 import ShareResult from '../components/hod/ShareResult'
 import { BackLink, Eyebrow, SectionHeading, StatusPill } from '../components/hod/HodPrimitives'
-import { useHodEditionQuery, useHodFlag, useMatchEventsQuery } from '../data/hod'
+import { useHodEditionQuery, useHodFlag, useMatchEventsQuery, useMatchSegmentsQuery } from '../data/hod'
 import { useHodFanFlag, usePotmWinnersQuery, useVotePageQuery } from '../data/hodFan'
 import { clockState } from '../../api/_lib/hodClock.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
+import { formatScore, segmentPlural } from '../../api/_lib/hodPresets.js'
 import { teamLabel } from '../../api/_lib/hodStandings.js'
 import { formatKickoff } from '../lib/hodTime'
-import { stageLabel } from '../lib/hodView'
+import { sportPreset, stageLabel } from '../lib/hodView'
 import { useNow } from '../lib/useNow'
 
 function InfoRow({ label, children }) {
@@ -30,6 +32,7 @@ export default function HodMatch() {
   const fanEnabled = useHodFanFlag()
   const query = useHodEditionQuery()
   const eventsQuery = useMatchEventsQuery(matchId)
+  const segmentsQuery = useMatchSegmentsQuery(matchId)
   const voteQuery = useVotePageQuery(fanEnabled ? matchId : null)
   const winnersQuery = usePotmWinnersQuery(fanEnabled ? query.data?.edition?.id : null)
 
@@ -37,6 +40,7 @@ export default function HodMatch() {
   const match = bundle?.matches?.find((row) => row.id === matchId) ?? null
   const sport = bundle?.sports?.find((row) => row.id === match?.sport_id) ?? null
   const clock = match ? clockState({ match, sport }) : null
+  const preset = sportPreset(sport)
   const now = useNow(match?.status === 'live' && clock?.enabled ? 1000 : 0)
 
   if (!enabled) return <Navigate to="/events" replace />
@@ -116,7 +120,7 @@ export default function HodMatch() {
             <div className="mt-1 text-xs text-white/60">{home ? `${home.level} Level` : 'Awaiting result'}</div>
           </div>
           <div className="whitespace-nowrap rounded-md bg-white/10 px-4 py-1.5 font-display text-3xl font-bold tabular-nums sm:text-4xl">
-            {played ? `${match.home_score} – ${match.away_score}` : 'v'}
+            {played ? `${formatScore(match.home_score)} – ${formatScore(match.away_score)}` : 'v'}
           </div>
           <div className="min-w-0">
             <div className="text-base font-bold leading-tight sm:text-2xl">{away ? teamLabel(away) : 'TBD'}</div>
@@ -182,6 +186,13 @@ export default function HodMatch() {
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-8 lg:col-span-2">
+          {(segmentsQuery.data?.length ?? 0) > 0 && (
+            <section>
+              <SectionHeading title={segmentPlural(preset.slug)} note="Recorded by the desk." />
+              <SegmentBoard segments={segmentsQuery.data} preset={preset} home={home} away={away} />
+            </section>
+          )}
+
           <section>
             <SectionHeading title="Lineups" note="The squads registered for this sport." />
             <MatchLineups home={home} away={away} />

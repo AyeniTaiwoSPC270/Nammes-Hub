@@ -462,6 +462,9 @@ describe('HOD fan engagement keeps identity out of the public schema', () => {
     expect(sql).toContain('unique (entrant_id, match_id)')
   })
 
+  // The 130000 migration is the one that shipped 5/2; 150000 is what moves the edition to 3/1, and its own
+  // describe below pins the new arithmetic. Rewriting history here would make the applied migration and the
+  // repository disagree.
   it('keeps the scoreline arithmetic in SQL, 5 exact and 2 for the right result', () => {
     expect(sql).toMatch(/create or replace function public\.hod_prediction_points\([\s\S]*?\)\s*returns int\s*language sql\s*immutable/)
     expect(sql).toMatch(/pred_home = actual_home and pred_away = actual_away then 5/)
@@ -496,5 +499,91 @@ describe('HOD fan engagement keeps identity out of the public schema', () => {
     )
     for (const table of TABLES) expect(rollback).toContain(`drop table if exists public.${table};`)
     expect(rollback).toContain('drop column if exists photo_url')
+  })
+})
+
+describe('a prediction can be a pick instead of a scoreline', () => {
+  const sql = read('20261129150000_hod_prediction_kind.sql')
+
+  it('gives each sport one of the three shapes', () => {
+    expect(sql).toContain("check (prediction_kind in ('score', 'outcome', 'winner'))")
+    expect(sql).toContain("update public.hod_sports set prediction_kind = 'outcome' where slug = 'chess'")
+    expect(sql).toContain("update public.hod_sports set prediction_kind = 'winner' where slug in ('ludo', 'athletics')")
+  })
+
+  it('stores exactly one shape per row', () => {
+    expect(sql).toContain("add column pick text check (pick in ('home', 'draw', 'away'))")
+    expect(sql).toContain('(pick is null) <> (home_score is null)')
+    expect(sql).toContain('(home_score is null) = (away_score is null)')
+  })
+
+  it('drops the old grading function instead of leaving a second answer installed', () => {
+    expect(sql).toContain('drop function if exists public.hod_prediction_points(smallint, smallint, smallint, smallint);')
+    expect(sql).toMatch(/create or replace function public\.hod_prediction_points\([\s\S]*?\)\s*returns int\s*language sql\s*immutable/)
+  })
+
+  it('scores the document’s 3 for an exact and 1 for the right result, on numeric scores', () => {
+    expect(sql).toMatch(/pred_home = actual_home and pred_away = actual_away then 3/)
+    expect(sql).toMatch(/sign\(pred_home - pred_away\) = sign\(actual_home - actual_away\) then 1/)
+    expect(sql).toContain('actual_home numeric')
+    // An exact is a 3-point row now; a leaderboard still counting 5 would report no exacts at all.
+    expect(sql).toContain('filter (where scored.pts = 3)')
+  })
+
+  it('re-grants hod_my_predictions after the drop its new return type forces', () => {
+    expect(sql).toContain('drop function if exists public.hod_my_predictions(uuid, text);')
+    expect(sql).toContain('pick text, nickname text, level smallint')
+    expect(sql).toMatch(/grant execute on function public\.hod_my_predictions\(uuid, text\) to anon, authenticated;/)
+  })
+})
+
+describe('a sport carries its preset, and a match records its segments', () => {
+  const sql = read('20261129160000_hod_sport_presets.sql')
+
+  it('gives every sport a preset without pinning the list in a constraint', () => {
+    expect(sql).toContain("add column preset text not null default 'football'")
+    // A check listing the ten slugs would need a migration before an eleventh sport can exist.
+    expect(sql).not.toMatch(/check \(preset in \(/)
+    expect(sql).toContain("when 'basketball' then 'basketball'")
+    expect(sql).toContain("when 'call-of-duty' then 'cod'")
+    expect(sql).toContain("when 'e-football' then 'efootball'")
+  })
+
+  it('lets a result be fractional, because chess boards are halves', () => {
+    expect(sql).toContain('alter column home_score type numeric(6, 1)')
+    expect(sql).toContain('alter column away_score type numeric(6, 1)')
+  })
+
+  it('stores halves, quarters, sets, boards, maps and games in one segment table', () => {
+    expect(sql).toContain('create table public.hod_match_segments')
+    expect(sql).toContain('segment_no smallint not null check (segment_no between 1 and 9)')
+    expect(sql).toContain('unique (match_id, segment_no)')
+    // An unfilled segment is a placeholder, not a 0-0, so both scores stay nullable.
+    expect(sql).toMatch(/home numeric\(6, 1\) check \(home is null or home >= 0\)/)
+  })
+
+  it('keys a player stat line by match, player and optional segment', () => {
+    expect(sql).toContain('create table public.hod_match_player_stats')
+    expect(sql).toContain('hod_match_player_stats_whole_key')
+    expect(sql).toContain('where segment_no is null')
+    expect(sql).toContain('hod_match_player_stats_segment_key')
+  })
+
+  it('is public-read and admin-write, under the same MFA loop as the other HOD tables', () => {
+    expect(sql).toContain('grant select on public.hod_match_segments, public.hod_match_player_stats to anon;')
+    for (const table of ['hod_match_segments', 'hod_match_player_stats']) {
+      expect(sql, `${table} is missing from the MFA loop`).toContain(`'${table}'`)
+    }
+    expect(sql).toContain('create index hod_match_segments_match_idx')
+  })
+
+  it('has a rollback that can undo it', () => {
+    const rollback = readFileSync('supabase/rollbacks/20261129160000_hod_sport_presets.rollback.sql', 'utf8')
+      .replace(/\r\n/g, '\n')
+    expect(rollback).toContain('drop table if exists public.hod_match_player_stats;')
+    expect(rollback).toContain('drop table if exists public.hod_match_segments;')
+    expect(rollback.indexOf('drop table if exists public.hod_match_segments')).toBeLessThan(
+      rollback.indexOf('alter column home_score type smallint'),
+    )
   })
 })

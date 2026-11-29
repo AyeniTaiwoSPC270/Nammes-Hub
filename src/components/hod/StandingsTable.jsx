@@ -1,8 +1,16 @@
+import { presetFor } from '../../../api/_lib/hodPresets.js'
+
+const DEFAULT_COLUMNS = presetFor('football').table.columns
+
 /**
  * The group/league table. Qualification is drawn as an orange left edge plus a label, not as a
  * background tint: a tinted row would fight the hover state and read as a different table in dark mode.
+ *
+ * The columns come from the sport's preset — football shows GF/GA/GD, volleyball shows sets won/lost,
+ * basketball PF/PA, chess board points — so the same component is the table for every sport. The default
+ * is football's set, which is what a caller with no sport in hand has always rendered.
  */
-export default function StandingsTable({ rows, qualifiers = 0, teamsById }) {
+export default function StandingsTable({ rows, qualifiers = 0, teamsById, columns = DEFAULT_COLUMNS }) {
   if (rows.length === 0) {
     return <p className="text-sm text-ink-muted">No group matches have been played yet.</p>
   }
@@ -12,12 +20,15 @@ export default function StandingsTable({ rows, qualifiers = 0, teamsById }) {
       <table className="w-full border-collapse overflow-hidden rounded-sm border border-hairline font-body">
         <thead>
           <tr>
-            {['Level', 'P', 'W', 'D', 'L', 'GF', 'GA', 'GD', 'Pts'].map((heading) => (
+            <th className="border-b border-hairline bg-surface-low px-3 py-2.5 text-left font-body text-xs font-semibold uppercase tracking-[.05em] text-ink">
+              Level
+            </th>
+            {columns.map((column) => (
               <th
-                key={heading}
+                key={column.key}
                 className="border-b border-hairline bg-surface-low px-3 py-2.5 text-left font-body text-xs font-semibold uppercase tracking-[.05em] text-ink"
               >
-                {heading}
+                {column.label}
               </th>
             ))}
           </tr>
@@ -43,18 +54,20 @@ export default function StandingsTable({ rows, qualifiers = 0, teamsById }) {
                     )}
                   </span>
                 </td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">{row.played}</td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">{row.won}</td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">{row.drawn}</td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">{row.lost}</td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">{row.gf}</td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">{row.ga}</td>
-                <td className="border-b border-hairline px-3 py-3 text-sm tabular-nums text-ink">
-                  {row.gd > 0 ? `+${row.gd}` : row.gd}
-                </td>
-                <td className="border-b border-hairline px-3 py-3 text-sm font-bold tabular-nums text-ink-900">
-                  {row.points}
-                </td>
+                {columns.map((column) => {
+                  const value = row[column.key]
+                  return (
+                    <td
+                      key={column.key}
+                      className={[
+                        'border-b border-hairline px-3 py-3 text-sm tabular-nums',
+                        column.strong ? 'font-bold text-ink-900' : 'text-ink',
+                      ].join(' ')}
+                    >
+                      {column.signed && Number(value) > 0 ? `+${value}` : value}
+                    </td>
+                  )
+                })}
               </tr>
             )
           })}

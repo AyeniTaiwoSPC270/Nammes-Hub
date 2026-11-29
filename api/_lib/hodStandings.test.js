@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { matchRules } from './hodPresets.js'
 import {
   DEFAULT_PLACEMENT_POINTS,
   groupTable,
@@ -161,5 +162,66 @@ describe('sanitizePlacementPoints', () => {
   it('treats junk as the default rather than NaN', () => {
     const points = sanitizePlacementPoints({ 1: 'lots', 2: {}, 3: null })
     expect(points).toEqual({ 1: 5, 2: 3, 3: 1, 4: 0, 5: 0 })
+  })
+})
+
+describe('groupTable with a sport’s own rules', () => {
+  it('defaults to 3/1/0 when no rules are passed, so old callers are untouched', () => {
+    const table = groupTable({
+      teams: [team('a', 100), team('b', 200)],
+      matches: [final('a', 'b', 1, 0)],
+    })
+    expect(table.find((row) => row.team_id === 'a')).toMatchObject({ points: 3, won: 1 })
+    expect(table.find((row) => row.team_id === 'b')).toMatchObject({ points: 0, lost: 1 })
+  })
+
+  it('pays basketball 2 for a win and 1 for a loss', () => {
+    const table = groupTable({
+      teams: [team('a', 100), team('b', 200)],
+      matches: [final('a', 'b', 78, 71)],
+      rules: matchRules('basketball'),
+    })
+    expect(table.find((row) => row.team_id === 'a').points).toBe(2)
+    expect(table.find((row) => row.team_id === 'b').points).toBe(1)
+  })
+
+  it('pays volleyball a point for losing 2-3 but nothing for 0-3', () => {
+    const table = groupTable({
+      teams: [team('a', 100), team('b', 200), team('c', 300), team('d', 400)],
+      // a beat b 3-0, c lost to d 2-3.
+      matches: [final('a', 'b', 3, 0), final('c', 'd', 2, 3)],
+      rules: matchRules('volleyball'),
+    })
+    expect(table.find((row) => row.team_id === 'a').points).toBe(3)
+    expect(table.find((row) => row.team_id === 'b').points).toBe(0)
+    expect(table.find((row) => row.team_id === 'c').points).toBe(1)
+    expect(table.find((row) => row.team_id === 'd').points).toBe(3)
+  })
+
+  it('does not pay the volleyball bonus twice for a win earlier in the table', () => {
+    // a won 3-0, so it has three sets in its cumulative `gf`; losing the next one 0-3 must pay nothing.
+    const table = groupTable({
+      teams: [team('a', 100), team('b', 200), team('c', 300)],
+      matches: [final('a', 'b', 3, 0), final('a', 'c', 0, 3)],
+      rules: matchRules('volleyball'),
+    })
+    const row = table.find((entry) => entry.team_id === 'a')
+    expect(row).toMatchObject({ played: 2, won: 1, lost: 1, points: 3 })
+  })
+
+  it('adds chess halves to the board-points column and keeps a team draw', () => {
+    const table = groupTable({
+      teams: [team('a', 100), team('b', 200)],
+      matches: [final('a', 'b', 3.5, 1.5)],
+      rules: matchRules('chess'),
+    })
+    const row = table.find((entry) => entry.team_id === 'a')
+    expect(row).toMatchObject({ points: 2, won: 1, gf: 3.5, ga: 1.5, gd: 2 })
+    const drawn = groupTable({
+      teams: [team('a', 100), team('b', 200)],
+      matches: [final('a', 'b', 2.5, 2.5)],
+      rules: matchRules('chess'),
+    })
+    expect(drawn.every((entry) => entry.points === 1)).toBe(true)
   })
 })

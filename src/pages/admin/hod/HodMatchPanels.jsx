@@ -1,11 +1,21 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/ui/Button'
 import {
+  HOD_QUERY_KEY,
+  saveMatchSegments,
   useDeleteMatchEventMutation,
   useMatchEventsQuery,
+  useMatchSegmentsQuery,
   useSaveMatchEventMutation,
 } from '../../../data/hod'
 import { clockState, nextPeriodPatch, pausePatch, resetClockPatch, startPatch } from '../../../../api/_lib/hodClock.js'
+import {
+  formatScore,
+  presetFor,
+  segmentPlural,
+  segmentTotals,
+} from '../../../../api/_lib/hodPresets.js'
 import { HOD_EVENT_KINDS } from '../../../lib/hodEvents'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { useNow } from '../../../lib/useNow'
@@ -286,6 +296,151 @@ export function MatchEventPanel({ match, sport, teams }) {
             ))}
           </ul>
         )}
+      </div>
+    </details>
+  )
+}
+
+/**
+ * The segment sheet: halves, quarters, sets, boards, maps or games, whichever this sport calls them.
+ *
+ * It writes the detail, then hands the derived total back to the score boxes. Publishing the result stays the
+ * desk's own Save, so a half-filled sheet is never promoted to a final score by the act of saving a segment.
+ */
+export function MatchSegmentsPanel({ match, sport, onTotals }) {
+  const preset = presetFor(sport?.preset)
+  const query = useMatchSegmentsQuery(match.id)
+  const queryClient = useQueryClient()
+  const [rows, setRows] = useState([])
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  const saved = query.data
+  const defaultCount = preset.segments.count
+  const max = Math.max(defaultCount, 1, preset.segments.max ?? defaultCount)
+
+  useEffect(() => {
+    if (!saved) return
+    // Pad to the sport's normal shape so the desk always has four quarter boxes, five board boxes and so on,
+    // but never shrink a sheet that has more rows than the default.
+    const count = Math.max(defaultCount, saved.length)
+    setRows(
+      Array.from({ length: count }, (_, index) => {
+        const row = saved.find((entry) => entry.segment_no === index + 1)
+        return { home: row?.home ?? '', away: row?.away ?? '' }
+      }),
+    )
+  }, [match.id, saved, defaultCount])
+
+  if (defaultCount === 0) return null
+
+  const step = preset.slug === 'chess' ? 0.5 : 1
+  const totals = segmentTotals(preset.slug, rows)
+
+  function setCell(index, side, value) {
+    setRows((previous) =>
+      previous.map((row, position) => (position === index ? { ...row, [side]: value } : row)),
+    )
+    setMessage('')
+  }
+
+  async function save() {
+    setError('')
+    setMessage('')
+    setSaving(true)
+    try {
+      const stored = await saveMatchSegments({
+        matchId: match.id,
+        segments: rows.map((row) => ({ home: row.home, away: row.away })),
+      })
+      await queryClient.invalidateQueries({ queryKey: HOD_QUERY_KEY })
+      const derived = segmentTotals(preset.slug, stored)
+      if (!derived) {
+        setError(`Enter at least one ${preset.segments.label.toLowerCase()} before saving.`)
+        return
+      }
+      onTotals({ home: String(derived.home), away: String(derived.away) })
+      setMessage(
+        `${segmentPlural(preset.slug)} saved — total is ${formatScore(derived.home)}–${formatScore(derived.away)}. Press Save final to publish.`,
+      )
+    } catch (saveError) {
+      setError(saveError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <details className="mt-3 border-t border-hairline pt-3">
+      <summary className="cursor-pointer text-sm font-semibold text-brand">
+        {preset.segments.label} sheet {saved?.length ? `· ${saved.length} recorded` : ''}
+      </summary>
+
+      <div className="mt-2 flex flex-col gap-2">
+        {rows.map((row, index) => (
+          <div key={index} className="flex items-center gap-2">
+            <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-[.04em] text-ink-muted">
+              {preset.segments.label} {index + 1}
+            </span>
+            <input
+              type="number"
+              min="0"
+              step={step}
+              inputMode="decimal"
+              aria-label={`${preset.segments.label} ${index + 1} home`}
+              value={row.home}
+              onChange={(event) => setCell(index, 'home', event.target.value)}
+              className="h-11 w-16 rounded-md border border-hairline bg-surface text-center text-base font-bold text-ink-900"
+            />
+            <span className="text-ink-muted">–</span>
+            <input
+              type="number"
+              min="0"
+              step={step}
+              inputMode="decimal"
+              aria-label={`${preset.segments.label} ${index + 1} away`}
+              value={row.away}
+              onChange={(event) => setCell(index, 'away', event.target.value)}
+              className="h-11 w-16 rounded-md border border-hairline bg-surface text-center text-base font-bold text-ink-900"
+            />
+          </div>
+        ))}
+
+        {rows.length < max && (
+          <button
+            type="button"
+            onClick={() => setRows((previous) => [...previous, { home: '', away: '' }])}
+            className="inline-flex min-h-9 w-fit items-center gap-1 text-xs font-semibold text-brand hover:text-brand-orange"
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden="true">
+              add
+            </span>
+            Add {preset.segments.label.toLowerCase()}
+          </button>
+        )}
+
+        <p className="text-xs text-ink-muted">
+          {preset.total === 'segmentsWon'
+            ? `The match score is ${preset.segments.label.toLowerCase()}s won.`
+            : `The match score is the sum of the ${preset.segments.label.toLowerCase()}s.`}
+          {totals ? ` Currently ${formatScore(totals.home)}–${formatScore(totals.away)}.` : ''}
+          {preset.segments.target ? ` A ${preset.segments.label.toLowerCase()} is first to ${preset.segments.target}.` : ''}
+        </p>
+
+        {error && <p className="text-sm text-danger">{error}</p>}
+        {message && <p className="text-sm text-success">{message}</p>}
+
+        <Button
+          size="sm"
+          variant="secondary"
+          loading={saving}
+          // Before the stored sheet arrives `rows` is empty, and saving then would clear the match's segments.
+          disabled={query.isLoading}
+          onClick={save}
+        >
+          Save {segmentPlural(preset.slug).toLowerCase()}
+        </Button>
       </div>
     </details>
   )

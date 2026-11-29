@@ -4,7 +4,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import Button from '../ui/Button'
 import TurnstileWidget, { useTurnstile } from '../TurnstileWidget'
 import { HOD_FAN_QUERY_KEY, submitPredictions } from '../../data/hodFan'
-import { PREDICTION_LEVELS, predictionPoints } from '../../../api/_lib/hodFan.js'
+import { PREDICTION_LEVELS, cleanPredictionKind, predictionPoints, resultPick } from '../../../api/_lib/hodFan.js'
+import { formatScore } from '../../../api/_lib/hodPresets.js'
 import { stageLabel } from '../../lib/hodView'
 import { formatDayKey, formatKickoff, lagosDayKey } from '../../lib/hodTime'
 
@@ -23,6 +24,33 @@ function lockReason(match, now) {
 
 function teamName(team) {
   return team ? team.name || `${team.level} Level` : 'TBD'
+}
+
+/** "100 Level win" / "Draw", so an outcome reads as a sentence rather than a stored code. */
+function outcomeText(pick, home, away) {
+  if (pick === 'home') return `${home} win`
+  if (pick === 'away') return `${away} win`
+  if (pick === 'draw') return 'Draw'
+  return ''
+}
+
+function PickButton({ active, disabled, onClick, children }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className={[
+        'min-h-11 min-w-0 truncate rounded-md border px-2 text-xs font-semibold transition-colors disabled:opacity-60',
+        active
+          ? 'border-brand bg-brand text-white'
+          : 'border-hairline bg-surface text-ink hover:bg-surface-low',
+      ].join(' ')}
+    >
+      {children}
+    </button>
+  )
 }
 
 function DayHeading({ day }) {
@@ -51,10 +79,15 @@ export default function PredictionBoard({ data }) {
 
   const [nickname, setNickname] = useState(data.nickname ?? '')
   const [level, setLevel] = useState(data.level ?? PREDICTION_LEVELS[0])
-  const [scores, setScores] = useState(() => {
+  // One row per fixture, holding whichever shape that sport asked for: two scores, or a home/draw/away pick.
+  const [entries, setEntries] = useState(() => {
     const initial = {}
     for (const pick of data.mine ?? []) {
-      initial[pick.match_id] = { home: String(pick.home_score), away: String(pick.away_score) }
+      initial[pick.match_id] = {
+        home: pick.home_score != null ? String(pick.home_score) : '',
+        away: pick.away_score != null ? String(pick.away_score) : '',
+        pick: pick.pick ?? '',
+      }
     }
     return initial
   })
@@ -145,11 +178,17 @@ export default function PredictionBoard({ data }) {
 
   function setScore(matchId, side, value) {
     const digits = value.replace(/[^\d]/g, '').slice(0, 2)
-    setScores((previous) => ({
+    setEntries((previous) => ({
       ...previous,
-      [matchId]: { home: previous[matchId]?.home ?? '', away: previous[matchId]?.away ?? '', [side]: digits },
+      [matchId]: { ...previous[matchId], home: '', away: '', [side]: digits },
     }))
   }
+
+  function setPick(matchId, pick) {
+    setEntries((previous) => ({ ...previous, [matchId]: { ...previous[matchId], pick } }))
+  }
+
+  const kindOf = (match) => cleanPredictionKind(sportsById.get(match.sport_id)?.prediction_kind)
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -164,8 +203,16 @@ export default function PredictionBoard({ data }) {
     const picks = []
     for (const match of matches) {
       if (lockReason(match, now)) continue
-      const row = scores[match.id]
-      if (!row || row.home === '' || row.away === '') continue
+      const row = entries[match.id]
+      if (!row) continue
+
+      if (kindOf(match) !== 'score') {
+        if (!row.pick) continue
+        picks.push({ matchId: match.id, pick: row.pick })
+        continue
+      }
+
+      if (row.home === '' || row.away === '') continue
       const homeScore = Number(row.home)
       const awayScore = Number(row.away)
       if (!Number.isInteger(homeScore) || !Number.isInteger(awayScore) || homeScore > 99 || awayScore > 99) {
@@ -176,7 +223,7 @@ export default function PredictionBoard({ data }) {
     }
 
     if (picks.length === 0) {
-      setError('Enter a score for at least one fixture.')
+      setError('Enter a prediction for at least one fixture.')
       return
     }
 
@@ -302,17 +349,13 @@ export default function PredictionBoard({ data }) {
                 <ul className="flex flex-col gap-2">
                   {group.matches.map((match) => {
                     const locked = lockReason(match, now)
-                    const row = scores[match.id] ?? { home: '', away: '' }
+                    const kind = kindOf(match)
+                    const row = entries[match.id] ?? { home: '', away: '', pick: '' }
                     const home = teamsById.get(match.home_team_id)
                     const away = teamsById.get(match.away_team_id)
                     const mine = mineByMatch.get(match.id) ?? null
-                    const points =
-                      match.status === 'final'
-                        ? predictionPoints(
-                            { homeScore: mine?.home_score, awayScore: mine?.away_score },
-                            match,
-                          )
-                        : null
+                    const points = match.status === 'final' ? predictionPoints(mine ?? {}, match, kind) : null
+                    const finalPick = resultPick(match.home_score, match.away_score)
                     return (
                       <li
                         key={match.id}
@@ -336,53 +379,98 @@ export default function PredictionBoard({ data }) {
                           </span>
                         </div>
 
-                        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-                          <span className="min-w-0 truncate text-right text-sm font-semibold text-ink-900">
-                            {teamName(home)}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min="0"
-                              max="99"
-                              value={row.home}
+                        {kind === 'score' ? (
+                          <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                            <span className="min-w-0 truncate text-right text-sm font-semibold text-ink-900">
+                              {teamName(home)}
+                            </span>
+                            <span className="flex items-center gap-1">
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min="0"
+                                max="99"
+                                value={row.home}
+                                disabled={Boolean(locked)}
+                                aria-label={`${teamName(home)} score`}
+                                onChange={(event) => setScore(match.id, 'home', event.target.value)}
+                                className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
+                              />
+                              <span className="text-ink-muted">–</span>
+                              <input
+                                type="number"
+                                inputMode="numeric"
+                                min="0"
+                                max="99"
+                                value={row.away}
+                                disabled={Boolean(locked)}
+                                aria-label={`${teamName(away)} score`}
+                                onChange={(event) => setScore(match.id, 'away', event.target.value)}
+                                className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
+                              />
+                            </span>
+                            <span className="min-w-0 truncate text-sm font-semibold text-ink-900">
+                              {teamName(away)}
+                            </span>
+                          </div>
+                        ) : (
+                          <div
+                            role="group"
+                            aria-label="Your pick"
+                            className={
+                              kind === 'winner'
+                                ? 'mt-2 grid grid-cols-2 gap-2'
+                                : 'mt-2 grid grid-cols-3 gap-2'
+                            }
+                          >
+                            <PickButton
+                              active={row.pick === 'home'}
                               disabled={Boolean(locked)}
-                              aria-label={`${teamName(home)} score`}
-                              onChange={(event) => setScore(match.id, 'home', event.target.value)}
-                              className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
-                            />
-                            <span className="text-ink-muted">–</span>
-                            <input
-                              type="number"
-                              inputMode="numeric"
-                              min="0"
-                              max="99"
-                              value={row.away}
+                              onClick={() => setPick(match.id, 'home')}
+                            >
+                              {teamName(home)}
+                            </PickButton>
+                            {kind === 'outcome' && (
+                              <PickButton
+                                active={row.pick === 'draw'}
+                                disabled={Boolean(locked)}
+                                onClick={() => setPick(match.id, 'draw')}
+                              >
+                                Draw
+                              </PickButton>
+                            )}
+                            <PickButton
+                              active={row.pick === 'away'}
                               disabled={Boolean(locked)}
-                              aria-label={`${teamName(away)} score`}
-                              onChange={(event) => setScore(match.id, 'away', event.target.value)}
-                              className="h-11 w-12 rounded-md border border-hairline bg-surface text-center font-display text-lg font-bold text-ink-900 disabled:bg-surface-low"
-                            />
-                          </span>
-                          <span className="min-w-0 truncate text-sm font-semibold text-ink-900">
-                            {teamName(away)}
-                          </span>
-                        </div>
+                              onClick={() => setPick(match.id, 'away')}
+                            >
+                              {teamName(away)}
+                            </PickButton>
+                          </div>
+                        )}
 
                         {locked === 'final' && (
                           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-2 text-xs">
                             <span className="font-semibold text-ink-900">
-                              Final {match.home_score} – {match.away_score}
-                              {match.home_pens != null && match.away_pens != null
-                                ? ` (${match.home_pens}–${match.away_pens} pens)`
-                                : ''}
+                              {kind === 'score' ? (
+                                <>
+                                  Final {formatScore(match.home_score)} – {formatScore(match.away_score)}
+                                  {match.home_pens != null && match.away_pens != null
+                                    ? ` (${match.home_pens}–${match.away_pens} pens)`
+                                    : ''}
+                                </>
+                              ) : (
+                                <>Final — {outcomeText(finalPick, teamName(home), teamName(away))}</>
+                              )}
                             </span>
                             <span className="flex items-center gap-2 text-ink-muted">
                               {mine ? (
                                 <>
                                   <span>
-                                    Your pick {mine.home_score} – {mine.away_score}
+                                    Your pick{' '}
+                                    {kind === 'score'
+                                      ? `${mine.home_score} – ${mine.away_score}`
+                                      : outcomeText(mine.pick, teamName(home), teamName(away))}
                                   </span>
                                   <PointsChip points={points} />
                                 </>

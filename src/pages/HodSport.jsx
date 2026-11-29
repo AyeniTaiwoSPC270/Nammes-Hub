@@ -10,7 +10,7 @@ import SquadList from '../components/hod/SquadList'
 import StandingsTable from '../components/hod/StandingsTable'
 import { useHodEditionQuery, useHodFlag } from '../data/hod'
 import { useBallotIndexQuery, useHodFanFlag, usePotmWinnersQuery } from '../data/hodFan'
-import { openBallotMatchIds, sportFormatLine, sportResults, sportStatus, teamsForSport } from '../lib/hodView'
+import { openBallotMatchIds, sportFormatLine, sportPreset, sportResults, sportStatus, teamsForSport } from '../lib/hodView'
 
 function Card({ title, note, children }) {
   return (
@@ -83,6 +83,7 @@ export default function HodSport() {
   const winnerId = results.complete ? results.placements?.[0]?.team_id : null
   const winner = winnerId ? teamsById.get(winnerId) : null
   const potmByMatch = new Map((winnersQuery.data ?? []).map((row) => [row.match_id, row]))
+  const preset = sportPreset(sport)
 
   return (
     <div className="mx-auto max-w-[1080px] px-5 py-8 sm:px-6 sm:py-12">
@@ -150,7 +151,12 @@ export default function HodSport() {
                     : 'Every level plays every other level once'
                 }
               />
-              <StandingsTable rows={results.standings} qualifiers={qualifiers} teamsById={teamsById} />
+              <StandingsTable
+                rows={results.standings}
+                qualifiers={qualifiers}
+                teamsById={teamsById}
+                columns={preset.table.columns}
+              />
             </section>
           )}
 

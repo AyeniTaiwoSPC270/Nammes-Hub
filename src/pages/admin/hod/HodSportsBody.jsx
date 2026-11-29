@@ -3,6 +3,14 @@ import Button from '../../../components/ui/Button'
 import FormField from '../../../components/ui/FormField'
 import { describeFormat } from '../../../../api/_lib/hodFormat.js'
 import { hodSlug, useDeleteSportMutation, useSaveSportMutation } from '../../../data/hod'
+import { cleanPredictionKind, defaultPredictionKind } from '../../../../api/_lib/hodFan.js'
+import {
+  PRESETS,
+  PRESET_SLUGS,
+  cleanPreset,
+  presetClock,
+  presetFor,
+} from '../../../../api/_lib/hodPresets.js'
 import { DEFAULT_SPORT_ICON, HOD_SPORT_ICONS } from '../../../lib/hodSportIcons'
 import { Notice, Panel, SaveState, Segmented } from './HodAdminPanels'
 
@@ -12,10 +20,23 @@ const KIND_OPTIONS = [
   { value: 'placing', label: 'Placing only' },
 ]
 
+const PREDICTION_OPTIONS = [
+  { value: 'score', label: 'Scoreline' },
+  { value: 'outcome', label: 'Win / draw / lose' },
+  { value: 'winner', label: 'Winner only' },
+]
+
+const PREDICTION_HELP = {
+  score: 'Fans predict the score. The right result with the wrong score still scores, 1 point.',
+  outcome: 'Fans pick the winner or a draw. The right pick is 3 points; there is no partial credit.',
+  winner: 'Fans pick a winner, with no draw button. The right pick is 3 points.',
+}
+
 function blankForm(sport) {
   if (!sport) {
     return {
       name: '',
+      preset: 'football',
       icon: DEFAULT_SPORT_ICON,
       kind: 'group_knockout',
       qualifiers: 4,
@@ -23,11 +44,13 @@ function blankForm(sport) {
       sort: 0,
       clock_periods: 0,
       clock_minutes: 0,
+      prediction_kind: 'score',
     }
   }
   const format = sport.format || {}
   return {
     name: sport.name ?? '',
+    preset: cleanPreset(sport.preset),
     icon: sport.icon ?? DEFAULT_SPORT_ICON,
     kind: format.kind ?? 'group_knockout',
     qualifiers: format.qualifiers ?? 4,
@@ -35,6 +58,7 @@ function blankForm(sport) {
     sort: sport.sort ?? 0,
     clock_periods: sport.clock_periods ?? 0,
     clock_minutes: sport.clock_minutes ?? 0,
+    prediction_kind: cleanPredictionKind(sport.prediction_kind),
   }
 }
 
@@ -47,6 +71,9 @@ export default function HodSportsBody({ bundle }) {
   const [form, setForm] = useState(() => blankForm(null))
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  // A new sport's shape follows its name until the admin picks one, so typing "Chess" offers win/draw/lose
+  // without silently overriding a choice they already made.
+  const [predictionTouched, setPredictionTouched] = useState(false)
 
   const saveMutation = useSaveSportMutation()
   const deleteMutation = useDeleteSportMutation()
@@ -67,10 +94,36 @@ export default function HodSportsBody({ bundle }) {
   function startNew() {
     setEditingId('new')
     setForm(blankForm(null))
+    setPredictionTouched(false)
   }
 
   function setField(field, value) {
     setForm((previous) => ({ ...previous, [field]: value }))
+  }
+
+  function setName(value) {
+    setForm((previous) => ({
+      ...previous,
+      name: value,
+      prediction_kind:
+        !editing && !predictionTouched ? defaultPredictionKind(hodSlug(value)) : previous.prediction_kind,
+    }))
+  }
+
+  /**
+   * A new sport takes its shape from the preset: icon, prediction card and clock. An existing sport only
+   * changes the preset — rewriting its clock under a live edition would move a match's periods mid-game.
+   */
+  function setPreset(slug) {
+    const preset = presetFor(slug)
+    setPredictionTouched(true)
+    setForm((previous) => ({
+      ...previous,
+      preset: preset.slug,
+      icon: editing ? previous.icon : preset.icon,
+      prediction_kind: editing ? previous.prediction_kind : preset.prediction,
+      ...(editing ? {} : { clock_periods: presetClock(slug).periods, clock_minutes: presetClock(slug).minutes }),
+    }))
   }
 
   async function handleSave(event) {
@@ -93,11 +146,13 @@ export default function HodSportsBody({ bundle }) {
         edition_id: edition.id,
         name,
         slug: editing?.slug || hodSlug(name),
+        preset: cleanPreset(form.preset),
         icon: form.icon,
         sort: Number(form.sort) || 0,
         format,
         clock_periods: Number(form.clock_periods) || 0,
         clock_minutes: Number(form.clock_minutes) || 0,
+        prediction_kind: cleanPredictionKind(form.prediction_kind),
       })
       setMessage(editing ? 'Sport saved.' : 'Sport added. Set up its squads next.')
       setEditingId(null)
@@ -150,7 +205,11 @@ export default function HodSportsBody({ bundle }) {
                       <div className="min-w-0">
                         <div className="font-semibold text-ink-900">{sport.name}</div>
                         <div className="truncate text-sm text-ink-muted">
-                          {describeFormat(sport.format, sportTeams)} · {sportTeams.length} teams
+                          {presetFor(sport.preset).label} · {describeFormat(sport.format, sportTeams)} ·{' '}
+                          {sportTeams.length} teams ·{' '}
+                          {PREDICTION_OPTIONS.find(
+                            (option) => option.value === cleanPredictionKind(sport.prediction_kind),
+                          )?.label ?? 'Scoreline'}
                         </div>
                       </div>
                     </div>
@@ -172,10 +231,45 @@ export default function HodSportsBody({ bundle }) {
             <FormField
               label="Sport name"
               value={form.name}
-              onChange={(event) => setField('name', event.target.value)}
+              onChange={(event) => setName(event.target.value)}
               placeholder="Football"
               required
             />
+
+            <div className="flex flex-col gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-[.05em] text-brand-orange">Sport type</span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {PRESET_SLUGS.map((slug) => {
+                  const preset = PRESETS[slug]
+                  const active = form.preset === slug
+                  return (
+                    <button
+                      key={slug}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setPreset(slug)}
+                      className={[
+                        'flex min-h-11 items-center gap-2 rounded-md border px-3 py-2 text-left text-sm font-semibold transition-colors',
+                        active
+                          ? 'border-brand bg-surface-low text-brand'
+                          : 'border-hairline bg-surface text-ink-muted hover:text-ink-900',
+                      ].join(' ')}
+                    >
+                      <span className="material-symbols-outlined text-base" aria-hidden="true">
+                        {preset.icon}
+                      </span>
+                      {preset.label}
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="text-xs text-ink-muted">
+                Sets the match segments, table points, stat fields and prediction card for this sport.
+                {form.preset === 'athletics'
+                  ? ' A placing sport has no fixtures.'
+                  : ` A match is recorded in ${presetFor(form.preset).segments.label.toLowerCase()}s.`}
+              </p>
+            </div>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-semibold uppercase tracking-[.05em] text-brand-orange">Icon</span>
@@ -235,6 +329,19 @@ export default function HodSportsBody({ bundle }) {
                 A placing sport has no fixtures. Record its finishing order on the Squads tab once results are in.
               </Notice>
             )}
+
+            <div className="flex flex-col gap-1.5">
+              <Segmented
+                label="Predictions"
+                value={form.prediction_kind}
+                onChange={(value) => {
+                  setPredictionTouched(true)
+                  setField('prediction_kind', value)
+                }}
+                options={PREDICTION_OPTIONS}
+              />
+              <p className="text-xs text-ink-muted">{PREDICTION_HELP[form.prediction_kind]}</p>
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField

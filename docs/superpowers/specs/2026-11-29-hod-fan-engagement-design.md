@@ -321,3 +321,29 @@ Supabase project and, for the device rules, two physical devices:
 - Anonymous duplicate detection, the vote page on a 390px phone, and the reveal state have not been seen in a
   browser.
 - The folder convention is a document, not code; no Drive permission is verified by the build.
+
+## Prediction shapes, per sport (added 2026-11-29)
+
+A scoreline is the right card for football, basketball, volleyball and scrabble, and the wrong one for chess: a
+chess player has no score to predict, only win, draw or lose. `hod_sports.prediction_kind` is that decision, one
+of `score`, `outcome` (`home` | `draw` | `away`) or `winner` (no draw button), and the Sports tab edits it. A new
+sport's default follows its slug (`chess` → outcome, `ludo`/`athletics` → winner, everything else → score).
+
+**One row stores one shape.** `hod_predictions.home_score`/`away_score` became nullable and `pick` was added, with
+`hod_predictions_shape` enforcing `(pick is null) <> (home_score is null)` and both scores null together. A row
+that carried half a scoreline would grade as a wrong answer instead of failing where it was written.
+
+**Grading stays 5 and 2.** A scoreline pays 5 exact and 2 for the right result, as before. An outcome sport has no
+partial credit, so the right pick pays 5 and the wrong one 0 — there is nothing closer to be right about. The
+leaderboard counts an `exact` as any 5-point row, which is the same rule for both shapes.
+
+> Superseded 2026-11-29: the organisers' document specifies 3 for an exact and 1 for the right result, and
+> `20261129150000_hod_prediction_kind.sql` now scores that way (the actual scores became `numeric` at the same
+> time, for a 3.5 chess result). See `2026-11-29-hod-sports-presets-design.md`. `hod_prediction_points`
+took a new six-argument signature (`pred_kind`, `pred_pick`, two predicted scores, two actual scores); the old
+four-argument function is dropped rather than left installed, because two answers to one question is how the
+leaderboard and the card drift apart.
+
+**`hod_my_predictions` needed a drop, not a replace.** Its return type gained `pick`, which `create or replace`
+refuses, so the migration drops it, recreates it and re-issues its grant — a dropped function does not come back
+with its privileges.

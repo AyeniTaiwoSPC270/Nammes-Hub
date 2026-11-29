@@ -10,6 +10,8 @@ import { supabase } from '../lib/supabaseClient'
 import { sanitizeSportFormat, generateFixtures, deriveBracket } from '../../api/_lib/hodFormat.js'
 import { sanitizeClock } from '../../api/_lib/hodClock.js'
 import { sanitizePlacementPoints } from '../../api/_lib/hodStandings.js'
+import { cleanPredictionKind } from '../../api/_lib/hodFan.js'
+import { cleanPreset, matchRules } from '../../api/_lib/hodPresets.js'
 
 export const HOD_QUERY_KEY = ['hod']
 
@@ -227,11 +229,13 @@ export async function saveSport(fields) {
           edition_id: fields.edition_id,
           name: String(fields.name || '').trim(),
           slug: hodSlug(fields.slug || fields.name),
+          preset: cleanPreset(fields.preset),
           icon: fields.icon || 'trophy',
           sort: Number(fields.sort) || 0,
           format: sanitizeSportFormat(fields.format),
           clock_periods: clock.periods,
           clock_minutes: clock.minutes,
+          prediction_kind: cleanPredictionKind(fields.prediction_kind),
         },
         { onConflict: 'id' },
       )
@@ -367,6 +371,63 @@ export function useMatchEventsQuery(matchId) {
   })
 }
 
+async function fetchMatchSegments(matchId) {
+  const { data, error } = await supabase
+    .from('hod_match_segments')
+    .select('*')
+    .eq('match_id', matchId)
+    .order('segment_no', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+/** Halves, quarters, sets, boards or maps — whatever this sport's preset calls its segments. */
+export function useMatchSegmentsQuery(matchId) {
+  return useQuery({
+    queryKey: [...HOD_QUERY_KEY, 'segments', matchId ?? 'none'],
+    queryFn: () => fetchMatchSegments(matchId),
+    enabled: Boolean(matchId),
+    // The desk types into this sheet. A refetch on window focus would replace a half-filled quarter with the
+    // last saved one, and the tap that follows would save the old numbers.
+    refetchOnWindowFocus: false,
+  })
+}
+
+/**
+ * Replace a match's segment sheet (halves, quarters, sets, boards, maps). Rows are keyed by position, so a
+ * segment removed on the desk is deleted here rather than left behind as a stale set nobody can see.
+ *
+ * This writes only the segments; the totals in `hod_matches` are saved by the desk's own Save, through the
+ * same compare-and-swap as any other score. Two writes in one tap would leave the sheet and the result able
+ * to disagree when the second one loses a race.
+ */
+export async function saveMatchSegments({ matchId, segments = [] }) {
+  const number = (value) => {
+    if (value === '' || value === null || value === undefined) return null
+    const n = Number(value)
+    return Number.isFinite(n) && n >= 0 ? n : null
+  }
+
+  // A blank segment is not stored: an empty row would render on the public page as a set with no score.
+  const rows = segments
+    .map((row, index) => ({ match_id: matchId, segment_no: index + 1, home: number(row.home), away: number(row.away) }))
+    .filter((row) => row.home !== null || row.away !== null)
+
+  const kept = rows.map((row) => row.segment_no)
+  let clear = supabase.from('hod_match_segments').delete().eq('match_id', matchId)
+  if (kept.length > 0) clear = clear.not('segment_no', 'in', `(${kept.join(',')})`)
+  const { error: clearError } = await clear
+  if (clearError) throw clearError
+
+  if (rows.length === 0) return []
+  const { data, error } = await supabase
+    .from('hod_match_segments')
+    .upsert(rows, { onConflict: 'match_id,segment_no' })
+    .select()
+  if (error) throw error
+  return data ?? []
+}
+
 export async function saveMatchEvent({ matchId, teamId, playerId, kind, minute, note }) {
   const rows = await unwrap(
     supabase
@@ -444,8 +505,9 @@ export async function generateFixturesForSport({ sportId, teams, format, existin
  * Fill every knockout side the results now decide. Returns how many rows changed, which is what makes
  * the button honest: zero means the bracket was already up to date.
  */
-export async function fillBracket({ teams, format, matches }) {
-  const changes = deriveBracket({ teams, format, matches })
+export async function fillBracket({ teams, format, matches, preset }) {
+  // The qualifiers come from the sport's own table: a basketball group is ordered on 2/1, not 3/1/0.
+  const changes = deriveBracket({ teams, format, matches, rules: matchRules(preset) })
   let updated = 0
   for (const change of changes) {
     const { id, ...patch } = change

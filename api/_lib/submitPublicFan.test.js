@@ -178,9 +178,33 @@ describe('submit-public: HOD predictions', () => {
     })
     const saved = upserts.find((call) => call.table === 'hod_predictions')
     expect(saved.rows).toEqual([
-      { entrant_id: 'entrant-1', match_id: MATCH, home_score: 2, away_score: 1 },
+      { entrant_id: 'entrant-1', match_id: MATCH, home_score: 2, away_score: 1, pick: null },
     ])
     expect(saved.options).toEqual({ onConflict: 'entrant_id,match_id' })
+  })
+
+  it('stores a pick, not a scoreline, for a sport that asks for one', async () => {
+    const { handler, upserts } = setup({ sports: [{ id: SPORT, prediction_kind: 'outcome' }] })
+    const res = fakeRes()
+    await handler(req(prediction({ predictions: [{ matchId: MATCH, pick: 'draw' }] })), res)
+
+    expect(res.statusCode).toBe(200)
+    expect(upserts.find((call) => call.table === 'hod_predictions').rows).toEqual([
+      { entrant_id: 'entrant-1', match_id: MATCH, home_score: null, away_score: null, pick: 'draw' },
+    ])
+  })
+
+  it('refuses a draw for a sport that has no draw, and a scoreline for one that has no score', async () => {
+    for (const [kind, sent] of [
+      ['winner', { matchId: MATCH, pick: 'draw' }],
+      ['outcome', { matchId: MATCH, homeScore: 2, awayScore: 1 }],
+    ]) {
+      const { handler, upserts } = setup({ sports: [{ id: SPORT, prediction_kind: kind }] })
+      const res = fakeRes()
+      await handler(req(prediction({ predictions: [sent] })), res)
+      expect(res.statusCode, `${kind} accepted ${JSON.stringify(sent)}`).toBe(400)
+      expect(upserts).toHaveLength(0)
+    }
   })
 
   it('reuses an existing entrant and never rewrites the nickname', async () => {

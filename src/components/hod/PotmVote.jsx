@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../ui/Button'
 import TurnstileWidget, { useTurnstile } from '../TurnstileWidget'
+import { formatScore } from '../../../api/_lib/hodPresets.js'
 import { submitHodVote } from '../../data/hodFan'
 import { stageLabel } from '../../lib/hodView'
 import { formatKickoff } from '../../lib/hodTime'
@@ -26,7 +27,7 @@ function rememberVote(matchId) {
 
 function Scoreline({ match }) {
   const played = match.home_score != null && match.away_score != null
-  return played ? `${match.home_score} – ${match.away_score}` : 'v'
+  return played ? `${formatScore(match.home_score)} – ${formatScore(match.away_score)}` : 'v'
 }
 
 function Result({ tally, nominees }) {

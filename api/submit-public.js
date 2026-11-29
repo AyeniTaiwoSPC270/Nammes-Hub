@@ -218,32 +218,50 @@ export function createSubmitPublicHandler({
         res.status(400).json({ error: entrant.error })
         return
       }
-      const picks = validatePredictions(body.predictions)
-      if (!picks.ok) {
-        res.status(400).json({ error: picks.error })
-        return
-      }
       const deviceHash = deviceHashFrom(body)
       if (!deviceHash) {
         res.status(400).json({ error: 'Your device could not be read. Reload the page.' })
         return
       }
 
+      // Which shape a pick takes is the sport's decision, so the rows have to be read before the card can
+      // be validated. A chess pick has no scores to bound and a football pick has no winner to name.
+      const requestedIds = [
+        ...new Set(
+          (Array.isArray(body.predictions) ? body.predictions : [])
+            .map((pick) => pick?.matchId)
+            .filter(isUuid),
+        ),
+      ]
+      const { data: matches } = requestedIds.length
+        ? await supabaseAdmin
+            .from('hod_matches')
+            .select('id, sport_id, status, starts_at')
+            .in('id', requestedIds)
+        : { data: [] }
+
+      const { data: sports } = await supabaseAdmin
+        .from('hod_sports')
+        .select('id, prediction_kind')
+        .eq('edition_id', body.editionId)
+      const kindBySport = new Map((sports ?? []).map((sport) => [sport.id, sport.prediction_kind]))
+      const kindByMatch = new Map(
+        (matches ?? []).map((match) => [match.id, kindBySport.get(match.sport_id)]),
+      )
+
+      const picks = validatePredictions(body.predictions, kindByMatch)
+      if (!picks.ok) {
+        res.status(400).json({ error: picks.error })
+        return
+      }
+
       const ids = picks.value.map((pick) => pick.matchId)
-      const { data: matches } = await supabaseAdmin
-        .from('hod_matches')
-        .select('id, sport_id, status, starts_at')
-        .in('id', ids)
       const byId = new Map((matches ?? []).map((match) => [match.id, match]))
       if (byId.size !== ids.length) {
         res.status(400).json({ error: 'A fixture could not be found.' })
         return
       }
 
-      const { data: sports } = await supabaseAdmin
-        .from('hod_sports')
-        .select('id')
-        .eq('edition_id', body.editionId)
       const sportIds = new Set((sports ?? []).map((sport) => sport.id))
       if (sportIds.size === 0) {
         res.status(400).json({ error: 'That edition has no sports.' })
@@ -309,8 +327,9 @@ export function createSubmitPublicHandler({
       const rows = picks.value.map((pick) => ({
         entrant_id: entrantRow.id,
         match_id: pick.matchId,
-        home_score: pick.homeScore,
-        away_score: pick.awayScore,
+        home_score: pick.homeScore ?? null,
+        away_score: pick.awayScore ?? null,
+        pick: pick.pick ?? null,
       }))
       const { error } = await supabaseAdmin
         .from('hod_predictions')

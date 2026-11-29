@@ -162,7 +162,7 @@ function loserId(view) {
  * The bracket, derived from results. Qualification requires a complete group: a bracket filled from a
  * table with matches still to play would seed a level that could still be overtaken.
  */
-function buildKnockout({ teams, format, matches }) {
+function buildKnockout({ teams, format, matches, rules }) {
   const clean = sanitizeSportFormat(format)
   const size = knockoutSize(teams, clean)
   if (!size) return { rounds: [], third: null, champion: null, finalDecided: false, groupComplete: false }
@@ -170,7 +170,9 @@ function buildKnockout({ teams, format, matches }) {
   const teamsById = new Map(teams.map((team) => [team.id, team]))
   const groupTeams = teams.filter((team) => (team.entry ?? 'group') === 'group')
   const groupMatches = matches.filter((match) => match.stage === 'group')
-  const table = groupTable({ teams: groupTeams, matches: groupMatches })
+  // The qualifiers must come from the same table the sport page shows, or basketball's 2/1 scale would
+  // seed a level the page ranks fourth.
+  const table = groupTable({ teams: groupTeams, matches: groupMatches, rules })
   const groupComplete = groupMatches.length > 0 && groupMatches.every(isPlayed)
 
   const seeded = teams
@@ -229,7 +231,7 @@ function buildKnockout({ teams, format, matches }) {
  * beaten third-place side, then the group-only levels by table position. It refuses to place anyone
  * until the final is decided: a mid-tournament "champion" would award points that later move.
  */
-export function sportPlacements({ teams = [], format, matches = [], placements = [] } = {}) {
+export function sportPlacements({ teams = [], format, matches = [], placements = [], rules } = {}) {
   const clean = sanitizeSportFormat(format)
 
   if (clean.kind === 'placing') {
@@ -243,12 +245,13 @@ export function sportPlacements({ teams = [], format, matches = [], placements =
     const league = groupTable({
       teams: teams.map((team) => ({ ...team, entry: 'group' })),
       matches,
+      rules,
     })
     const played = matches.length > 0 && matches.every(isPlayed)
     return played ? league.map((row) => row.team_id) : []
   }
 
-  const { rounds, third, finalDecided } = buildKnockout({ teams, format: clean, matches })
+  const { rounds, third, finalDecided } = buildKnockout({ teams, format: clean, matches, rules })
   if (!finalDecided) return []
 
   const final = rounds[rounds.length - 1].matches[0]
@@ -257,7 +260,7 @@ export function sportPlacements({ teams = [], format, matches = [], placements =
 
   const placed = new Set(ordered.filter(Boolean))
   const groupTeams = teams.filter((team) => (team.entry ?? 'group') === 'group')
-  const table = groupTable({ teams: groupTeams, matches })
+  const table = groupTable({ teams: groupTeams, matches, rules })
   for (const row of table) {
     if (!placed.has(row.team_id)) {
       ordered.push(row.team_id)
@@ -275,9 +278,9 @@ export function sportPlacements({ teams = [], format, matches = [], placements =
 }
 
 /** `[{ team_id, level, place }]` — the shape `overallTable` reads. */
-export function placementRows({ teams = [], format, matches = [], placements = [] } = {}) {
+export function placementRows({ teams = [], format, matches = [], placements = [], rules } = {}) {
   const teamsById = new Map(teams.map((team) => [team.id, team]))
-  return sportPlacements({ teams, format, matches, placements })
+  return sportPlacements({ teams, format, matches, placements, rules })
     .map((teamId, index) => {
       const team = teamsById.get(teamId)
       return team ? { team_id: teamId, level: team.level, place: index + 1 } : null
@@ -290,11 +293,11 @@ export function placementRows({ teams = [], format, matches = [], placements = [
  * whether the sport is over. The public page only ever reads this; the desk calls `deriveBracket` to
  * write the half of it that lives in rows.
  */
-export function applyResults({ teams = [], format, matches = [], placements = [] } = {}) {
+export function applyResults({ teams = [], format, matches = [], placements = [], rules } = {}) {
   const clean = sanitizeSportFormat(format)
 
   if (clean.kind === 'placing') {
-    const ordered = placementRows({ teams, format: clean, matches, placements })
+    const ordered = placementRows({ teams, format: clean, matches, placements, rules })
     return {
       standings: [],
       bracket: { rounds: [], third: null, champion: null },
@@ -307,17 +310,18 @@ export function applyResults({ teams = [], format, matches = [], placements = []
     const standings = groupTable({
       teams: teams.map((team) => ({ ...team, entry: 'group' })),
       matches,
+      rules,
     })
     const complete = matches.length > 0 && matches.every(isPlayed)
     return {
       standings,
       bracket: { rounds: [], third: null, champion: null },
-      placements: complete ? placementRows({ teams, format: clean, matches, placements }) : [],
+      placements: complete ? placementRows({ teams, format: clean, matches, placements, rules }) : [],
       complete,
     }
   }
 
-  const knockout = buildKnockout({ teams, format: clean, matches })
+  const knockout = buildKnockout({ teams, format: clean, matches, rules })
   return {
     standings: knockout.table ?? [],
     bracket: {
@@ -325,7 +329,7 @@ export function applyResults({ teams = [], format, matches = [], placements = []
       third: knockout.third,
       champion: knockout.champion,
     },
-    placements: placementRows({ teams, format: clean, matches, placements }),
+    placements: placementRows({ teams, format: clean, matches, placements, rules }),
     complete: knockout.finalDecided,
   }
 }
@@ -339,11 +343,11 @@ export function applyResults({ teams = [], format, matches = [], placements = []
  * phone should not leave a semi-final empty that was correctly filled a minute ago. A correction still
  * lands, because the winner changes and the derived id is non-null.
  */
-export function deriveBracket({ teams = [], format, matches = [] } = {}) {
+export function deriveBracket({ teams = [], format, matches = [], rules } = {}) {
   const clean = sanitizeSportFormat(format)
   if (clean.kind !== 'group_knockout') return []
 
-  const { rounds, third } = buildKnockout({ teams, format: clean, matches })
+  const { rounds, third } = buildKnockout({ teams, format: clean, matches, rules })
   const byKey = rowsByKey(matches)
   const changed = []
 
