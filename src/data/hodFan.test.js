@@ -22,7 +22,8 @@ describe('HOD fan pages', () => {
 
   it('the predict page does not own a second copy of the level list', () => {
     const source = read('src/components/hod/PredictionBoard.jsx')
-    expect(source).toContain("PREDICTION_LEVELS } from '../../../api/_lib/hodFan.js'")
+    // The list may be imported next to other rules from the same module, but it must come from there.
+    expect(source).toMatch(/PREDICTION_LEVELS[^}]*} from '\.\.\/\.\.\/\.\.\/api\/_lib\/hodFan\.js'/)
     expect(source).not.toMatch(/\[\s*100\s*,\s*200/)
   })
 

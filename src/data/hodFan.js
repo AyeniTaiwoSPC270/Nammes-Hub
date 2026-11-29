@@ -133,6 +133,26 @@ export function useMatchBallotQuery(matchId) {
   })
 }
 
+/**
+ * Every ballot in the edition, so a fixture row can say "Vote" without one query per match. A ballot's own
+ * `revealed_at`/`closes_at` decide whether the link is live; the row does not need its nominees to link out.
+ */
+export function useBallotIndexQuery(matchIds) {
+  const ids = [...new Set(matchIds ?? [])].sort()
+  return useQuery({
+    queryKey: [...HOD_FAN_QUERY_KEY, 'ballots', ids.join(',') || 'none'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('hod_potm_ballots')
+        .select('match_id, closes_at, revealed_at')
+        .in('match_id', ids)
+      if (error) throw error
+      return data ?? []
+    },
+    enabled: ids.length > 0,
+  })
+}
+
 /** The winning name per revealed match, for the fixture rows. */
 export function usePotmWinnersQuery(editionId) {
   return useQuery({
@@ -208,6 +228,10 @@ export function usePredictPageQuery(editionId) {
     queryKey: [...HOD_FAN_QUERY_KEY, 'predict', editionId ?? 'none'],
     queryFn: () => fetchPredictPage(editionId),
     enabled: Boolean(editionId),
+    // A finished match has to reach the card the visitor is looking at, otherwise “predictions closed” still
+    // reads as closed long after the result is up. Poll only while something is actually being played.
+    refetchInterval: (query) =>
+      (query.state.data?.matches ?? []).some((match) => match.status === 'live') ? 20000 : false,
   })
 }
 

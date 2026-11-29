@@ -8,6 +8,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabaseClient'
 import { sanitizeSportFormat, generateFixtures, deriveBracket } from '../../api/_lib/hodFormat.js'
+import { sanitizeClock } from '../../api/_lib/hodClock.js'
 import { sanitizePlacementPoints } from '../../api/_lib/hodStandings.js'
 
 export const HOD_QUERY_KEY = ['hod']
@@ -216,6 +217,7 @@ export async function makeEditionCurrent(id) {
 }
 
 export async function saveSport(fields) {
+  const clock = sanitizeClock({ periods: fields.clock_periods, minutes: fields.clock_minutes })
   const rows = await unwrap(
     supabase
       .from('hod_sports')
@@ -228,6 +230,8 @@ export async function saveSport(fields) {
           icon: fields.icon || 'trophy',
           sort: Number(fields.sort) || 0,
           format: sanitizeSportFormat(fields.format),
+          clock_periods: clock.periods,
+          clock_minutes: clock.minutes,
         },
         { onConflict: 'id' },
       )
@@ -331,6 +335,66 @@ export async function saveMatchResult({ id, seenUpdatedAt, patch }) {
     .select()
   if (error) throw error
   return data ?? []
+}
+
+/**
+ * The same compare-and-swap, for a write that is not a result: the clock, a period change, a correction.
+ * Kept as one function with the result save because a clock write that skipped the swap could revert a score
+ * another admin saved a second earlier.
+ */
+export async function saveMatchFields({ id, seenUpdatedAt, patch }) {
+  return saveMatchResult({ id, seenUpdatedAt, patch })
+}
+
+// ---------- match events ----------
+
+async function fetchMatchEvents(matchId) {
+  const { data, error } = await supabase
+    .from('hod_match_events')
+    .select('*')
+    .eq('match_id', matchId)
+    .order('minute', { ascending: true, nullsFirst: true })
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+export function useMatchEventsQuery(matchId) {
+  return useQuery({
+    queryKey: [...HOD_QUERY_KEY, 'events', matchId ?? 'none'],
+    queryFn: () => fetchMatchEvents(matchId),
+    enabled: Boolean(matchId),
+  })
+}
+
+export async function saveMatchEvent({ matchId, teamId, playerId, kind, minute, note }) {
+  const rows = await unwrap(
+    supabase
+      .from('hod_match_events')
+      .insert({
+        match_id: matchId,
+        team_id: teamId || null,
+        player_id: playerId || null,
+        kind,
+        minute: minute === '' || minute == null ? null : Number(minute),
+        note: note ? String(note).trim().slice(0, 120) : null,
+      })
+      .select(),
+    'this match event',
+  )
+  return rows[0]
+}
+
+export async function deleteMatchEvent(id) {
+  await unwrap(supabase.from('hod_match_events').delete().eq('id', id).select(), 'this match event')
+}
+
+export function useSaveMatchEventMutation() {
+  return useHodMutation(saveMatchEvent)
+}
+
+export function useDeleteMatchEventMutation() {
+  return useHodMutation(deleteMatchEvent)
 }
 
 export async function deleteMatch(id) {

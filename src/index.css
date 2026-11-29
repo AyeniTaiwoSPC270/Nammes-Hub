@@ -211,6 +211,21 @@
   }
 }
 
+/* HOD Games goal flash. The card rings in the accent and the new score pops; nothing moves after that, because a
+   scoreline that keeps bouncing is unreadable on the phone it is checked on. */
+@keyframes hod-goal {
+  0% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0.55); }
+  60% { box-shadow: 0 0 0 6px rgba(255, 90, 31, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 90, 31, 0); }
+}
+@keyframes hod-score-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+.hod-flash { animation: hod-goal 1.6s ease-out 2; }
+.hod-score-pop { animation: hod-score-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) 2; }
+
 /* Live quiz motion. Kept small and switched off for people who ask for reduced motion. */
 @keyframes qz-pop {
   0% { transform: scale(0.6); opacity: 0; }
@@ -329,6 +344,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .qz-pop, .qz-rise, .qz-grow, .qz-fall, .qz-float, .qz-urgent { animation: none; }
+  .hod-flash, .hod-score-pop { animation: none; }
   /* Every backdrop style is a loop, so a frozen frame is always a presentable still — none of them can look broken when
      this switches them off, which is why this is a media query and not a studio setting to remember. */
   .qz-bd-drift, .qz-bd-orbit, .qz-bd-breathe, .qz-bd-bounce, .qz-bd-cascade, .qz-bd-float, .qz-bd-twinkle, .qz-bd-pan {

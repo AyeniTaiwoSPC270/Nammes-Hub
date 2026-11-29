@@ -8,9 +8,9 @@ import SportCard from '../components/hod/SportCard'
 import SponsorStrip from '../components/hod/SponsorStrip'
 import { SectionHeading } from '../components/hod/HodPrimitives'
 import { useHodEditionQuery, useHodFlag } from '../data/hod'
-import { useHodFanFlag, usePotmWinnersQuery } from '../data/hodFan'
+import { useBallotIndexQuery, useHodFanFlag, usePotmWinnersQuery } from '../data/hodFan'
 import { editionProgress, formatEditionDates } from '../lib/hodTime'
-import { liveMatches, overallRows, sportResults, sportStatus } from '../lib/hodView'
+import { liveMatches, openBallotMatchIds, overallRows, sportResults, sportStatus } from '../lib/hodView'
 import { sanitizePlacementPoints } from '../../api/_lib/hodStandings.js'
 
 function DayBadge({ progress }) {
@@ -35,6 +35,8 @@ export default function HodGames() {
   const fanEnabled = useHodFanFlag()
   const query = useHodEditionQuery()
   const winnersQuery = usePotmWinnersQuery(fanEnabled ? query.data?.edition?.id : null)
+  const ballotsQuery = useBallotIndexQuery(fanEnabled ? (query.data?.matches ?? []).map((match) => match.id) : [])
+  const voteOpen = openBallotMatchIds(ballotsQuery.data ?? [], query.data?.matches ?? [])
 
   // The kill switch hides the public page without a deploy, exactly as /calendar does. The admin tile
   // is not gated, so the edition can still be entered before the page is switched on.
@@ -87,11 +89,22 @@ export default function HodGames() {
   const points = sanitizePlacementPoints(edition.placement_points)
   const scale = `1st ${points[1]} · 2nd ${points[2]} · 3rd ${points[3]}`
   const potmByMatch = new Map((winnersQuery.data ?? []).map((row) => [row.match_id, row]))
+  const live = liveMatches(bundle)
+  const liveCount = bundle.matches.filter((match) => match.status === 'live').length
+  const played = bundle.matches.filter((match) => match.status === 'final').length
 
   return (
     <div>
-      <header className="bg-green-900">
-        <div className="mx-auto max-w-[1080px] px-5 py-12 sm:px-6 sm:py-16">
+      <header className="relative overflow-hidden bg-gradient-to-br from-green-900 via-green-900 to-green-900/85">
+        {/* A single oversized glyph, not a pattern: it gives the band depth without competing with the fixture
+            scores that sit directly below it. */}
+        <span
+          className="material-symbols-outlined pointer-events-none absolute -right-8 -top-8 select-none text-[14rem] leading-none text-white/5"
+          aria-hidden="true"
+        >
+          trophy
+        </span>
+        <div className="relative mx-auto max-w-[1080px] px-5 py-12 sm:px-6 sm:py-16">
           <div className="text-xs font-bold uppercase tracking-[.08em] text-orange-500">NAMMES HOD Games</div>
           <h1 className="mt-2 max-w-3xl text-3xl font-bold text-white sm:text-5xl">{edition.name}</h1>
           {edition.tagline && <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/80">{edition.tagline}</p>}
@@ -99,16 +112,37 @@ export default function HodGames() {
             <span>{formatEditionDates(edition.starts_on, edition.ends_on)}</span>
             <DayBadge progress={progress} />
           </div>
+          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-5">
+            {[
+              { label: 'Sports', value: sports.length },
+              { label: 'Played', value: played },
+              { label: 'Live now', value: liveCount, accent: liveCount > 0 },
+            ].map((stat) => (
+              <div key={stat.label}>
+                <dt className="text-[10px] font-semibold uppercase tracking-[.08em] text-white/50">{stat.label}</dt>
+                <dd
+                  className={[
+                    'mt-0.5 font-display text-xl font-bold tabular-nums',
+                    stat.accent ? 'text-orange-500' : 'text-white',
+                  ].join(' ')}
+                >
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </header>
 
       <div className="mx-auto flex max-w-[1080px] flex-col gap-14 px-5 py-12 sm:px-6">
         <LiveStrip
-          matches={liveMatches(bundle)}
+          matches={live}
           teamsById={teamsById}
           sportsById={sportsById}
           potmByMatch={potmByMatch}
           predictBase={fanEnabled ? '/hod-games/predict' : null}
+          voteOpen={fanEnabled ? voteOpen : null}
+          edition={edition}
         />
 
         {fanEnabled && (

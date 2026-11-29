@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/ui/Button'
-import { HOD_QUERY_KEY, fillBracket, saveMatchResult } from '../../../data/hod'
+import { HOD_QUERY_KEY, fillBracket, saveMatchFields, saveMatchResult } from '../../../data/hod'
+import { MatchClockPanel, MatchEventPanel } from './HodMatchPanels'
 import {
   HOD_FAN_QUERY_KEY,
   saveBallot,
@@ -73,9 +74,21 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
   const [conflict, setConflict] = useState(false)
   const [saving, setSaving] = useState(false)
 
-  // No reset effect on purpose. The caller keys this card on `updated_at`, so a write in the database
-  // remounts it with the saved numbers, while an unrelated refetch (another match saved elsewhere)
-  // leaves a half-typed score alone. An effect keyed on the match object would wipe it.
+  // Reset the sheet only when the saved result actually changed. The card is keyed on the match id, not on
+  // `updated_at`, because the clock writes `updated_at` every time it is started or paused and a remount would
+  // take a half-typed score with it. A refetch of an unrelated match leaves this component mounted and untouched.
+  const savedLine = `${match.home_score ?? ''}:${match.away_score ?? ''}:${match.home_pens ?? ''}:${match.away_pens ?? ''}:${match.status}`
+  const lastSavedLine = useRef(savedLine)
+  useEffect(() => {
+    if (lastSavedLine.current === savedLine) return
+    lastSavedLine.current = savedLine
+    setScores({
+      home: match.home_score ?? '',
+      away: match.away_score ?? '',
+      homePens: match.home_pens ?? '',
+      awayPens: match.away_pens ?? '',
+    })
+  }, [savedLine, match.home_score, match.away_score, match.home_pens, match.away_pens, match.status])
 
   const level = scores.home !== '' && scores.away !== '' && Number(scores.home) === Number(scores.away)
   const needsPens = level && match.stage !== 'group'
@@ -136,6 +149,33 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
           setMessage('Score saved, but the bracket could not be advanced. Run Fill bracket on Fixtures.')
         }
       }
+      queryClient.invalidateQueries({ queryKey: HOD_QUERY_KEY })
+    } catch (saveError) {
+      setError(saveError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // The clock is written through the same compare-and-swap as a score, so a period change cannot revert a
+  // result another admin saved a second earlier. Its own save is deliberately quiet: no bracket fill, because a
+  // clock is not a result.
+  async function saveClock(patch) {
+    if (!patch) return
+    setError('')
+    setMessage('')
+    setConflict(false)
+    setSaving(true)
+    try {
+      const rows = await saveMatchFields({ id: match.id, seenUpdatedAt, patch })
+      if (rows.length === 0) {
+        setConflict(true)
+        setError('Someone else saved this match — refreshed.')
+        queryClient.invalidateQueries({ queryKey: HOD_QUERY_KEY })
+        return
+      }
+      setSeenUpdatedAt(rows[0].updated_at)
+      setMessage('Clock saved.')
       queryClient.invalidateQueries({ queryKey: HOD_QUERY_KEY })
     } catch (saveError) {
       setError(saveError.message)
@@ -206,6 +246,8 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
         </div>
       )}
 
+      <MatchClockPanel match={match} sport={sport} saving={saving} onPatch={saveClock} />
+
       <div className="mt-3 text-xs text-ink-muted">
         {formatKickoff(match.starts_at)}
         {match.venue ? ` · ${match.venue}` : ''}
@@ -231,6 +273,7 @@ function DeskMatchCard({ match, home, away, teams, sport, sportMatches, stageCou
       </div>
 
       {match.status === 'final' && <PotmNominator match={match} teams={teams} />}
+      <MatchEventPanel match={match} sport={sport} teams={teams} />
     </article>
   )
 }
@@ -430,7 +473,7 @@ export default function HodDeskBody({ bundle }) {
             ).length
             return (
               <DeskMatchCard
-                key={`${match.id}:${match.updated_at}`}
+                key={match.id}
                 match={match}
                 home={teamsById.get(match.home_team_id)}
                 away={teamsById.get(match.away_team_id)}
@@ -451,7 +494,7 @@ export default function HodDeskBody({ bundle }) {
               const sport = sports.find((row) => row.id === match.sport_id)
               return (
                 <DeskMatchCard
-                  key={`${match.id}:${match.updated_at}`}
+                  key={match.id}
                   match={match}
                   home={teamsById.get(match.home_team_id)}
                   away={teamsById.get(match.away_team_id)}

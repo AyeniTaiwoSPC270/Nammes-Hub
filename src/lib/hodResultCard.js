@@ -123,21 +123,41 @@ export async function resultCardBlob(payload) {
  * Share through the native sheet where the browser has one, otherwise download the PNG. Returns
  * 'shared' | 'downloaded' so the button can say what happened; a cancelled share throws the same
  * AbortError the sheet does, and the caller treats it as no-op rather than an error toast.
+ *
+ * `url` is carried in the text rather than in `share.url`: most targets drop the URL field when a file is
+ * attached, and a result shared to a WhatsApp group is only useful if the group can open the match it is about.
+ * When the sheet cannot take files, the link is shared on its own instead of a picture nobody can tap; when
+ * there is no sheet at all the PNG downloads and the link is copied so it can still be pasted.
  */
-export async function shareResultCard(payload, { filename = 'nammes-hod-result.png' } = {}) {
+export async function shareResultCard(payload, { filename = 'nammes-hod-result.png', url = null, text = null } = {}) {
   const blob = await resultCardBlob(payload)
   const file = new File([blob], filename, { type: 'image/png' })
+  const title = 'NAMMES HOD Games result'
+  const message = [text, url].filter(Boolean).join('\n')
 
   if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file], title: 'NAMMES HOD Games result' })
+    await navigator.share({ files: [file], title, ...(message ? { text: message } : {}) })
     return 'shared'
   }
 
-  const url = URL.createObjectURL(blob)
+  if (typeof navigator !== 'undefined' && navigator.share && url) {
+    await navigator.share({ title, text: message, url })
+    return 'shared'
+  }
+
+  const objectUrl = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  link.href = url
+  link.href = objectUrl
   link.download = filename
   link.click()
-  URL.revokeObjectURL(url)
+  URL.revokeObjectURL(objectUrl)
+
+  if (url) {
+    try {
+      await navigator.clipboard?.writeText(url)
+    } catch {
+      // Clipboard blocked: the card still downloaded, the link is simply not pre-copied.
+    }
+  }
   return 'downloaded'
 }

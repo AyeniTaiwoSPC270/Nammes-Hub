@@ -9,8 +9,8 @@ import { BackLink, SectionHeading } from '../components/hod/HodPrimitives'
 import SquadList from '../components/hod/SquadList'
 import StandingsTable from '../components/hod/StandingsTable'
 import { useHodEditionQuery, useHodFlag } from '../data/hod'
-import { useHodFanFlag, usePotmWinnersQuery } from '../data/hodFan'
-import { sportFormatLine, sportResults, sportStatus, teamsForSport } from '../lib/hodView'
+import { useBallotIndexQuery, useHodFanFlag, usePotmWinnersQuery } from '../data/hodFan'
+import { openBallotMatchIds, sportFormatLine, sportResults, sportStatus, teamsForSport } from '../lib/hodView'
 
 function Card({ title, note, children }) {
   return (
@@ -30,6 +30,8 @@ export default function HodSport() {
   const fanEnabled = useHodFanFlag()
   const query = useHodEditionQuery()
   const winnersQuery = usePotmWinnersQuery(fanEnabled ? query.data?.edition?.id : null)
+  const ballotsQuery = useBallotIndexQuery(fanEnabled ? (query.data?.matches ?? []).map((match) => match.id) : [])
+  const voteOpen = openBallotMatchIds(ballotsQuery.data ?? [], query.data?.matches ?? [])
 
   if (!enabled) return <Navigate to="/events" replace />
 
@@ -193,6 +195,7 @@ export default function HodSport() {
                 emptyText="No fixtures have been generated for this sport yet."
                 potmByMatch={potmByMatch}
                 predictBase={fanEnabled ? '/hod-games/predict' : null}
+                voteOpen={fanEnabled ? voteOpen : null}
               />
             </section>
           )}

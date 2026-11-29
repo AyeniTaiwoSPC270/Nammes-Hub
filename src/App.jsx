@@ -36,6 +36,7 @@ const HodVote = lazyRetry(() => import('./pages/HodVote'))
 const HodPredict = lazyRetry(() => import('./pages/HodPredict'))
 const HodLeaderboard = lazyRetry(() => import('./pages/HodLeaderboard'))
 const HodSport = lazyRetry(() => import('./pages/HodSport'))
+const HodMatch = lazyRetry(() => import('./pages/HodMatch'))
 const Resources = lazyRetry(() => import('./pages/Resources'))
 const ResourceLevel = lazyRetry(() => import('./pages/resources/ResourceLevel'))
 const ResourceList = lazyRetry(() => import('./pages/resources/ResourceList'))
@@ -297,6 +298,7 @@ export default function App() {
                 off, so the route can stay mounted and the flag is read in one place (the page). */}
             <Route path="hod-games" element={<HodGames />} />
             <Route path="hod-games/vote/:matchId" element={<HodVote />} />
+            <Route path="hod-games/match/:matchId" element={<HodMatch />} />
             <Route path="hod-games/predict" element={<HodPredict />} />
             <Route path="hod-games/leaderboard" element={<HodLeaderboard />} />
             <Route path="hod-games/:sport" element={<HodSport />} />

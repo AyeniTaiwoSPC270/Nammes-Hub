@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
   cleanWriteIn,
+  isBallotOpen,
   isDeviceHash,
   normaliseWriteIn,
+  predictionPoints,
   validateEntrant,
   validatePredictions,
   validateVote,
@@ -109,6 +112,50 @@ describe('validatePredictions', () => {
       pick(`11111111-1111-4111-8111-8${String(index).padStart(11, '0')}`, 1, 0),
     )
     expect(validatePredictions(many).ok).toBe(false)
+  })
+})
+
+describe('predictionPoints', () => {
+  const actual = { homeScore: 2, awayScore: 1 }
+
+  it('pays 5 for the exact scoreline and 2 for the right result', () => {
+    expect(predictionPoints({ homeScore: 2, awayScore: 1 }, actual)).toBe(5)
+    expect(predictionPoints({ homeScore: 3, awayScore: 0 }, actual)).toBe(2)
+    expect(predictionPoints({ homeScore: 1, awayScore: 0 }, actual)).toBe(2)
+  })
+
+  it('pays 2 for a correct draw and nothing for the wrong one', () => {
+    expect(predictionPoints({ homeScore: 0, awayScore: 0 }, { homeScore: 1, awayScore: 1 })).toBe(2)
+    expect(predictionPoints({ homeScore: 0, awayScore: 0 }, { homeScore: 2, awayScore: 0 })).toBe(0)
+    expect(predictionPoints({ homeScore: 1, awayScore: 2 }, actual)).toBe(0)
+  })
+
+  it('reads snake_case rows straight out of the database', () => {
+    expect(predictionPoints({ home_score: 2, away_score: 1 }, { home_score: 2, away_score: 1 })).toBe(5)
+  })
+
+  it('returns null, not zero, when the match has no result yet', () => {
+    expect(predictionPoints({ homeScore: 1, awayScore: 0 }, { homeScore: null, awayScore: null })).toBeNull()
+  })
+
+  it('still agrees with the SQL that the leaderboard actually scores with', () => {
+    const sql = readFileSync('supabase/migrations/20261129130000_hod_fan_engagement.sql', 'utf8')
+    expect(sql).toContain('when pred_home = actual_home and pred_away = actual_away then 5')
+    expect(sql).toContain('then 2')
+  })
+})
+
+describe('isBallotOpen', () => {
+  const now = new Date('2026-11-30T12:00:00Z').getTime()
+
+  it('is open before the deadline and closed after it', () => {
+    expect(isBallotOpen({ closes_at: '2026-11-30T18:00:00Z' }, now)).toBe(true)
+    expect(isBallotOpen({ closes_at: '2026-11-30T11:59:00Z' }, now)).toBe(false)
+  })
+
+  it('is closed once revealed or missing', () => {
+    expect(isBallotOpen({ closes_at: '2026-11-30T18:00:00Z', revealed_at: '2026-11-30T11:00:00Z' }, now)).toBe(false)
+    expect(isBallotOpen(null, now)).toBe(false)
   })
 })
 
