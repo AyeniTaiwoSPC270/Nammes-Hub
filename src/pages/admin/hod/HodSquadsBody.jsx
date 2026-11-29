@@ -1,0 +1,302 @@
+import { useEffect, useMemo, useState } from 'react'
+import Button from '../../../components/ui/Button'
+import FormField from '../../../components/ui/FormField'
+import {
+  useDeletePlayerMutation,
+  useDeletePlacementMutation,
+  useSavePlacementMutation,
+  useSavePlayerMutation,
+  useSaveTeamMutation,
+} from '../../../data/hod'
+import { LEVELS, teamLabel } from '../../../../api/_lib/hodStandings.js'
+import { Notice, Panel, SaveState, Segmented, SportPicker } from './HodAdminPanels'
+
+function PlayerForm({ teamId }) {
+  const saveMutation = useSavePlayerMutation()
+  const [form, setForm] = useState({ full_name: '', jersey_no: '', role: '', is_captain: false })
+  const [error, setError] = useState('')
+
+  async function handleSubmit(event) {
+    event.preventDefault()
+    setError('')
+    if (!form.full_name.trim()) {
+      setError('A player needs a name.')
+      return
+    }
+    try {
+      await saveMutation.mutateAsync({ id: crypto.randomUUID(), team_id: teamId, ...form })
+      setForm({ full_name: '', jersey_no: '', role: '', is_captain: false })
+    } catch (saveError) {
+      setError(saveError.message)
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-4 grid gap-3 border-t border-hairline pt-4 sm:grid-cols-[1fr_6rem_1fr_auto]">
+      <FormField
+        label="Player"
+        value={form.full_name}
+        onChange={(event) => setForm((previous) => ({ ...previous, full_name: event.target.value }))}
+        placeholder="Full name"
+      />
+      <FormField
+        label="No."
+        type="number"
+        value={form.jersey_no}
+        onChange={(event) => setForm((previous) => ({ ...previous, jersey_no: event.target.value }))}
+      />
+      <FormField
+        label="Role"
+        value={form.role}
+        onChange={(event) => setForm((previous) => ({ ...previous, role: event.target.value }))}
+        placeholder="Goalkeeper"
+      />
+      <div className="flex items-end gap-2">
+        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={form.is_captain}
+            onChange={(event) => setForm((previous) => ({ ...previous, is_captain: event.target.checked }))}
+            className="h-5 w-5 rounded-sm border-hairline text-brand"
+          />
+          Captain
+        </label>
+        <Button type="submit" size="sm" loading={saveMutation.isPending}>
+          Add
+        </Button>
+      </div>
+      {error && <p className="text-sm text-danger sm:col-span-4">{error}</p>}
+    </form>
+  )
+}
+
+function LevelTeam({ sportId, level, team }) {
+  const saveTeam = useSaveTeamMutation()
+  const deletePlayer = useDeletePlayerMutation()
+  const [name, setName] = useState(team?.name ?? '')
+  const [entry, setEntry] = useState(team?.entry ?? 'group')
+  const [error, setError] = useState('')
+  const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    setName(team?.name ?? '')
+    setEntry(team?.entry ?? 'group')
+  }, [team?.id, team?.name, team?.entry])
+
+  async function handleTeam(event) {
+    event.preventDefault()
+    setError('')
+    setMessage('')
+    try {
+      await saveTeam.mutateAsync({
+        id: team?.id ?? crypto.randomUUID(),
+        sport_id: sportId,
+        level,
+        name,
+        entry,
+      })
+      setMessage('Team saved.')
+    } catch (saveError) {
+      setError(saveError.message)
+    }
+  }
+
+  async function removePlayer(player) {
+    if (!window.confirm(`Remove ${player.full_name} from the squad?`)) return
+    setError('')
+    try {
+      await deletePlayer.mutateAsync(player.id)
+    } catch (deleteError) {
+      setError(deleteError.message)
+    }
+  }
+
+  if (!team) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline py-3">
+        <span className="text-sm font-semibold text-ink-900">{level} Level</span>
+        <Button
+          size="sm"
+          variant="secondary"
+          loading={saveTeam.isPending}
+          onClick={() => saveTeam.mutateAsync({ id: crypto.randomUUID(), sport_id: sportId, level, name: null, entry: 'group' })}
+        >
+          Add team
+        </Button>
+      </div>
+    )
+  }
+
+  return (
+    <details className="border-b border-hairline py-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
+        <span className="font-semibold text-ink-900">
+          {teamLabel(team)}
+          {team.entry === 'knockout' && (
+            <span className="ml-2 rounded-full bg-orange-100 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[.03em] text-orange-600">
+              Seeded
+            </span>
+          )}
+        </span>
+        <span className="text-xs text-ink-muted">{(team.players ?? []).length} players</span>
+      </summary>
+
+      <form onSubmit={handleTeam} className="mt-2 flex max-w-xl flex-col gap-3">
+        <FormField
+          label="Team name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          helper={`Leave blank to show “${level} Level”.`}
+        />
+        <Segmented
+          label="Entry"
+          value={entry}
+          onChange={setEntry}
+          options={[
+            { value: 'group', label: 'Group stage' },
+            { value: 'knockout', label: 'Already qualified' },
+          ]}
+        />
+        <SaveState error={error} message={message} />
+        <div className="flex gap-2">
+          <Button type="submit" size="sm" loading={saveTeam.isPending}>
+            Save team
+          </Button>
+        </div>
+      </form>
+
+      {team.entry === 'knockout' && (
+        <p className="mt-2 text-xs text-ink-muted">
+          A seeded level skips the group. The knockout size is the seeded levels plus the qualifiers.
+        </p>
+      )}
+
+      <ul className="mt-4 flex flex-col divide-y divide-hairline">
+        {(team.players ?? []).map((player) => (
+          <li key={player.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-ink">{player.full_name}</span>
+              {player.is_captain && <span className="text-xs font-semibold uppercase text-orange-600">Captain</span>}
+              {player.role && <span className="text-xs text-ink-muted">{player.role}</span>}
+            </span>
+            <span className="flex items-center gap-3">
+              <span className="font-mono text-xs text-ink-muted">
+                {player.jersey_no != null ? `#${player.jersey_no}` : '—'}
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => removePlayer(player)}>
+                Remove
+              </Button>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <PlayerForm teamId={team.id} />
+    </details>
+  )
+}
+
+function PlacingEditor({ sportId, teams, placements }) {
+  const saveMutation = useSavePlacementMutation()
+  const deleteMutation = useDeletePlacementMutation()
+  const [error, setError] = useState('')
+
+  async function setPlace(place, teamId) {
+    setError('')
+    const existing = placements.find((row) => Number(row.place) === place)
+    try {
+      if (!teamId) {
+        if (existing) await deleteMutation.mutateAsync(existing.id)
+        return
+      }
+      // Clear both uniqueness conflicts before writing: a team can hold one place, and a place can hold
+      // one team. Without this, swapping 1st and 2nd fails on the unique index instead of swapping.
+      const conflicts = placements.filter(
+        (row) =>
+          row.id !== existing?.id &&
+          (row.team_id === teamId || Number(row.place) === place),
+      )
+      for (const row of conflicts) await deleteMutation.mutateAsync(row.id)
+      await saveMutation.mutateAsync({
+        id: existing?.id ?? crypto.randomUUID(),
+        sport_id: sportId,
+        team_id: teamId,
+        place,
+      })
+    } catch (saveError) {
+      setError(saveError.message)
+    }
+  }
+
+  return (
+    <Panel title="Finishing order" description="A placing sport has no fixtures; this is its result.">
+      <div className="flex max-w-xl flex-col gap-3">
+        {[1, 2, 3, 4, 5].map((place) => {
+          const current = placements.find((row) => Number(row.place) === place)
+          return (
+            <label key={place} className="flex items-center gap-3">
+              <span className="w-16 text-sm font-semibold text-ink-muted">{place}.</span>
+              <select
+                value={current?.team_id ?? ''}
+                onChange={(event) => setPlace(place, event.target.value)}
+                className="min-h-11 flex-1 rounded-md border border-hairline bg-surface px-3 py-2 text-sm text-ink"
+              >
+                <option value="">—</option>
+                {teams.map((team) => (
+                  <option key={team.id} value={team.id}>
+                    {teamLabel(team)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )
+        })}
+        <SaveState error={error} />
+      </div>
+    </Panel>
+  )
+}
+
+export default function HodSquadsBody({ bundle }) {
+  const sports = useMemo(() => bundle?.sports ?? [], [bundle])
+  const [sportId, setSportId] = useState(sports[0]?.id ?? null)
+
+  useEffect(() => {
+    if (sportId && sports.some((sport) => sport.id === sportId)) return
+    setSportId(sports[0]?.id ?? null)
+  }, [sports, sportId])
+
+  if (!bundle?.edition) return <Notice>Create the edition on the Edition tab first.</Notice>
+
+  const sport = sports.find((row) => row.id === sportId) ?? null
+  const teams = (bundle.teams ?? []).filter((team) => team.sport_id === sportId)
+  const placements = (bundle.placements ?? []).filter((row) => row.sport_id === sportId)
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SportPicker sports={sports} value={sportId} onChange={setSportId} />
+
+      {sport && sport.format?.kind === 'placing' && (
+        <PlacingEditor sportId={sport.id} teams={teams} placements={placements} />
+      )}
+
+      {sport && sport.format?.kind !== 'placing' && (
+        <Panel
+          title={`${sport.name} squads`}
+          description="One team per level. A level already through to the knockout is seeded and skips the group."
+        >
+          <div className="flex flex-col">
+            {LEVELS.map((level) => (
+              <LevelTeam
+                key={`${sport.id}-${level}-${teams.find((team) => team.level === level)?.id ?? 'none'}`}
+                sportId={sport.id}
+                level={level}
+                team={teams.find((team) => team.level === level) ?? null}
+              />
+            ))}
+          </div>
+        </Panel>
+      )}
+    </div>
+  )
+}

@@ -7,6 +7,7 @@ import { supabase } from '../lib/supabaseClient'
 import { usePendingSubmissionsCountQuery } from '../data/outlineSubmissions'
 import { useOwnAdminRowQuery } from '../data/admins'
 import { useCalendarFlag } from '../data/calendar'
+import { useHodFlag } from '../data/hod'
 import { useHolidayTheme } from '../lib/HolidayThemeProvider'
 import { holidayImageUrl } from '../data/holidays'
 import { useBodyScrollLock } from '../lib/useBodyScrollLock'
@@ -47,6 +48,8 @@ const navGroups = [
       { to: '/news', label: 'News' },
       { to: '/opportunities', label: 'Opportunities' },
       { to: '/awards', label: 'Awards' },
+      // The games are a community event, so they sit beside Events rather than in Academics.
+      { to: '/hod-games', label: 'HOD Games', requires: 'hod_games' },
     ],
   },
   {
@@ -202,18 +205,25 @@ export default function Navbar() {
   // The kill switch behind the /calendar nav item. Fails open, so the item is there while the query is in
   // flight and only disappears if the flag row actually says the feature is off.
   const calendarEnabled = useCalendarFlag()
+  const hodEnabled = useHodFlag()
   // A holiday theme may swap the whole logo; the site's own mark is the fallback for every state in
   // which no festive one is live.
   const holiday = useHolidayTheme()
   const holidayLogoUrl = holiday?.imagery?.logo ? holidayImageUrl(holiday.imagery.logo) : null
 
+  // One map rather than a branch per flag: a new kill-switched link only adds a key here.
+  const navFlags = useMemo(
+    () => ({ calendar: calendarEnabled, hod_games: hodEnabled }),
+    [calendarEnabled, hodEnabled],
+  )
+
   const groups = useMemo(
     () =>
       navGroups.map((group) => ({
         ...group,
-        children: group.children.filter((child) => child.requires !== 'calendar' || calendarEnabled),
+        children: group.children.filter((child) => !child.requires || navFlags[child.requires] !== false),
       })),
-    [calendarEnabled],
+    [navFlags],
   )
 
   useEffect(() => {

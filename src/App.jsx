@@ -31,6 +31,11 @@ const TimetableLevel = lazyRetry(() => import('./pages/timetable/TimetableLevel'
 const Events = lazyRetry(() => import('./pages/Events'))
 const EventDetail = lazyRetry(() => import('./pages/EventDetail'))
 const Calendar = lazyRetry(() => import('./pages/Calendar'))
+const HodGames = lazyRetry(() => import('./pages/HodGames'))
+const HodVote = lazyRetry(() => import('./pages/HodVote'))
+const HodPredict = lazyRetry(() => import('./pages/HodPredict'))
+const HodLeaderboard = lazyRetry(() => import('./pages/HodLeaderboard'))
+const HodSport = lazyRetry(() => import('./pages/HodSport'))
 const Resources = lazyRetry(() => import('./pages/Resources'))
 const ResourceLevel = lazyRetry(() => import('./pages/resources/ResourceLevel'))
 const ResourceList = lazyRetry(() => import('./pages/resources/ResourceList'))
@@ -70,6 +75,7 @@ const AdminOutlines = lazyRetry(() => import('./pages/admin/AdminOutlines'))
 const AdminSubmissions = lazyRetry(() => import('./pages/admin/AdminSubmissions'))
 const AdminTimetables = lazyRetry(() => import('./pages/admin/AdminTimetables'))
 const AdminCalendar = lazyRetry(() => import('./pages/admin/AdminCalendar'))
+const AdminHodGames = lazyRetry(() => import('./pages/admin/AdminHodGames'))
 const AdminHolidays = lazyRetry(() => import('./pages/admin/AdminHolidays'))
 const AdminForms = lazyRetry(() => import('./pages/admin/AdminForms'))
 const AdminFormEditor = lazyRetry(() => import('./pages/admin/AdminFormEditor'))
@@ -287,6 +293,13 @@ export default function App() {
             <Route path="events" element={<Events />} />
             <Route path="events/:id" element={<EventDetail />} />
             <Route path="calendar" element={<Calendar />} />
+            {/* Both public HOD Games routes render a redirect of their own when the kill switch is
+                off, so the route can stay mounted and the flag is read in one place (the page). */}
+            <Route path="hod-games" element={<HodGames />} />
+            <Route path="hod-games/vote/:matchId" element={<HodVote />} />
+            <Route path="hod-games/predict" element={<HodPredict />} />
+            <Route path="hod-games/leaderboard" element={<HodLeaderboard />} />
+            <Route path="hod-games/:sport" element={<HodSport />} />
             <Route path="resources" element={<Resources />} />
             <Route path="resources/:level" element={<ResourceLevel />} />
             <Route path="resources/:level/:semester" element={<ResourceList />} />
@@ -331,6 +344,7 @@ export default function App() {
                 <Route path="admin/submissions" element={<AdminSubmissions />} />
                 <Route path="admin/timetables" element={<AdminTimetables />} />
                 <Route path="admin/calendar" element={<AdminCalendar />} />
+                <Route path="admin/hod-games" element={<AdminHodGames />} />
                 <Route path="admin/holidays" element={<AdminHolidays />} />
                 <Route path="admin/forms" element={<AdminForms />} />
                 <Route path="admin/forms/new" element={<AdminFormEditor />} />

@@ -377,3 +377,124 @@ describe('rate the hub', () => {
     expect(source).toMatch(/left join public\.news n\s*on t\.path = '\/news\/' \|\| n\.id or t\.path = '\/news\/' \|\| n\.slug/)
   })
 })
+describe('HOD Games schema stays public-read and admin-write', () => {
+  const hodFile = '20261129120000_hod_games.sql'
+  const hod = () => readSql(hodFile)
+  const TABLES = [
+    'hod_editions', 'hod_sports', 'hod_teams', 'hod_players',
+    'hod_matches', 'hod_placements', 'hod_sponsors',
+  ]
+
+  it('creates all seven tables', () => {
+    for (const table of TABLES) {
+      expect(hod(), `no create table for ${table}`).toContain(`create table public.${table} (`)
+    }
+  })
+
+  it('lets anon read and not write', () => {
+    const sql = hod()
+    expect(sql).toContain('grant select on')
+    expect(sql).toMatch(/grant select on[\s\S]*?to anon;/)
+    // A write grant to anon would make the public page a write surface, RLS or not.
+    expect(sql).not.toMatch(/grant[^;]*insert[^;]*to anon/)
+  })
+
+  it('keeps the one-current-edition invariant', () => {
+    expect(hod()).toMatch(/create unique index hod_editions_one_current[\s\S]*?where is_current/)
+  })
+
+  it('refuses a final without both scores, and a level shootout', () => {
+    const sql = hod()
+    expect(sql).toContain('hod_matches_final_has_score')
+    expect(sql).toContain("check (status <> 'final' or (home_score is not null and away_score is not null))")
+    expect(sql).toContain('hod_matches_pens_decided')
+    expect(sql).toContain('home_pens <> away_pens')
+  })
+
+  it('enforces MFA on every table', () => {
+    const sql = hod()
+    for (const table of TABLES) {
+      expect(sql, `${table} is missing from the MFA loop`).toContain(`'${table}'`)
+    }
+    expect(sql.match(/create policy mfa_required_insert/g)?.length).toBe(1)
+  })
+
+  it('seeds the kill switch off', () => {
+    expect(hod()).toMatch(/insert into public\.feature_flags \(key, enabled\) values \('hod_games', false\)/)
+  })
+})
+
+describe('HOD fan engagement keeps identity out of the public schema', () => {
+  const file = '20261129130000_hod_fan_engagement.sql'
+  const sql = readSql(file)
+  const TABLES = [
+    'hod_potm_ballots', 'hod_potm_nominees', 'hod_potm_votes',
+    'hod_prediction_entrants', 'hod_predictions',
+  ]
+
+  it('creates the five tables and adds photo_url to fixtures', () => {
+    for (const table of TABLES) {
+      expect(sql, `no create table for ${table}`).toContain(`create table public.${table} (`)
+    }
+    expect(sql).toMatch(/alter table public\.hod_matches[\s\S]*?add column photo_url text/)
+    expect(sql).toContain("photo_url ~ '^https://'")
+  })
+
+  it('shows the shortlist but never a vote, entry or prediction to anon', () => {
+    expect(sql).toMatch(/grant select on public\.hod_potm_ballots, public\.hod_potm_nominees to anon;/)
+    for (const table of ['hod_potm_votes', 'hod_prediction_entrants', 'hod_predictions']) {
+      expect(sql, `${table} must not be anon-readable`).not.toMatch(
+        new RegExp(`grant (select|insert|update|delete)[^;]*${table}[^;]*to anon`),
+      )
+    }
+    // The write path is the service role behind Turnstile, not the browser.
+    for (const table of TABLES) {
+      expect(sql, `${table} is missing from the MFA loop`).toContain(`'${table}'`)
+    }
+  })
+
+  it('stores only a 64-hex device hash, and one vote per device per match', () => {
+    expect((sql.match(/device_hash ~ '\^\[a-f0-9\]\{64\}\$'/g) ?? []).length).toBe(2)
+    expect(sql).toContain('unique (match_id, device_hash)')
+    expect(sql).toContain('unique (edition_id, device_hash)')
+    expect(sql).toContain('hod_potm_votes_one_choice')
+    expect(sql).toContain('(nominee_id is null) <> (write_in_name is null)')
+    expect(sql).toContain('unique (entrant_id, match_id)')
+  })
+
+  it('keeps the scoreline arithmetic in SQL, 5 exact and 2 for the right result', () => {
+    expect(sql).toMatch(/create or replace function public\.hod_prediction_points\([\s\S]*?\)\s*returns int\s*language sql\s*immutable/)
+    expect(sql).toMatch(/pred_home = actual_home and pred_away = actual_away then 5/)
+    expect(sql).toMatch(/sign\(pred_home::numeric - pred_away\) = sign\(actual_home::numeric - actual_away\) then 2/)
+  })
+
+  it('gates every public RPC behind the flag and security definer', () => {
+    for (const name of ['hod_potm_tally', 'hod_potm_winners', 'hod_leaderboard', 'hod_my_leaderboard', 'hod_my_predictions']) {
+      const body = sql.slice(sql.indexOf(`function public.${name}(`))
+      expect(body, name).toContain('security definer')
+      expect(body.slice(0, 2000), `${name} must read the flag`).toContain("'hod_fan'")
+    }
+    expect(sql).toMatch(/grant execute on function[\s\S]*?public\.hod_leaderboard\(uuid\)[\s\S]*?to anon, authenticated;/)
+  })
+
+  it('promotes a write-in only for an admin', () => {
+    const body = sql.slice(sql.indexOf('function public.hod_potm_promote'))
+    expect(body).toContain('if not public.is_admin() then')
+    expect(body).toMatch(/update public\.hod_potm_votes[\s\S]*?set nominee_id = v_nominee, write_in_name = null/)
+    expect(sql).toMatch(/grant execute on function public\.hod_potm_promote\(uuid, text\) to authenticated;/)
+  })
+
+  it('seeds a second, independent kill switch off', () => {
+    expect(sql).toMatch(/insert into public\.feature_flags \(key, enabled\) values \('hod_fan', false\)/)
+  })
+
+  it('has a rollback that drops the functions before their tables', () => {
+    const rollback = readFileSync('supabase/rollbacks/20261129130000_hod_fan_engagement.rollback.sql', 'utf8')
+      .replace(/\r\n/g, '\n')
+    expect(rollback.indexOf('drop function if exists public.hod_leaderboard')).toBeLessThan(
+      rollback.indexOf('drop table if exists public.hod_predictions'),
+    )
+    for (const table of TABLES) expect(rollback).toContain(`drop table if exists public.${table};`)
+    expect(rollback).toContain('drop column if exists photo_url')
+  })
+})

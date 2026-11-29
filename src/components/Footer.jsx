@@ -4,6 +4,7 @@ import SocialIcons from './SocialIcons'
 import FeedbackLauncher from './FeedbackLauncher'
 import { useSiteContentQuery } from '../data/siteContent'
 import { useCalendarFlag } from '../data/calendar'
+import { useHodFlag } from '../data/hod'
 import { HANDBOOK_DOWNLOAD_NAME, useHandbookPdfUrl } from '../data/handbook'
 
 const linkGroups = [
@@ -16,6 +17,7 @@ const linkGroups = [
       // Hidden with the rest of the feature when the calendar kill switch is off, so a footer link is
       // never the one dead end left on the site.
       { label: 'Calendar', to: '/calendar', requires: 'calendar' },
+      { label: 'HOD Games', to: '/hod-games', requires: 'hod_games' },
       { label: 'Quizzes & battles', to: '/quiz' },
       { label: 'CBT practice', to: '/cbt' },
       { label: 'Meet the Excos', to: '/excos' },
@@ -51,14 +53,19 @@ export default function Footer() {
   const substackUrl = contentQuery.data?.substack_url
   const handbookUrl = useHandbookPdfUrl()
   const calendarEnabled = useCalendarFlag()
+  const hodEnabled = useHodFlag()
+  const flags = useMemo(
+    () => ({ calendar: calendarEnabled, hod_games: hodEnabled }),
+    [calendarEnabled, hodEnabled],
+  )
 
   const groups = useMemo(
     () =>
       linkGroups.map((group) => ({
         ...group,
-        items: group.items.filter((item) => item.requires !== 'calendar' || calendarEnabled),
+        items: group.items.filter((item) => !item.requires || flags[item.requires] !== false),
       })),
-    [calendarEnabled],
+    [flags],
   )
 
   return (
