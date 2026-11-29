@@ -2,10 +2,14 @@
 // six tabs use.
 //
 // Every table is public-read, so this is the anon client, not an admin one. Writes are gated by
-// `is_admin()` at the database (supabase/migrations/20261129120000_hod_games.sql) and deliberately
-// bypass the review queue: a score queued for owner approval is a score missing from the page during
-// a live match.
+// `is_admin()` at the database (supabase/migrations/20261129120000_hod_games.sql).
+//
+// A result deliberately bypasses the review queue: a score queued for owner approval is a score missing
+// from the page during a live match. The setup a competition is built from — a sport, a squad, a player —
+// is content, so a caller may pass `review: 'insert' | 'update'` and the write becomes a change request
+// instead (20261129250000_hod_review_queue.sql).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { submitChangeRequest } from './changeRequests'
 import { supabase } from '../lib/supabaseClient'
 import { sanitizeSportFormat, generateFixtures, deriveBracket } from '../../api/_lib/hodFormat.js'
 import { sanitizeClock } from '../../api/_lib/hodClock.js'
@@ -221,29 +225,28 @@ export async function makeEditionCurrent(id) {
 
 export async function saveSport(fields) {
   const clock = sanitizeClock({ periods: fields.clock_periods, minutes: fields.clock_minutes })
+  // A non-owner admin queues the change instead of writing it. `review` is the action the request carries;
+  // the row below is exactly the payload the apply function reads, so both paths write the same columns.
+  const row = {
+    id: fields.id,
+    edition_id: fields.edition_id,
+    name: String(fields.name || '').trim(),
+    slug: hodSlug(fields.slug || fields.name),
+    preset: cleanPreset(fields.preset),
+    representatives: cleanRepresentatives(fields.representatives, defaultRepresentatives(fields.preset)),
+    icon: fields.icon || 'trophy',
+    sort: Number(fields.sort) || 0,
+    format: sanitizeSportFormat(fields.format),
+    clock_periods: clock.periods,
+    clock_minutes: clock.minutes,
+    prediction_kind: cleanPredictionKind(fields.prediction_kind),
+  }
+  if (fields.review === 'insert' || fields.review === 'update') {
+    await submitChangeRequest('hod_sport', fields.review, fields.id ?? null, row)
+    return { pending: true }
+  }
   const rows = await unwrap(
-    supabase
-      .from('hod_sports')
-      .upsert(
-        {
-          id: fields.id,
-          edition_id: fields.edition_id,
-          name: String(fields.name || '').trim(),
-          slug: hodSlug(fields.slug || fields.name),
-          preset: cleanPreset(fields.preset),
-          // A count, not a roster: it is what the desk labels its seats with, and it comes from the preset only
-          // until an admin sets the sport's own number.
-          representatives: cleanRepresentatives(fields.representatives, defaultRepresentatives(fields.preset)),
-          icon: fields.icon || 'trophy',
-          sort: Number(fields.sort) || 0,
-          format: sanitizeSportFormat(fields.format),
-          clock_periods: clock.periods,
-          clock_minutes: clock.minutes,
-          prediction_kind: cleanPredictionKind(fields.prediction_kind),
-        },
-        { onConflict: 'id' },
-      )
-      .select(),
+    supabase.from('hod_sports').upsert(row, { onConflict: 'id' }).select(),
     'this sport',
   )
   return rows[0]
@@ -254,47 +257,45 @@ export async function deleteSport(id) {
 }
 
 export async function saveTeam(fields) {
+  const row = {
+    id: fields.id,
+    sport_id: fields.sport_id,
+    level: Number(fields.level),
+    name: fields.name ? String(fields.name).trim().slice(0, 60) : null,
+    entry: fields.entry === 'knockout' ? 'knockout' : 'group',
+    // The signup bridge: a form and the three questions that carry a player's details. A question mapped
+    // without a form would never fire, so the questions are cleared with it.
+    signup_form_id: fields.signup_form_id || null,
+    signup_name_question: fields.signup_form_id ? fields.signup_name_question || null : null,
+    signup_role_question: fields.signup_form_id ? fields.signup_role_question || null : null,
+    signup_jersey_question: fields.signup_form_id ? fields.signup_jersey_question || null : null,
+  }
+  if (fields.review === 'insert' || fields.review === 'update') {
+    await submitChangeRequest('hod_team', fields.review, fields.id ?? null, row)
+    return { pending: true }
+  }
   const rows = await unwrap(
-    supabase
-      .from('hod_teams')
-      .upsert(
-        {
-          id: fields.id,
-          sport_id: fields.sport_id,
-          level: Number(fields.level),
-          name: fields.name ? String(fields.name).trim().slice(0, 60) : null,
-          entry: fields.entry === 'knockout' ? 'knockout' : 'group',
-          // The signup bridge: a form and the three questions that carry a player's details. A question mapped
-          // without a form would never fire, so the questions are cleared with it.
-          signup_form_id: fields.signup_form_id || null,
-          signup_name_question: fields.signup_form_id ? fields.signup_name_question || null : null,
-          signup_role_question: fields.signup_form_id ? fields.signup_role_question || null : null,
-          signup_jersey_question: fields.signup_form_id ? fields.signup_jersey_question || null : null,
-        },
-        { onConflict: 'id' },
-      )
-      .select(),
+    supabase.from('hod_teams').upsert(row, { onConflict: 'id' }).select(),
     'this team',
   )
   return rows[0]
 }
 
 export async function savePlayer(fields) {
+  const row = {
+    id: fields.id,
+    team_id: fields.team_id,
+    full_name: String(fields.full_name || '').trim().slice(0, 80),
+    jersey_no: fields.jersey_no === '' || fields.jersey_no == null ? null : Number(fields.jersey_no),
+    role: fields.role ? String(fields.role).trim().slice(0, 40) : null,
+    is_captain: Boolean(fields.is_captain),
+  }
+  if (fields.review === 'insert' || fields.review === 'update') {
+    await submitChangeRequest('hod_player', fields.review, fields.id ?? null, row)
+    return { pending: true }
+  }
   const rows = await unwrap(
-    supabase
-      .from('hod_players')
-      .upsert(
-        {
-          id: fields.id,
-          team_id: fields.team_id,
-          full_name: String(fields.full_name || '').trim().slice(0, 80),
-          jersey_no: fields.jersey_no === '' || fields.jersey_no == null ? null : Number(fields.jersey_no),
-          role: fields.role ? String(fields.role).trim().slice(0, 40) : null,
-          is_captain: Boolean(fields.is_captain),
-        },
-        { onConflict: 'id' },
-      )
-      .select(),
+    supabase.from('hod_players').upsert(row, { onConflict: 'id' }).select(),
     'this player',
   )
   return rows[0]

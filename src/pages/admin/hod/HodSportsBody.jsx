@@ -15,6 +15,8 @@ import {
   representativeLabel,
 } from '../../../../api/_lib/hodPresets.js'
 import { DEFAULT_SPORT_ICON, HOD_SPORT_ICONS } from '../../../lib/hodSportIcons'
+import { useOwnAdminRowQuery } from '../../../data/admins'
+import { useAuth } from '../../../lib/AuthContext'
 import { Notice, Panel, SaveState, Segmented } from './HodAdminPanels'
 
 const KIND_OPTIONS = [
@@ -68,6 +70,8 @@ function blankForm(sport) {
 }
 
 export default function HodSportsBody({ bundle }) {
+  const { user } = useAuth()
+  const isOwner = Boolean(useOwnAdminRowQuery(user?.id).data?.is_owner)
   const edition = bundle?.edition ?? null
   const sports = useMemo(() => bundle?.sports ?? [], [bundle])
   const teams = bundle?.teams ?? []
@@ -162,8 +166,16 @@ export default function HodSportsBody({ bundle }) {
         clock_minutes: Number(form.clock_minutes) || 0,
         prediction_kind: cleanPredictionKind(form.prediction_kind),
         representatives: cleanRepresentatives(form.representatives, defaultRepresentatives(form.preset)),
+        // Sports are content: a non-owner admin's change goes through the owner's queue.
+        review: isOwner ? null : editing?.id ? 'update' : 'insert',
       })
-      setMessage(editing ? 'Sport saved.' : 'Sport added. Set up its squads next.')
+      setMessage(
+        isOwner
+          ? editing
+            ? 'Sport saved.'
+            : 'Sport added. Set up its squads next.'
+          : 'Sport change submitted for review.',
+      )
       setEditingId(null)
     } catch (saveError) {
       setError(saveError.message)

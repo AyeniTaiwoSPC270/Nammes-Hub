@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import Button from '../../../components/ui/Button'
 import FormField from '../../../components/ui/FormField'
 import { useAllFormsQuery, useFormQuery } from '../../../data/forms'
+import { useOwnAdminRowQuery } from '../../../data/admins'
+import { useAuth } from '../../../lib/AuthContext'
 import {
   useDeletePlayerMutation,
   useDeletePlacementMutation,
@@ -18,7 +20,7 @@ import {
 import { LEVELS, teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { Notice, Panel, SaveState, Segmented, SportPicker } from './HodAdminPanels'
 
-function PlayerForm({ teamId, sport }) {
+function PlayerForm({ teamId, sport, isOwner }) {
   const saveMutation = useSavePlayerMutation()
   // A chess level's "number" is its board, scrabble has reps and no position, and asking an athletics
   // squad for a jersey number is the football form printed on nine other sports.
@@ -35,7 +37,13 @@ function PlayerForm({ teamId, sport }) {
       return
     }
     try {
-      await saveMutation.mutateAsync({ id: crypto.randomUUID(), team_id: teamId, ...form })
+      await saveMutation.mutateAsync({
+        id: crypto.randomUUID(),
+        team_id: teamId,
+        ...form,
+        // A non-owner admin's squad edit queues like any other content change; the owner's writes directly.
+        review: isOwner ? null : 'insert',
+      })
       setForm({ full_name: '', jersey_no: '', role: '', is_captain: false })
     } catch (saveError) {
       setError(saveError.message)
@@ -87,7 +95,7 @@ function PlayerForm({ teamId, sport }) {
   )
 }
 
-function LevelTeam({ sportId, level, team, sport }) {
+function LevelTeam({ sportId, level, team, sport, isOwner }) {
   const saveTeam = useSaveTeamMutation()
   const deletePlayer = useDeletePlayerMutation()
   const [name, setName] = useState(team?.name ?? '')
@@ -127,8 +135,9 @@ function LevelTeam({ sportId, level, team, sport }) {
         signup_name_question: nameQuestion,
         signup_role_question: roleQuestion,
         signup_jersey_question: jerseyQuestion,
+        review: isOwner ? null : team ? 'update' : 'insert',
       })
-      setMessage('Team saved.')
+      setMessage(isOwner ? 'Team saved.' : 'Team change submitted for review.')
     } catch (saveError) {
       setError(saveError.message)
     }
@@ -155,7 +164,16 @@ function LevelTeam({ sportId, level, team, sport }) {
           size="sm"
           variant="secondary"
           loading={saveTeam.isPending}
-          onClick={() => saveTeam.mutateAsync({ id: crypto.randomUUID(), sport_id: sportId, level, name: null, entry: 'group' })}
+          onClick={() =>
+            saveTeam.mutateAsync({
+              id: crypto.randomUUID(),
+              sport_id: sportId,
+              level,
+              name: null,
+              entry: 'group',
+              review: isOwner ? null : 'insert',
+            })
+          }
         >
           Add team
         </Button>
@@ -292,7 +310,7 @@ function LevelTeam({ sportId, level, team, sport }) {
         ))}
       </ul>
 
-      <PlayerForm teamId={team.id} sport={sport} />
+      <PlayerForm teamId={team.id} sport={sport} isOwner={isOwner} />
     </details>
   )
 }
@@ -359,6 +377,8 @@ function PlacingEditor({ sportId, teams, placements }) {
 }
 
 export default function HodSquadsBody({ bundle }) {
+  const { user } = useAuth()
+  const isOwner = Boolean(useOwnAdminRowQuery(user?.id).data?.is_owner)
   const sports = useMemo(() => bundle?.sports ?? [], [bundle])
   const [sportId, setSportId] = useState(sports[0]?.id ?? null)
 
@@ -394,6 +414,7 @@ export default function HodSquadsBody({ bundle }) {
                 level={level}
                 team={teams.find((team) => team.level === level) ?? null}
                 sport={sport}
+                isOwner={isOwner}
               />
             ))}
           </div>
