@@ -196,7 +196,9 @@ async function fetchPredictPage(editionId) {
   }
 
   const [teamsResult, matchesResult] = await Promise.all([
-    supabase.from('hod_teams').select('*').in('sport_id', sportIds),
+    // Players come back nested: a first-scorer pick names one, so the card needs both squads without a
+    // second round of queries per fixture.
+    supabase.from('hod_teams').select('*, hod_players(id, full_name)').in('sport_id', sportIds),
     supabase.from('hod_matches').select('*').in('sport_id', sportIds).order('starts_at', { ascending: true }),
   ])
   if (teamsResult.error) throw teamsResult.error
@@ -216,7 +218,10 @@ async function fetchPredictPage(editionId) {
   return {
     editionId,
     sports: sports ?? [],
-    teams: teamsResult.data ?? [],
+    teams: (teamsResult.data ?? []).map(({ hod_players: players, ...team }) => ({
+      ...team,
+      players: [...(players ?? [])].sort((a, b) => a.full_name.localeCompare(b.full_name)),
+    })),
     matches: matchesResult.data ?? [],
     mine,
     nickname: mine[0]?.nickname ?? '',

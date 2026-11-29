@@ -12,6 +12,9 @@ import {
   validateEntrant,
   validatePredictions,
   validateVote,
+  cleanRedCardPick,
+  FIRST_SCORER_BONUS,
+  RED_CARD_BONUS,
 } from './hodFan.js'
 
 const MATCH = '11111111-1111-4111-8111-111111111111'
@@ -232,5 +235,59 @@ describe('isDeviceHash', () => {
     expect(isDeviceHash('A'.repeat(64))).toBe(false)
     expect(isDeviceHash('a'.repeat(63))).toBe(false)
     expect(isDeviceHash(undefined)).toBe(false)
+  })
+})
+
+describe('prediction extras', () => {
+  const PLAYER = '44444444-4444-4444-8444-444444444444'
+  const STRANGER = '55555555-5555-4555-8555-555555555555'
+  const extras = () => new Map([[MATCH, new Set([PLAYER])]])
+
+  it('accepts a first scorer from the fixture’s squads', () => {
+    const result = validatePredictions(
+      [{ matchId: MATCH, homeScore: 2, awayScore: 1, firstScorerId: PLAYER, redCardPick: 'yes' }],
+      { [MATCH]: 'score' },
+      extras(),
+    )
+    expect(result.ok).toBe(true)
+    expect(result.value[0]).toMatchObject({ firstScorerId: PLAYER, redCardPick: true })
+  })
+
+  it('refuses a player who is not in this fixture', () => {
+    const result = validatePredictions(
+      [{ matchId: MATCH, homeScore: 2, awayScore: 1, firstScorerId: STRANGER }],
+      { [MATCH]: 'score' },
+      extras(),
+    )
+    expect(result.ok).toBe(false)
+  })
+
+  it('leaves an unanswered extra null rather than refusing the card', () => {
+    const result = validatePredictions([{ matchId: MATCH, homeScore: 0, awayScore: 0 }], { [MATCH]: 'score' }, extras())
+    expect(result.ok).toBe(true)
+    expect(result.value[0]).toMatchObject({ firstScorerId: null, redCardPick: null })
+  })
+
+  it('ignores extras on a match that was not set up for them', () => {
+    const result = validatePredictions(
+      [{ matchId: MATCH, pick: 'home', firstScorerId: STRANGER, redCardPick: 'yes' }],
+      { [MATCH]: 'outcome' },
+      null,
+    )
+    expect(result.ok).toBe(true)
+    expect(result.value[0]).toEqual({ matchId: MATCH, pick: 'home' })
+  })
+
+  it('reads the three card answers, and treats anything else as unanswered', () => {
+    expect(cleanRedCardPick('yes')).toBe(true)
+    expect(cleanRedCardPick('no')).toBe(false)
+    expect(cleanRedCardPick(true)).toBe(true)
+    expect(cleanRedCardPick('')).toBeNull()
+    expect(cleanRedCardPick('maybe')).toBeNull()
+  })
+
+  it('keeps the bonus worth no more than the rules say', () => {
+    expect(FIRST_SCORER_BONUS).toBe(3)
+    expect(RED_CARD_BONUS).toBe(1)
   })
 })

@@ -111,13 +111,47 @@ export function resultPick(homeScore, awayScore) {
 }
 
 /**
+ * The two optional answers. `extrasByMatch` is a Map of matchId to the Set of player ids who may be named
+ * as first scorer; a match absent from it (or mapped to null) was not set up for extras, and anything sent
+ * for it is ignored rather than stored off a stale page.
+ */
+function readExtras(entry, matchId, extrasByMatch) {
+  const allowed = extrasByMatch instanceof Map ? extrasByMatch.get(matchId) : null
+  if (!allowed) return { ok: true, value: {} }
+
+  let firstScorerId = null
+  if (entry.firstScorerId != null && entry.firstScorerId !== '') {
+    if (!isUuid(entry.firstScorerId) || !allowed.has(entry.firstScorerId)) {
+      return { ok: false, error: 'Pick a first scorer from this fixture\u2019s squads.' }
+    }
+    firstScorerId = entry.firstScorerId
+  }
+  return { ok: true, value: { firstScorerId, redCardPick: cleanRedCardPick(entry.redCardPick) } }
+}
+
+/**
  * A whole card at once. It is validated in full before anything is written: a half-saved batch is
  * worse than a refusal, because the student cannot tell which picks landed.
  *
  * `kindByMatch` is a Map (or object) of matchId to the sport's prediction shape. Without it every pick
  * is read as a scoreline, which is what a caller with no sport in hand can honestly assume.
  */
-export function validatePredictions(list, kindByMatch = null) {
+export const FIRST_SCORER_BONUS = 3
+export const RED_CARD_BONUS = 1
+
+/**
+ * The card question's answer: true = a red card, false = none, null = not answered.
+ *
+ * Null is a real state, not a refusal: a student may leave the extra blank, and a blank must never make the
+ * whole card invalid. Strings are accepted because a `<select>` has no booleans.
+ */
+export function cleanRedCardPick(value) {
+  if (value === true || value === 'yes' || value === 'true') return true
+  if (value === false || value === 'no' || value === 'false') return false
+  return null
+}
+
+export function validatePredictions(list, kindByMatch = null, extrasByMatch = null) {
   if (!Array.isArray(list) || list.length === 0) {
     return { ok: false, error: 'Enter at least one prediction.' }
   }
@@ -143,7 +177,9 @@ export function validatePredictions(list, kindByMatch = null) {
       if (kind === 'winner' && pick === 'draw') {
         return { ok: false, error: 'This sport cannot end in a draw.' }
       }
-      rows.push({ matchId: entry.matchId, pick })
+      const extras = readExtras(entry, entry.matchId, extrasByMatch)
+      if (!extras.ok) return extras
+      rows.push({ matchId: entry.matchId, pick, ...extras.value })
       continue
     }
 
@@ -152,7 +188,9 @@ export function validatePredictions(list, kindByMatch = null) {
     if (!Number.isInteger(home) || !Number.isInteger(away) || home < 0 || away < 0 || home > 99 || away > 99) {
       return { ok: false, error: 'Scores must be whole numbers from 0 to 99.' }
     }
-    rows.push({ matchId: entry.matchId, homeScore: home, awayScore: away })
+    const extras = readExtras(entry, entry.matchId, extrasByMatch)
+    if (!extras.ok) return extras
+    rows.push({ matchId: entry.matchId, homeScore: home, awayScore: away, ...extras.value })
   }
   return { ok: true, value: rows }
 }

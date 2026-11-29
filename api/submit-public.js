@@ -236,7 +236,7 @@ export function createSubmitPublicHandler({
       const { data: matches } = requestedIds.length
         ? await supabaseAdmin
             .from('hod_matches')
-            .select('id, sport_id, status, starts_at')
+            .select('id, sport_id, status, starts_at, home_team_id, away_team_id, prediction_extras')
             .in('id', requestedIds)
         : { data: [] }
 
@@ -249,7 +249,36 @@ export function createSubmitPublicHandler({
         (matches ?? []).map((match) => [match.id, kindBySport.get(match.sport_id)]),
       )
 
-      const picks = validatePredictions(body.predictions, kindByMatch)
+      // Which players a first-scorer pick may name is read from the two squads actually playing, never from
+      // the payload: a player id from another fixture would otherwise be storable and ungradeable.
+      const teamIds = [
+        ...new Set(
+          (matches ?? [])
+            .filter((match) => match.prediction_extras)
+            .flatMap((match) => [match.home_team_id, match.away_team_id])
+            .filter(Boolean),
+        ),
+      ]
+      const { data: squadRows } = teamIds.length
+        ? await supabaseAdmin.from('hod_players').select('id, team_id').in('team_id', teamIds)
+        : { data: [] }
+      const playersByTeam = new Map()
+      for (const row of squadRows ?? []) {
+        const list = playersByTeam.get(row.team_id) ?? []
+        list.push(row.id)
+        playersByTeam.set(row.team_id, list)
+      }
+      const extrasByMatch = new Map()
+      for (const match of matches ?? []) {
+        if (!match.prediction_extras) continue
+        const ids = new Set([
+          ...(playersByTeam.get(match.home_team_id) ?? []),
+          ...(playersByTeam.get(match.away_team_id) ?? []),
+        ])
+        extrasByMatch.set(match.id, ids)
+      }
+
+      const picks = validatePredictions(body.predictions, kindByMatch, extrasByMatch)
       if (!picks.ok) {
         res.status(400).json({ error: picks.error })
         return
@@ -330,6 +359,8 @@ export function createSubmitPublicHandler({
         home_score: pick.homeScore ?? null,
         away_score: pick.awayScore ?? null,
         pick: pick.pick ?? null,
+        first_scorer_id: pick.firstScorerId ?? null,
+        red_card_pick: pick.redCardPick ?? null,
       }))
       const { error } = await supabaseAdmin
         .from('hod_predictions')
