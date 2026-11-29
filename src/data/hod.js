@@ -11,7 +11,8 @@ import { sanitizeSportFormat, generateFixtures, deriveBracket } from '../../api/
 import { sanitizeClock } from '../../api/_lib/hodClock.js'
 import { sanitizePlacementPoints } from '../../api/_lib/hodStandings.js'
 import { cleanPredictionKind } from '../../api/_lib/hodFan.js'
-import { cleanPreset, matchRules } from '../../api/_lib/hodPresets.js'
+import { cleanPreset, cleanRepresentatives, defaultRepresentatives, matchRules } from '../../api/_lib/hodPresets.js'
+import { cleanSeats } from '../../api/_lib/hodBoardGames.js'
 
 export const HOD_QUERY_KEY = ['hod']
 
@@ -230,6 +231,9 @@ export async function saveSport(fields) {
           name: String(fields.name || '').trim(),
           slug: hodSlug(fields.slug || fields.name),
           preset: cleanPreset(fields.preset),
+          // A count, not a roster: it is what the desk labels its seats with, and it comes from the preset only
+          // until an admin sets the sport's own number.
+          representatives: cleanRepresentatives(fields.representatives, defaultRepresentatives(fields.preset)),
           icon: fields.icon || 'trophy',
           sort: Number(fields.sort) || 0,
           format: sanitizeSportFormat(fields.format),
@@ -342,6 +346,31 @@ export async function saveMatchResult({ id, seenUpdatedAt, patch }) {
 }
 
 /**
+ * Every segment for a set of matches in one read. The sport page draws a set ladder, a quarter box score or a
+ * board grid per match, so asking per match would be a request per row on a page that already polls.
+ */
+async function fetchSegmentsForMatches(matchIds) {
+  const ids = (matchIds ?? []).filter(Boolean)
+  if (ids.length === 0) return []
+  const { data, error } = await supabase
+    .from('hod_match_segments')
+    .select('*')
+    .in('match_id', ids)
+    .order('segment_no', { ascending: true })
+  if (error) throw error
+  return data ?? []
+}
+
+export function useSportSegmentsQuery(matchIds) {
+  const ids = (matchIds ?? []).filter(Boolean).sort()
+  return useQuery({
+    queryKey: [...HOD_QUERY_KEY, 'segments', 'sport', ids.join(',')],
+    queryFn: () => fetchSegmentsForMatches(ids),
+    enabled: ids.length > 0,
+  })
+}
+
+/**
  * The same compare-and-swap, for a write that is not a result: the clock, a period change, a correction.
  * Kept as one function with the result save because a clock write that skipped the swap could revert a score
  * another admin saved a second earlier.
@@ -401,17 +430,27 @@ export function useMatchSegmentsQuery(matchId) {
  * same compare-and-swap as any other score. Two writes in one tap would leave the sheet and the result able
  * to disagree when the second one loses a race.
  */
-export async function saveMatchSegments({ matchId, segments = [] }) {
+export async function saveMatchSegments({ matchId, segments = [], reps = 2, roster = null }) {
   const number = (value) => {
     if (value === '' || value === null || value === undefined) return null
     const n = Number(value)
     return Number.isFinite(n) && n >= 0 ? n : null
   }
 
-  // A blank segment is not stored: an empty row would render on the public page as a set with no score.
+  // A blank segment is not stored: an empty row would render on the public page as a set with no score. A board
+  // game's seats are the same idea — a row with seats but no derived total is still a recorded game.
   const rows = segments
-    .map((row, index) => ({ match_id: matchId, segment_no: index + 1, home: number(row.home), away: number(row.away) }))
-    .filter((row) => row.home !== null || row.away !== null)
+    .map((row, index) => {
+      const seats = cleanSeats(row.seats, { reps, roster })
+      return {
+        match_id: matchId,
+        segment_no: index + 1,
+        home: number(row.home),
+        away: number(row.away),
+        seats,
+      }
+    })
+    .filter((row) => row.home !== null || row.away !== null || row.seats.length > 0)
 
   const kept = rows.map((row) => row.segment_no)
   let clear = supabase.from('hod_match_segments').delete().eq('match_id', matchId)
