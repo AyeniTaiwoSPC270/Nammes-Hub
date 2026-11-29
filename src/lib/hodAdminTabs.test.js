@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_HOD_TAB, HOD_TABS, normalizeHodTab } from './hodAdminTabs.js'
 
 describe('HOD Games admin tabs', () => {
-  it('has seven unique tabs', () => {
+  it('has eight unique tabs', () => {
     expect(HOD_TABS.map((tab) => tab.id)).toEqual([
-      'edition', 'sports', 'squads', 'fixtures', 'desk', 'fans', 'sponsors',
+      'edition', 'sports', 'squads', 'fixtures', 'desk', 'fans', 'sponsors', 'awards',
     ])
-    expect(new Set(HOD_TABS.map((tab) => tab.id)).size).toBe(7)
+    expect(new Set(HOD_TABS.map((tab) => tab.id)).size).toBe(8)
   })
 
   it('has the default tab as a real tab', () => {

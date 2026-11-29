@@ -15,6 +15,7 @@ const HodFixturesBody = lazy(() => import('./hod/HodFixturesBody'))
 const HodDeskBody = lazy(() => import('./hod/HodDeskBody'))
 const HodFansBody = lazy(() => import('./hod/HodFansBody'))
 const HodSponsorsBody = lazy(() => import('./hod/HodSponsorsBody'))
+const HodAwardsBody = lazy(() => import('./hod/HodAwardsBody'))
 
 const BODIES = {
   edition: HodEditionBody,
@@ -24,6 +25,7 @@ const BODIES = {
   desk: HodDeskBody,
   fans: HodFansBody,
   sponsors: HodSponsorsBody,
+  awards: HodAwardsBody,
 }
 
 export default function AdminHodGames() {

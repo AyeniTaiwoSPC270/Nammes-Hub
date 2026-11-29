@@ -1,5 +1,5 @@
-// The seven admin screens are seven tabs on /admin/hod-games, not seven routes. Data rather than JSX, so the
-// shell and the tests read the same list — the calendar's precedent.
+// The admin screens are tabs on /admin/hod-games, not routes. Data rather than JSX, so the shell and the
+// tests read the same list — the calendar's precedent.
 export const HOD_TABS = [
   {
     id: 'edition',
@@ -35,6 +35,11 @@ export const HOD_TABS = [
     id: 'sponsors',
     label: 'Sponsors',
     description: 'The logos shown under the public page. A logo is an https URL, not an upload.',
+  },
+  {
+    id: 'awards',
+    label: 'Awards',
+    description: 'The organiser-chosen awards (MVP, sportsmanship). The champion, golden boot and fan favourite are computed for you.',
   },
 ]
 

@@ -2,6 +2,7 @@ import { Link, Navigate } from 'react-router-dom'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import { SkeletonCard, SkeletonTable } from '../components/ui/Skeleton'
+import HodNav from '../components/hod/HodNav'
 import LiveStrip from '../components/hod/LiveStrip'
 import OverallTable from '../components/hod/OverallTable'
 import SportCard from '../components/hod/SportCard'
@@ -135,15 +136,18 @@ export default function HodGames() {
       </header>
 
       <div className="mx-auto flex max-w-[1080px] flex-col gap-14 px-5 py-12 sm:px-6">
-        <LiveStrip
-          matches={live}
-          teamsById={teamsById}
-          sportsById={sportsById}
-          potmByMatch={potmByMatch}
-          predictBase={fanEnabled ? '/hod-games/predict' : null}
-          voteOpen={fanEnabled ? voteOpen : null}
-          edition={edition}
-        />
+        <div className="flex flex-col gap-8">
+          <HodNav />
+          <LiveStrip
+            matches={live}
+            teamsById={teamsById}
+            sportsById={sportsById}
+            potmByMatch={potmByMatch}
+            predictBase={fanEnabled ? '/hod-games/predict' : null}
+            voteOpen={fanEnabled ? voteOpen : null}
+            edition={edition}
+          />
+        </div>
 
         {fanEnabled && (
           <div className="flex flex-wrap gap-3">
