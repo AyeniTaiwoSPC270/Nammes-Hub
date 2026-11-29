@@ -8,11 +8,21 @@ import {
   useSavePlayerMutation,
   useSaveTeamMutation,
 } from '../../../data/hod'
+import {
+  representativeLabel,
+  representativeNoun,
+  squadFields,
+  squadNumber,
+} from '../../../../api/_lib/hodPresets.js'
 import { LEVELS, teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { Notice, Panel, SaveState, Segmented, SportPicker } from './HodAdminPanels'
 
-function PlayerForm({ teamId }) {
+function PlayerForm({ teamId, sport }) {
   const saveMutation = useSavePlayerMutation()
+  // A chess level's "number" is its board, scrabble has reps and no position, and asking an athletics
+  // squad for a jersey number is the football form printed on nine other sports.
+  const fields = squadFields(sport?.preset)
+  const noun = representativeLabel(sport?.preset)
   const [form, setForm] = useState({ full_name: '', jersey_no: '', role: '', is_captain: false })
   const [error, setError] = useState('')
 
@@ -20,7 +30,7 @@ function PlayerForm({ teamId }) {
     event.preventDefault()
     setError('')
     if (!form.full_name.trim()) {
-      setError('A player needs a name.')
+      setError('A name is required.')
       return
     }
     try {
@@ -32,45 +42,51 @@ function PlayerForm({ teamId }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 grid gap-3 border-t border-hairline pt-4 sm:grid-cols-[1fr_6rem_1fr_auto]">
+    <form onSubmit={handleSubmit} className="mt-4 grid gap-3 border-t border-hairline pt-4 sm:grid-cols-2 lg:grid-cols-4">
       <FormField
-        label="Player"
+        label={noun}
         value={form.full_name}
         onChange={(event) => setForm((previous) => ({ ...previous, full_name: event.target.value }))}
         placeholder="Full name"
       />
-      <FormField
-        label="No."
-        type="number"
-        value={form.jersey_no}
-        onChange={(event) => setForm((previous) => ({ ...previous, jersey_no: event.target.value }))}
-      />
-      <FormField
-        label="Role"
-        value={form.role}
-        onChange={(event) => setForm((previous) => ({ ...previous, role: event.target.value }))}
-        placeholder="Goalkeeper"
-      />
+      {fields.number && (
+        <FormField
+          label={fields.number}
+          type="number"
+          value={form.jersey_no}
+          onChange={(event) => setForm((previous) => ({ ...previous, jersey_no: event.target.value }))}
+        />
+      )}
+      {fields.role && (
+        <FormField
+          label={fields.role}
+          value={form.role}
+          onChange={(event) => setForm((previous) => ({ ...previous, role: event.target.value }))}
+          placeholder={fields.rolePlaceholder}
+        />
+      )}
       <div className="flex items-end gap-2">
-        <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
-          <input
-            type="checkbox"
-            checked={form.is_captain}
-            onChange={(event) => setForm((previous) => ({ ...previous, is_captain: event.target.checked }))}
-            className="h-5 w-5 rounded-sm border-hairline text-brand"
-          />
-          Captain
-        </label>
+        {fields.captain && (
+          <label className="flex min-h-11 items-center gap-2 text-sm text-ink">
+            <input
+              type="checkbox"
+              checked={form.is_captain}
+              onChange={(event) => setForm((previous) => ({ ...previous, is_captain: event.target.checked }))}
+              className="h-5 w-5 rounded-sm border-hairline text-brand"
+            />
+            Captain
+          </label>
+        )}
         <Button type="submit" size="sm" loading={saveMutation.isPending}>
           Add
         </Button>
       </div>
-      {error && <p className="text-sm text-danger sm:col-span-4">{error}</p>}
+      {error && <p className="text-sm text-danger sm:col-span-2 lg:col-span-4">{error}</p>}
     </form>
   )
 }
 
-function LevelTeam({ sportId, level, team }) {
+function LevelTeam({ sportId, level, team, sport }) {
   const saveTeam = useSaveTeamMutation()
   const deletePlayer = useDeletePlayerMutation()
   const [name, setName] = useState(team?.name ?? '')
@@ -111,6 +127,9 @@ function LevelTeam({ sportId, level, team }) {
     }
   }
 
+  const preset = sport?.preset
+  const fields = squadFields(preset)
+
   if (!team) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline py-3">
@@ -138,7 +157,9 @@ function LevelTeam({ sportId, level, team }) {
             </span>
           )}
         </span>
-        <span className="text-xs text-ink-muted">{(team.players ?? []).length} players</span>
+        <span className="text-xs text-ink-muted">
+          {(team.players ?? []).length} {representativeNoun(preset, (team.players ?? []).length)}
+        </span>
       </summary>
 
       <form onSubmit={handleTeam} className="mt-2 flex max-w-xl flex-col gap-3">
@@ -176,13 +197,17 @@ function LevelTeam({ sportId, level, team }) {
           <li key={player.id} className="flex items-center justify-between gap-3 py-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate text-ink">{player.full_name}</span>
-              {player.is_captain && <span className="text-xs font-semibold uppercase text-orange-600">Captain</span>}
-              {player.role && <span className="text-xs text-ink-muted">{player.role}</span>}
+              {fields.captain && player.is_captain && (
+                <span className="text-xs font-semibold uppercase text-orange-600">Captain</span>
+              )}
+              {fields.role && player.role && <span className="text-xs text-ink-muted">{player.role}</span>}
             </span>
             <span className="flex items-center gap-3">
-              <span className="font-mono text-xs text-ink-muted">
-                {player.jersey_no != null ? `#${player.jersey_no}` : '—'}
-              </span>
+              {squadNumber(preset, player.jersey_no) && (
+                <span className="font-mono text-xs text-ink-muted">
+                  {squadNumber(preset, player.jersey_no)}
+                </span>
+              )}
               <Button size="sm" variant="ghost" onClick={() => removePlayer(player)}>
                 Remove
               </Button>
@@ -191,7 +216,7 @@ function LevelTeam({ sportId, level, team }) {
         ))}
       </ul>
 
-      <PlayerForm teamId={team.id} />
+      <PlayerForm teamId={team.id} sport={sport} />
     </details>
   )
 }
@@ -292,6 +317,7 @@ export default function HodSquadsBody({ bundle }) {
                 sportId={sport.id}
                 level={level}
                 team={teams.find((team) => team.level === level) ?? null}
+                sport={sport}
               />
             ))}
           </div>

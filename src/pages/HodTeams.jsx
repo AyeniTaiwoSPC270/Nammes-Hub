@@ -4,19 +4,28 @@ import ErrorState from '../components/ui/ErrorState'
 import { SkeletonTable } from '../components/ui/Skeleton'
 import HodNav from '../components/hod/HodNav'
 import { BackLink, Eyebrow, SectionHeading, TeamName } from '../components/hod/HodPrimitives'
+import { representativeNoun, squadFields, squadNumber } from '../../api/_lib/hodPresets.js'
 import { useHodEditionQuery, useHodFlag } from '../data/hod'
 import { sportFormatLine, sportPreset, sportResults, teamsForSport } from '../lib/hodView'
 
-function Record({ row }) {
+function Record({ row, preset }) {
   if (!row) return null
+  // Basketball and volleyball award no draw, so a D column that can only ever read 0 is football's table
+  // printed on a sport that cannot draw.
+  const cells = [
+    { label: 'P', value: row.played },
+    { label: 'W', value: row.won },
+    ...(preset.draw ? [{ label: 'D', value: row.drawn }] : []),
+    { label: 'Pts', value: row.points },
+  ]
   return (
-    <dl className="grid grid-cols-4 gap-2 rounded-md bg-surface-low px-3 py-2 text-center">
-      {[
-        { label: 'P', value: row.played },
-        { label: 'W', value: row.won },
-        { label: 'D', value: row.drawn },
-        { label: 'Pts', value: row.points },
-      ].map((cell) => (
+    <dl
+      className={[
+        'grid gap-2 rounded-md bg-surface-low px-3 py-2 text-center',
+        cells.length === 4 ? 'grid-cols-4' : 'grid-cols-3',
+      ].join(' ')}
+    >
+      {cells.map((cell) => (
         <div key={cell.label}>
           <dt className="text-[10px] font-semibold uppercase tracking-[.06em] text-ink-muted">{cell.label}</dt>
           <dd className="font-display text-lg font-bold tabular-nums text-ink-900">{cell.value}</dd>
@@ -26,8 +35,10 @@ function Record({ row }) {
   )
 }
 
-function TeamCard({ team, row }) {
+function TeamCard({ team, row, sport }) {
   const players = team.players ?? []
+  const preset = sportPreset(sport)
+  const fields = squadFields(preset.slug)
   return (
     <article className="flex flex-col gap-3 rounded-lg border border-hairline bg-surface p-4 shadow-md">
       <div className="flex items-start justify-between gap-3">
@@ -38,7 +49,7 @@ function TeamCard({ team, row }) {
           <p className="mt-0.5 text-xs text-ink-muted">
             {players.length === 0
               ? 'Roster not entered'
-              : `${players.length} ${players.length === 1 ? 'player' : 'players'}`}
+              : `${players.length} ${representativeNoun(preset.slug, players.length)}`}
           </p>
         </div>
         <span className="rounded-md bg-green-900 px-2 py-0.5 font-mono text-xs font-bold text-white">
@@ -46,7 +57,7 @@ function TeamCard({ team, row }) {
         </span>
       </div>
 
-      <Record row={row} />
+      <Record row={row} preset={preset} />
 
       {players.length > 0 && (
         <ul className="flex flex-col divide-y divide-hairline text-sm">
@@ -54,14 +65,14 @@ function TeamCard({ team, row }) {
             <li key={player.id} className="flex items-center justify-between gap-2 py-1.5">
               <span className="min-w-0 truncate text-ink">
                 {player.full_name}
-                {player.is_captain && (
+                {fields.captain && player.is_captain && (
                   <span className="ml-1.5 font-mono text-[10px] font-bold uppercase tracking-[.04em] text-orange-600">
                     C
                   </span>
                 )}
               </span>
               <span className="shrink-0 font-mono text-xs text-ink-muted">
-                {player.role || (player.jersey_no != null ? `#${player.jersey_no}` : '')}
+                {(fields.role && player.role) || squadNumber(preset.slug, player.jersey_no) || ''}
               </span>
             </li>
           ))}
@@ -104,7 +115,7 @@ function SportTeams({ bundle, sport }) {
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {teams.map((team) => (
-          <TeamCard key={team.id} team={team} row={standings.get(team.id)} />
+          <TeamCard key={team.id} team={team} row={standings.get(team.id)} sport={sport} />
         ))}
       </div>
     </section>

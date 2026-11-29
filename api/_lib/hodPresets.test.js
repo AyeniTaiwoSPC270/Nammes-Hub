@@ -7,10 +7,15 @@ import {
   formatScore,
   matchRules,
   presetFor,
+  representativeNoun,
   scoreLabel,
   segmentLabels,
   segmentTarget,
   segmentTotals,
+  squadFields,
+  squadNumber,
+  startLabel,
+  venuePlaceholder,
 } from './hodPresets.js'
 
 describe('sport presets', () => {
@@ -125,5 +130,37 @@ describe('score formatting', () => {
     expect(segmentLabels('chess', 3)).toEqual(['Board 1', 'Board 2', 'Board 3'])
     expect(segmentTarget('volleyball')).toBe(25)
     expect(segmentTarget('basketball')).toBeNull()
+  })
+})
+
+describe('squad vocabulary', () => {
+  it('gives each sport the squad columns it can actually fill', () => {
+    expect(squadFields('football')).toMatchObject({ number: 'No.', role: 'Position', captain: true })
+    expect(squadFields('chess')).toMatchObject({ number: 'Board', role: null, captain: false })
+    expect(squadFields('scrabble')).toMatchObject({ number: null, role: null, captain: false })
+    expect(squadFields('athletics').role).toBe('Event')
+    expect(squadFields('cod').role).toBe('Role')
+  })
+
+  it('numbers a seat only where the sport numbers one', () => {
+    expect(squadNumber('football', 7)).toBe('#7')
+    expect(squadNumber('chess', 2)).toBe('Board 2')
+    expect(squadNumber('scrabble', 2)).toBeNull()
+    expect(squadNumber('football', null)).toBeNull()
+  })
+
+  it('counts the people a level fields in the sport’s own word', () => {
+    expect(representativeNoun('football', 11)).toBe('players')
+    expect(representativeNoun('chess', 5)).toBe('boards')
+    expect(representativeNoun('scrabble', 1)).toBe('rep')
+    expect(representativeNoun('athletics', 6)).toBe('athletes')
+  })
+
+  it('does not tell a board game it kicks off on a pitch', () => {
+    expect(startLabel('football')).toBe('Kick-off')
+    expect(startLabel('basketball')).toBe('Tip-off')
+    expect(startLabel('chess')).toBe('Start')
+    expect(venuePlaceholder('football')).toBe('Pitch A')
+    expect(venuePlaceholder('chess')).toBe('Table 3')
   })
 })

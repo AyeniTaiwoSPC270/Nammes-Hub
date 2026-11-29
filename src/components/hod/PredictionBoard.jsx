@@ -56,7 +56,7 @@ function PickButton({ active, disabled, onClick, children }) {
 function DayHeading({ day }) {
   return (
     <h3 className="mb-2 text-xs font-bold uppercase tracking-[.06em] text-orange-600">
-      {day === NO_TIME ? 'No kick-off time yet' : formatDayKey(day)}
+      {day === NO_TIME ? 'No start time yet' : formatDayKey(day)}
     </h3>
   )
 }
@@ -236,7 +236,7 @@ export default function PredictionBoard({ data }) {
         picks,
         token: captcha.token,
       })
-      setMessage(`Saved ${picks.length} ${picks.length === 1 ? 'prediction' : 'predictions'}. You can edit before kick-off.`)
+      setMessage(`Saved ${picks.length} ${picks.length === 1 ? 'prediction' : 'predictions'}. You can edit before the start.`)
       await queryClient.invalidateQueries({ queryKey: HOD_FAN_QUERY_KEY })
     } catch (submitError) {
       setError(submitError.message)
@@ -505,7 +505,7 @@ export default function PredictionBoard({ data }) {
           Save predictions
         </Button>
         <span className="text-xs text-ink-muted">
-          One entry per device. A saved card can be edited until each kick-off.
+          One entry per device. A saved card can be edited until each match starts.
         </span>
       </div>
 

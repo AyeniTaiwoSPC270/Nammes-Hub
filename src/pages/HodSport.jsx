@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
+import { representativeNoun } from '../../api/_lib/hodPresets.js'
 import { teamLabel } from '../../api/_lib/hodStandings.js'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
@@ -205,10 +206,11 @@ export default function HodSport() {
               <div className="mb-3 flex items-baseline justify-between gap-3">
                 <h2 className="text-lg font-bold text-ink-900">Squads</h2>
                 <span className="text-xs text-ink-muted">
-                  {sport.representatives ?? preset.representatives} a level
+                  {sport.representatives ?? preset.representatives}{' '}
+                  {representativeNoun(preset.slug, sport.representatives ?? preset.representatives)} a level
                 </span>
               </div>
-              <SquadList teams={teams} />
+              <SquadList teams={teams} sport={sport} />
             </section>
             {results.complete && winner && (
               <p className="text-xs text-ink-muted">

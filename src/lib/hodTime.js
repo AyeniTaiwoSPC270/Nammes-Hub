@@ -33,10 +33,10 @@ export function lagosDayKey(value) {
 }
 
 /** '1 Dec, 10:00' in Lagos. An untimed fixture says so rather than inventing a midnight. */
-export function formatKickoff(value) {
-  if (!value) return 'Kick-off TBC'
+export function formatKickoff(value, label = 'Kick-off') {
+  if (!value) return `${label} TBC`
   const parts = partsInLagos(value)
-  if (!parts) return 'Kick-off TBC'
+  if (!parts) return `${label} TBC`
   return `${Number(parts.day)} ${monthShort(Number(parts.month))}, ${parts.hour}:${parts.minute}`
 }
 

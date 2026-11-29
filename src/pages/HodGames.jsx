@@ -208,7 +208,7 @@ export default function HodGames() {
         <SponsorStrip sponsors={sponsors} />
 
         <p className="border-t border-hairline pt-6 text-xs text-ink-muted">
-          Match results are official once an admin marks them final. Kick-off times are Nigerian time
+          Match results are official once an admin marks them final. Start times are Nigerian time
           (Africa/Lagos).
         </p>
       </div>

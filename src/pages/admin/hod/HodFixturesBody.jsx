@@ -13,7 +13,7 @@ import {
   generateFixtures,
   knockoutSize,
 } from '../../../../api/_lib/hodFormat.js'
-import { formatScore } from '../../../../api/_lib/hodPresets.js'
+import { formatScore, scoreLabel, startLabel, venuePlaceholder } from '../../../../api/_lib/hodPresets.js'
 import { teamLabel } from '../../../../api/_lib/hodStandings.js'
 import { formatDateTimeLocal, formatKickoff, lagosInputToIso } from '../../../lib/hodTime'
 import { Notice, Panel, SaveState, SportPicker } from './HodAdminPanels'
@@ -26,11 +26,13 @@ const STAGE_HEADINGS = {
   final: 'Final',
 }
 
-function stageName(match) {
+/** A league stores its only stage as `group`; naming it "Group matches" invents a knockout it does not have. */
+function stageName(match, sport) {
+  if (match.stage === 'group' && sport?.format?.kind === 'league') return 'League matches'
   return STAGE_HEADINGS[match.stage] ?? match.stage
 }
 
-function FixtureRow({ match, teams, stageCount }) {
+function FixtureRow({ match, teams, stageCount, sport }) {
   const saveMutation = useSaveMatchMutation()
   const deleteMutation = useDeleteMatchMutation()
   const [editing, setEditing] = useState(false)
@@ -41,6 +43,7 @@ function FixtureRow({ match, teams, stageCount }) {
     venue: match.venue ?? '',
   })
   const [error, setError] = useState('')
+  const preset = sport?.preset
 
   useEffect(() => {
     setForm({
@@ -121,7 +124,7 @@ function FixtureRow({ match, teams, stageCount }) {
               </select>
             </label>
             <FormField
-              label="Kick-off (Lagos)"
+              label={`${startLabel(preset)} (Lagos)`}
               type="datetime-local"
               value={form.starts_at}
               onChange={(event) => setForm((previous) => ({ ...previous, starts_at: event.target.value }))}
@@ -130,7 +133,7 @@ function FixtureRow({ match, teams, stageCount }) {
               label="Venue"
               value={form.venue}
               onChange={(event) => setForm((previous) => ({ ...previous, venue: event.target.value }))}
-              placeholder="Pitch A"
+              placeholder={venuePlaceholder(preset)}
             />
             <div className="flex items-end gap-2">
               <Button type="submit" size="sm" loading={saveMutation.isPending}>
@@ -150,7 +153,7 @@ function FixtureRow({ match, teams, stageCount }) {
   return (
     <tr className="border-b border-hairline hover:bg-surface-low">
       <td className="px-3 py-3 text-sm text-ink-muted">
-        {stageName(match)}
+        {stageName(match, sport)}
         {stageCount > 1 && match.stage !== 'final' ? ` ${match.slot}` : ''}
       </td>
       <td className="px-3 py-3 text-sm font-semibold text-ink-900">{home ? teamLabel(home) : 'TBD'}</td>
@@ -299,7 +302,7 @@ export default function HodFixturesBody({ bundle }) {
               <table className="w-full border-collapse overflow-hidden rounded-sm border border-hairline font-body">
                 <thead>
                   <tr>
-                    {['Stage', 'Home', 'Score', 'Away', 'Kick-off', 'Venue', ''].map((heading, index) => (
+                    {['Stage', 'Home', scoreLabel(sport.preset), 'Away', startLabel(sport.preset), 'Venue', ''].map((heading, index) => (
                       <th
                         key={index}
                         className="border-b border-hairline bg-surface-low px-3 py-2.5 text-left font-body text-xs font-semibold uppercase tracking-[.05em] text-ink"
@@ -314,7 +317,7 @@ export default function HodFixturesBody({ bundle }) {
                     <Fragment key={group.stage}>
                       <tr className="bg-surface-low">
                         <td colSpan={7} className="border-b border-hairline px-3 py-2 text-xs font-bold uppercase tracking-[.05em] text-orange-600">
-                          {STAGE_HEADINGS[group.stage] ?? group.stage}
+                          {stageName({ stage: group.stage }, sport)}
                         </td>
                       </tr>
                       {group.matches.map((match) => (
@@ -323,6 +326,7 @@ export default function HodFixturesBody({ bundle }) {
                           match={match}
                           teams={teams}
                           stageCount={group.matches.length}
+                          sport={sport}
                         />
                       ))}
                     </Fragment>
@@ -334,8 +338,8 @@ export default function HodFixturesBody({ bundle }) {
 
           <SaveState error={error} message={message} />
           <p className="text-xs text-ink-muted">
-            Regenerating never deletes a row that already has a result. Kick-off times are entered and shown in
-            Africa/Lagos.
+            Regenerating never deletes a row that already has a result. {startLabel(sport.preset)} times are
+            entered and shown in Africa/Lagos.
           </p>
         </div>
       </Panel>

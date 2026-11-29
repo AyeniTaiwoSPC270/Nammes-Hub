@@ -24,7 +24,7 @@ export default function HodPredict() {
       <div className="mt-4">
         <SectionHeading
           title="Score prediction league"
-          note="Call the scoreline before kick-off. Exact score 5 points, correct result 2."
+          note="Call the scoreline before the start. Exact score 5 points, correct result 2."
         />
       </div>
 

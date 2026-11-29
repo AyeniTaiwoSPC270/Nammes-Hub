@@ -19,7 +19,19 @@ import ShareResult from './ShareResult'
  *
  * Every row links to the match centre — lineups, the scoring timeline and the vote live there — because a
  * fixture list that only shows a score makes a visitor guess whether there is anything more to see.
+ *
+ * A league sport's only stage is `group` in the data; calling that section "Group matches" implies a knockout
+ * that does not exist, so the sport's format names it.
  */
+function groupTitle(stage, count, sport) {
+  if (stage === 'group' && sport?.format?.kind === 'league') return 'League matches'
+  return count > 1 ? PLURALS[stage] ?? STAGE_LABELS[stage] : STAGE_LABELS[stage]
+}
+
+function rowStageLabel(match, count, sport) {
+  if (match.stage === 'group' && sport?.format?.kind === 'league') return 'League'
+  return stageLabel(match.stage, match.slot, count)
+}
 export default function FixtureList({
   matches,
   teamsById,
@@ -52,7 +64,7 @@ export default function FixtureList({
         return (
           <section key={group.stage}>
             <h3 className="mb-2 text-xs font-bold uppercase tracking-[.05em] text-orange-600">
-              {count > 1 ? PLURALS[group.stage] ?? STAGE_LABELS[group.stage] : STAGE_LABELS[group.stage]}
+              {groupTitle(group.stage, count, sport)}
             </h3>
             <div className="flex flex-col gap-3">
               {group.matches.map((match) => {
@@ -65,7 +77,8 @@ export default function FixtureList({
                     match={match}
                     home={home}
                     away={away}
-                    stageText={stageLabel(match.stage, match.slot, count)}
+                    sport={sport}
+                    stageText={rowStageLabel(match, count, sport)}
                     clockLabel={clockState({ match, sport }).shortLabel}
                     matchTo={`/hod-games/match/${match.id}`}
                     potm={potmByMatch?.get(match.id)?.display_name ?? null}

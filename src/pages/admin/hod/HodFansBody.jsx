@@ -387,7 +387,7 @@ export default function HodFansBody({ bundle, editionId }) {
       >
         {undated.length > 0 && (
           <Notice tone="warning">
-            {undated.length} scheduled {undated.length === 1 ? 'fixture has' : 'fixtures have'} no kick-off time, so
+            {undated.length} scheduled {undated.length === 1 ? 'fixture has' : 'fixtures have'} no start time, so
             their predictions stay open until the match is marked live. Give them a time on the Fixtures tab.
           </Notice>
         )}
