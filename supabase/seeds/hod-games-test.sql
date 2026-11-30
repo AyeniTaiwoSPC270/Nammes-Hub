@@ -1,21 +1,25 @@
--- HOD Games test data: one edition with all seven sports, every format and every state a screen reads.
+-- HOD Games test data: one edition with all ten sports, every format and every state a screen reads.
 --
 -- Manual, not wired into `config.toml`'s seed path: `db reset` must not fill a database with a fake
--- edition. Paste it into the SQL editor of a staging project (or `supabase db reset` + psql) after both
--- HOD migrations have been applied.
+-- edition. Paste it into the SQL editor of a staging project (or `supabase db reset` + psql) after every
+-- HOD migration has been applied — the last one is 20261129270000_hod_review_queue.sql.
 --
 -- What it builds:
 --   football   group_knockout, 400-level seeded straight into the semis, group stage finished
 --   basketball group_knockout, one live match, bracket not yet decided
 --   volleyball group_knockout, untouched (the "Not started" card state)
---   chess      league, no results
+--   chess      league, one finished match written board by board
 --   scrabble   league, no results
---   ludo       league, no results
+--   ludo       four-level boards, three tables recorded
 --   athletics  placing, a full 1st-to-5th finishing order
+--   fifa, efootball, cod  league, the three esport layouts, untouched
 --
--- It also turns both kill switches on, reveals one Player of the Match ballot, leaves a second one open,
--- seeds a prediction league with five points, two points, zero, and one hidden entrant, starts the live
--- match's clock 22 minutes ago and logs five match events for the timeline.
+-- It also turns both kill switches on, reveals one Player of the Match ballot, leaves a second one open
+-- with a live tally, seeds a prediction league with five points, two points, zero, and one hidden entrant,
+-- asks for a first scorer and a red card on one fixture, starts the live match's clock 22 minutes ago,
+-- logs five match events for the timeline, gives the finished fixture three photos and some comments (if
+-- the project has a signed-up user), records four awards, two fan alert subscriptions and a pending HOD
+-- change request (if the project has a non-owner admin).
 --
 -- Everything runs in one transaction, and re-running it replaces the test edition rather than adding a
 -- second one. Delete the edition (bottom of the file) to remove every row it created.
@@ -387,6 +391,215 @@ join public.hod_players p on p.team_id = t.id
 where b.revealed_at is null
 limit 3;
 
+-- ---------- Representatives ----------
+-- A level fields more than one person in most sports: eleven in football, five chess boards, four at a ludo
+-- table. The count is what the desk labels its seats with, so the wrong number is a squad page that offers the
+-- wrong number of empty rows.
+update public.hod_sports s
+set representatives = v.reps
+from public.hod_editions e,
+  (values
+    ('football', 11), ('basketball', 5), ('volleyball', 6), ('chess', 5), ('scrabble', 2),
+    ('ludo', 4), ('athletics', 3), ('fifa', 1), ('efootball', 1), ('cod', 4)
+  ) as v(slug, reps)
+where e.id = s.edition_id and e.slug = 'hod-games-test' and s.slug = v.slug;
+
+-- ---------- Ludo: four-level boards ----------
+-- Ludo is played four to a table here, not two levels a side. The sport opts into `board_games`, its generated
+-- league fixtures go (a board sport has no fixtures; its placings come from the board table) and three tables
+-- are recorded. Points are 4/3/2/1 by place, so 100L finishes on 11, 200L on 9, 300L on 7 and 400L on 3.
+update public.hod_sports s
+set board_games = true
+from public.hod_editions e
+where e.id = s.edition_id and e.slug = 'hod-games-test' and s.slug = 'ludo';
+
+delete from public.hod_matches m
+using public.hod_sports s, public.hod_editions e
+where e.id = s.edition_id and e.slug = 'hod-games-test' and s.slug = 'ludo' and m.sport_id = s.id;
+
+insert into public.hod_board_games (sport_id, played_at, note)
+select s.id, timestamptz '2026-11-30 10:00:00+01' + (v.n - 1) * interval '2 hours', v.note
+from public.hod_sports s
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+cross join (values (1, 'Opening table'), (2, 'Second table'), (3, 'Final table')) as v(n, note)
+where s.slug = 'ludo';
+
+-- Game 1: 100, 200, 300, 400. Game 2: 200, 100, 400, 300. Game 3: 100, 300, 200, 400. The 500 level sits out
+-- every table, which is the state a seed needs to show a level with no board points at all.
+with games as (
+  select g.id, row_number() over (order by g.played_at) as game_no
+  from public.hod_board_games g
+  join public.hod_sports s on s.id = g.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+  where s.slug = 'ludo'
+)
+insert into public.hod_board_seats (game_id, team_id, place)
+select games.id, t.id, v.place
+from games
+join public.hod_sports s on s.slug = 'ludo'
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+join public.hod_teams t on t.sport_id = s.id
+join (values
+  (1, 100, 1::smallint), (1, 200, 2::smallint), (1, 300, 3::smallint), (1, 400, 4::smallint),
+  (2, 200, 1::smallint), (2, 100, 2::smallint), (2, 400, 3::smallint), (2, 300, 4::smallint),
+  (3, 100, 1::smallint), (3, 300, 2::smallint), (3, 200, 3::smallint), (3, 400, 4::smallint)
+) as v(game_no, level, place) on v.game_no = games.game_no and v.level = t.level;
+
+-- ---------- Match photos ----------
+-- Three on the finished football fixture, which is what the gallery grid on /hod-games/match/:id reads. The
+-- bucket and the upload path are the app's business; a seed only needs rows that point at real https images.
+insert into public.hod_match_photos (match_id, image_url, caption, sort)
+select m.id, v.image_url, v.caption, v.sort
+from public.hod_matches m
+join public.hod_sports s on s.id = m.sport_id
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+cross join (values
+  ('https://picsum.photos/seed/hod-kickoff/1200/800', 'Kick-off on the main pitch', 1),
+  ('https://picsum.photos/seed/hod-crowd/1200/800',   'The 300 level end, second half', 2),
+  ('https://picsum.photos/seed/hod-final/1200/800',   'Full time', 3)
+) as v(image_url, caption, sort)
+where s.slug = 'football' and m.stage = 'group' and m.slot = 1;
+
+-- ---------- Awards ----------
+-- One of each attribution shape the table allows: a named player, a winning level, and text only. That is what
+-- makes the awards wall worth looking at — a card with a photo, a card with a team, a card with neither.
+insert into public.hod_awards (edition_id, sport_id, player_id, team_id, title, awardee, citation, sort)
+select e.id, s.id, p.id, null, 'Golden Glove', null,
+       'Three saves in the opening fixture, one of them from the spot.', 1
+from public.hod_editions e
+join public.hod_sports s on s.edition_id = e.id and s.slug = 'football'
+join public.hod_teams t on t.sport_id = s.id
+join public.hod_players p on p.team_id = t.id and p.full_name = 'Chidi Okonkwo'
+where e.slug = 'hod-games-test';
+
+insert into public.hod_awards (edition_id, sport_id, player_id, team_id, title, awardee, citation, sort)
+select e.id, s.id, null, t.id, 'Football champions', null, 'Unbeaten through the group and the final.', 2
+from public.hod_editions e
+join public.hod_sports s on s.edition_id = e.id and s.slug = 'football'
+join public.hod_teams t on t.sport_id = s.id and t.level = 400
+where e.slug = 'hod-games-test';
+
+insert into public.hod_awards (edition_id, sport_id, player_id, team_id, title, awardee, citation, sort)
+select e.id, null, null, null, 'Sportsmanship', 'The 200 level supporters',
+       'They stayed to clear the stands after the last whistle.', 3
+from public.hod_editions e
+where e.slug = 'hod-games-test';
+
+insert into public.hod_awards (edition_id, sport_id, player_id, team_id, title, awardee, citation, sort)
+select e.id, null, null, null, 'Best dressed', 'Ngozi Umeh', 'Nobody else came to a board game in a blazer.', 4
+from public.hod_editions e
+where e.slug = 'hod-games-test';
+
+-- ---------- Prediction extras ----------
+-- A first scorer and a red card on the finished fixture, so both bonuses have something to grade against: the
+-- scorer pick is worth 3 when it names a player who scored (Chidi did, in the 12th), and the card pick is worth
+-- 1 only when it matches — nobody was sent off, so `true` pays nothing.
+update public.hod_matches m
+set prediction_extras = true
+from public.hod_sports s
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+where m.sport_id = s.id and s.slug = 'football' and m.stage = 'group' and m.slot = 1;
+
+update public.hod_predictions p
+set first_scorer_id = (
+      select pl.id
+      from public.hod_players pl
+      join public.hod_teams t on t.id = pl.team_id
+      join public.hod_sports s on s.id = t.sport_id
+      join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+      where s.slug = 'football' and pl.full_name = 'Chidi Okonkwo'
+    ),
+    red_card_pick = v.red
+from public.hod_prediction_entrants en,
+  (values (repeat('a', 64), false), (repeat('b', 64), true)) as v(device_hash, red)
+where en.id = p.entrant_id
+  and en.device_hash = v.device_hash
+  -- Only the fixture that asks the question: the chess pick rows share the same entrants.
+  and p.match_id = (
+    select m.id
+    from public.hod_matches m
+    join public.hod_sports s on s.id = m.sport_id
+    join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+    where s.slug = 'football' and m.stage = 'group' and m.slot = 1
+  );
+
+-- ---------- Fan alerts ----------
+-- Two opt-in addresses on the edition, one of them predictions-only. The unsubscribe token is generated by the
+-- table default, so the link in a real email is the only way to reach a row nothing points at yet.
+insert into public.hod_fan_subscriptions (edition_id, email, potm, predictions)
+select e.id, v.email, true, v.predictions
+from public.hod_editions e
+cross join (values ('fan@example.com', true), ('quiet@example.com', false)) as v(email, predictions)
+where e.slug = 'hod-games-test';
+
+-- A live tally on the open ballot: the count is visible before the reveal, which is the state the Fans tab
+-- switch exists for. The revealed ballot keeps its default (off), so the two behaviours sit side by side.
+update public.hod_potm_ballots b
+set live_tally = true
+from public.hod_matches m
+join public.hod_sports s on s.id = m.sport_id
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+where b.match_id = m.id and s.slug = 'football' and m.stage = 'group' and m.slot = 3 and b.revealed_at is null;
+
+-- ---------- Comments ----------
+-- `hod_comments.user_id` is a real account: a comment with no author is the moderation problem the table was
+-- built to avoid. A seed therefore borrows the oldest signed-up user, and says so instead of failing when the
+-- project has none. One row is hidden, so the moderation view has something in it.
+do $seed$
+declare
+  fan uuid;
+  target uuid;
+begin
+  select u.id into fan from auth.users u join public.profiles p on p.user_id = u.id order by u.created_at limit 1;
+  select m.id into target
+  from public.hod_matches m
+  join public.hod_sports s on s.id = m.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+  where s.slug = 'football' and m.stage = 'group' and m.slot = 1;
+
+  if fan is null then
+    raise notice 'No signed-up user found: comments left empty. Sign in once, then re-run the seed.';
+    return;
+  end if;
+
+  insert into public.hod_comments (match_id, user_id, body, hidden)
+  values
+    (target, fan, 'That second goal was worth the walk from the hostel.', false),
+    (target, fan, 'The 400 level keeper had a quiet afternoon. Golden Glove anyway?', false),
+    (target, fan, 'This one was flagged by a moderator as an example of a hidden comment.', true);
+end $seed$;
+
+-- ---------- Review queue ----------
+-- A pending HOD edit from a non-owner admin, if the project has one: the owner's review queue is otherwise an
+-- empty list, and the payload here is a real one — a player rename, which `apply_change_request` can carry.
+do $seed$
+declare
+  reviewer uuid;
+  player uuid;
+begin
+  select a.user_id into reviewer from public.admins a where not a.is_owner order by a.user_id limit 1;
+  if reviewer is null then
+    raise notice 'No non-owner admin found: no pending HOD change request seeded.';
+    return;
+  end if;
+
+  select p.id into player
+  from public.hod_players p
+  join public.hod_teams t on t.id = p.team_id
+  join public.hod_sports s on s.id = t.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+  where s.slug = 'football' and p.full_name = 'Blessing Eze';
+
+  insert into public.change_requests (entity_type, action, record_id, payload, submitted_by)
+  values (
+    'hod_player',
+    'update',
+    player::text,
+    jsonb_build_object('full_name', 'Blessing Eze', 'is_captain', true, 'jersey_no', 11),
+    reviewer
+  );
+end $seed$;
+
 -- ---------- What you should now see ----------
 -- Counts per sport, then the two fan RPCs the public pages call.
 select s.slug, s.name, s.preset, s.format->>'kind' as kind, s.prediction_kind,
@@ -424,8 +637,40 @@ join public.hod_sports s on s.id = m.sport_id
 join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
 where b.revealed_at is null;
 
+-- The new surfaces, in one read: three board games, three photos, four awards, three comments and two fan
+-- subscriptions. Then the board season, where 100L should be first on 11 points and 500L should be absent.
+select 'board games' as surface, count(*) as rows from public.hod_board_games g
+  join public.hod_sports s on s.id = g.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+union all
+select 'match photos', count(*) from public.hod_match_photos ph
+  join public.hod_matches m on m.id = ph.match_id
+  join public.hod_sports s on s.id = m.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+union all
+select 'awards', count(*) from public.hod_awards a
+  join public.hod_editions e on e.id = a.edition_id and e.slug = 'hod-games-test'
+union all
+select 'comments', count(*) from public.hod_comments c
+  join public.hod_matches m on m.id = c.match_id
+  join public.hod_sports s on s.id = m.sport_id
+  join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+union all
+select 'fan subscriptions', count(*) from public.hod_fan_subscriptions f
+  join public.hod_editions e on e.id = f.edition_id and e.slug = 'hod-games-test';
+
+select t.level, sum(5 - seat.place) as board_points, count(*) as games
+from public.hod_board_seats seat
+join public.hod_board_games g on g.id = seat.game_id
+join public.hod_sports s on s.id = g.sport_id
+join public.hod_teams t on t.id = seat.team_id
+join public.hod_editions e on e.id = s.edition_id and e.slug = 'hod-games-test'
+where s.slug = 'ludo'
+group by t.level
+order by board_points desc;
+
 -- The clock and the event log, per football fixture: the live match should read as running with 22 banked
--- minutes behind it, and the finished one should carry four events.
+-- minutes behind it, and the finished one should carry five events.
 select m.stage, m.slot, m.status,
        m.clock_period, m.clock_offset_seconds, m.clock_running,
        (select count(*) from public.hod_match_events ev where ev.match_id = m.id) as events
@@ -441,6 +686,9 @@ commit;
 -- delete from public.hod_editions where slug = 'hod-games-test';
 -- update public.feature_flags set enabled = false where key in ('hod_games', 'hod_fan');
 --
--- The delete takes every sport, team, player, fixture, placement, sponsor, ballot, vote and prediction
--- with it. Re-seeding writes one audit row per deleted sport and team through `log_change`, so a
--- repeated run leaves a trail; that is the audit table working, not duplicate data.
+-- The delete takes every sport, team, player, fixture, placement, sponsor, ballot, vote, prediction, board
+-- game and seat, photo, comment, award and fan subscription with it. A pending change request is not
+-- cascaded (it is not owned by the edition): delete it with
+--   delete from public.change_requests where status = 'pending' and entity_type like 'hod%';
+-- Re-seeding writes one audit row per deleted sport and team through `log_change`, so a repeated run
+-- leaves a trail; that is the audit table working, not duplicate data.
