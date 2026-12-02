@@ -83,6 +83,15 @@ export const ADMIN_SECTIONS = [
     description: 'Run the inter-level sports games: sports, squads, fixtures, the phone desk, fans and sponsors.',
   },
   {
+    path: '/admin/merch',
+    label: 'Merch',
+    icon: 'storefront',
+    category: 'Logistics',
+    // Not flag-gated, like HOD Games: the public switch hides /merch, and a drop has to be built
+    // and inspected before that switch is turned on. The flag stops the storefront, not the exco.
+    description: 'Run a merch drop: items, payments, receipts, pickup and exports.',
+  },
+  {
     path: '/admin/resources',
     label: 'Resources',
     icon: 'folder_open',

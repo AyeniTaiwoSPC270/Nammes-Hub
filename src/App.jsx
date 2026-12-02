@@ -49,6 +49,10 @@ const ResourceList = lazyRetry(() => import('./pages/resources/ResourceList'))
 const News = lazyRetry(() => import('./pages/News'))
 const NewsDetail = lazyRetry(() => import('./pages/NewsDetail'))
 const Opportunities = lazyRetry(() => import('./pages/Opportunities'))
+const Merch = lazyRetry(() => import('./pages/Merch'))
+const MerchItem = lazyRetry(() => import('./pages/MerchItem'))
+const MerchOrders = lazyRetry(() => import('./pages/MerchOrders'))
+const MerchOrder = lazyRetry(() => import('./pages/MerchOrder'))
 const Quizzes = lazyRetry(() => import('./pages/Quizzes'))
 const Awards = lazyRetry(() => import('./pages/Awards'))
 const Forms = lazyRetry(() => import('./pages/Forms'))
@@ -82,6 +86,7 @@ const AdminOutlines = lazyRetry(() => import('./pages/admin/AdminOutlines'))
 const AdminSubmissions = lazyRetry(() => import('./pages/admin/AdminSubmissions'))
 const AdminTimetables = lazyRetry(() => import('./pages/admin/AdminTimetables'))
 const AdminCalendar = lazyRetry(() => import('./pages/admin/AdminCalendar'))
+const AdminMerch = lazyRetry(() => import('./pages/admin/AdminMerch'))
 const AdminHodGames = lazyRetry(() => import('./pages/admin/AdminHodGames'))
 const AdminHolidays = lazyRetry(() => import('./pages/admin/AdminHolidays'))
 const AdminForms = lazyRetry(() => import('./pages/admin/AdminForms'))
@@ -300,6 +305,12 @@ export default function App() {
             <Route path="events" element={<Events />} />
             <Route path="events/:id" element={<EventDetail />} />
             <Route path="calendar" element={<Calendar />} />
+            {/* Static routes before the `:id` one; React Router ranks them, but keeping the order
+                obvious means /merch/orders can never be read as an item called "orders". */}
+            <Route path="merch" element={<Merch />} />
+            <Route path="merch/orders" element={<MerchOrders />} />
+            <Route path="merch/orders/:code" element={<MerchOrder />} />
+            <Route path="merch/:id" element={<MerchItem />} />
             {/* Both public HOD Games routes render a redirect of their own when the kill switch is
                 off, so the route can stay mounted and the flag is read in one place (the page). */}
             <Route path="hod-games" element={<HodGames />} />
@@ -360,6 +371,7 @@ export default function App() {
                 <Route path="admin/submissions" element={<AdminSubmissions />} />
                 <Route path="admin/timetables" element={<AdminTimetables />} />
                 <Route path="admin/calendar" element={<AdminCalendar />} />
+                <Route path="admin/merch" element={<AdminMerch />} />
                 <Route path="admin/hod-games" element={<AdminHodGames />} />
                 <Route path="admin/holidays" element={<AdminHolidays />} />
                 <Route path="admin/forms" element={<AdminForms />} />

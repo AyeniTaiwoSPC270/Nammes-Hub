@@ -5,6 +5,7 @@ import FeedbackLauncher from './FeedbackLauncher'
 import { useSiteContentQuery } from '../data/siteContent'
 import { useCalendarFlag } from '../data/calendar'
 import { useHodFlag } from '../data/hod'
+import { useMerchFlag } from '../data/merch'
 import { HANDBOOK_DOWNLOAD_NAME, useHandbookPdfUrl } from '../data/handbook'
 
 const linkGroups = [
@@ -18,6 +19,7 @@ const linkGroups = [
       // never the one dead end left on the site.
       { label: 'Calendar', to: '/calendar', requires: 'calendar' },
       { label: 'HOD Games', to: '/hod-games', requires: 'hod_games' },
+      { label: 'Merch', to: '/merch', requires: 'merch' },
       { label: 'Quizzes & battles', to: '/quiz' },
       { label: 'CBT practice', to: '/cbt' },
       { label: 'Meet the Excos', to: '/excos' },
@@ -54,9 +56,10 @@ export default function Footer() {
   const handbookUrl = useHandbookPdfUrl()
   const calendarEnabled = useCalendarFlag()
   const hodEnabled = useHodFlag()
+  const merchEnabled = useMerchFlag()
   const flags = useMemo(
-    () => ({ calendar: calendarEnabled, hod_games: hodEnabled }),
-    [calendarEnabled, hodEnabled],
+    () => ({ calendar: calendarEnabled, hod_games: hodEnabled, merch: merchEnabled }),
+    [calendarEnabled, hodEnabled, merchEnabled],
   )
 
   const groups = useMemo(

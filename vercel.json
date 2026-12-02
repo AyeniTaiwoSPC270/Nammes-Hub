@@ -53,6 +53,18 @@
       "destination": "/api/system?action=news-image"
     },
     {
+      "source": "/api/merch-notify",
+      "destination": "/api/system?action=merch-notify"
+    },
+    {
+      "source": "/api/merch-expire",
+      "destination": "/api/system?action=merch-expire"
+    },
+    {
+      "source": "/api/merch-receipt",
+      "destination": "/api/system?action=merch-receipt"
+    },
+    {
       "source": "/news/(.*)",
       "destination": "/api/system?action=news-preview&key=$1"
     },

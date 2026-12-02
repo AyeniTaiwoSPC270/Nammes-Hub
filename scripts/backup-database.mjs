@@ -19,7 +19,8 @@ const TABLES = [
   'email_templates', 'event_photos', 'events', 'excos', 'feature_flags', 'form_looks', 'form_questions',
   'form_responses', 'forms', 'hod_editions', 'hod_matches', 'hod_placements', 'hod_players',
   'hod_potm_ballots', 'hod_potm_nominees', 'hod_potm_votes', 'hod_prediction_entrants', 'hod_predictions',
-  'hod_sports', 'hod_sponsors', 'hod_teams', 'news', 'opportunities', 'outline_submissions', 'outlines',
+  'hod_sports', 'hod_sponsors', 'hod_teams', 'merch_items', 'merch_orders', 'merch_variants', 'news',
+  'opportunities', 'outline_submissions', 'outlines',
   'page_banners', 'profiles', 'quiz_looks', 'resources', 'site_content', 'timetables',
 ]
 const PAGE = 1000

@@ -178,6 +178,63 @@ data module, and that is deliberate — do not merge them into one shared "prese
   and `success`/`warning`/`danger` are dim in dark. This is the site's existing position, shared with the calendar studio — do
   not "fix" it here, because adding tokens to the `.dark` block changes every page.
 
+## Merch
+
+Merch is a manual bank-transfer shop: the Hub records the order, a private receipt and the status, but
+never touches money. **Admin → Merch** has two tabs on one route (`/admin/merch?tab=items|orders`),
+with `src/lib/adminMerchTabs.js` as the tab data and Orders lazy-loaded, the `adminCalendarTabs.js`
+pattern. The `merch` key in `feature_flags` is seeded **off** and hides the nav item, footer link,
+route and emails without a deploy.
+
+- **`api/_lib/merchRules.js` is the shared truth, and the migration must match it.** Statuses and the
+  allowed `from > to` pairs are written in two marked blocks in
+  `supabase/migrations/20261201120000_merch.sql`; `merchRules.test.js` reads them and fails on drift.
+  Add a status in both places, and add its label/icon in `src/lib/merchStatus.js` (whose test checks
+  the icon font). Phone and quantity validation, expiry maths and all three CSVs live in the same
+  module so the form, the function and the export agree.
+- **No browser role can insert or update `merch_orders`.** The table grants select only; every change
+  goes through `merch_book`, `merch_submit_receipt`, `merch_confirm_paid`, `merch_reject_receipt`,
+  `merch_set_ready`, `merch_set_collected`, `merch_set_note`, `merch_cancel` or the service-role
+  `merch_expire_stale`. The functions re-check the caller and, for admin actions, `admin_mfa_ok()` — a
+  security-definer function bypasses the restrictive table policies.
+- **Stock is reserved at booking under `for update`.** `merch_book` locks the variant before checking
+  and subtracting, so the last unit cannot be sold twice. Cancel and expiry release it through
+  `merch_release_stock`; only a variant with a non-null `stock` is ever counted, because a pre-order
+  with no cap is produced from the paid list.
+- **The transition trigger is the schema's own guard.** `merch_transition_allowed` is the list, and
+  `merch_orders_enforce_transition` refuses anything else, so even a hand-written SQL update cannot
+  reopen a cancelled order. `merch_order_audit` writes only the old and new status plus a reason to
+  `audit_log`: the order row carries a phone number and a receipt path, and the audit trail is not a
+  second copy of it.
+- **Only Booked orders expire, and expiry cannot depend on the email route.** `run_merch_expire()` runs
+  `merch_expire_stale()` first, then signs a call to `/api/merch-expire`; a dropped request leaves the
+  stock released and the handler's two-day lookback catches the email on the next tick. The schedule
+  is in the migration (`merch-expiry`, hourly at :13) because the quiz tick taught that a schedule
+  left as a comment is a schedule that never runs.
+- **Receipts are private and never public.** `merch-receipts` has no public read; a student writes only
+  `<user_id>/<order_id>/<uuid>.<ext>`, and `merch_submit_receipt` re-checks that path rather than
+  trusting the browser. Admins open one through `/api/merch-receipt` (`op: 'link'`), which returns a
+  five-minute signed URL, and delete old files with `op: 'purge'` — 60 days after `closed_at`, through
+  the Storage API because deleting a `storage.objects` row does not remove the file. The student's
+  replacement upload removes the previous file best-effort, and the function rate-limits five uploads
+  an hour per order using the `RECEIPT_UPLOAD` rows it already writes to `audit_log`.
+- **Emails are queued by a handler, not by SQL.** `email_outbox` stores rendered HTML, so
+  `api/_lib/handlers/merch-notify.js` derives the event from the order's current status (never from a
+  payload), renders the saved `email_templates` design over the facts in `merchEmails.js`, and enqueues
+  one row with `merch:<order_id>:<event>:<email>`. The recipient is in the key because the key is
+  unique and the queue skips duplicates. Receipt submitted and collected deliberately send nothing.
+  All five templates are in `SYSTEM_EMAILS`, so the Email Studio previews and restyles them.
+- **The order page reads the item through a second policy.** `merch_items_ordered_select` lets a
+  student read an item they have an order on even after it is closed, so the payment instructions and
+  pickup note do not vanish when the drop closes. Do not narrow the public item policy to compensate.
+- **`/merch/orders/:code` is the student's only handle on an order.** The code is `NMH-` plus four
+  characters from an alphabet with no `0/O` or `1/I`, generated in the function that books. Item name,
+  variant label, unit price and total are snapshotted onto the order, so a later price edit cannot
+  rewrite history.
+- **A receipt purge is admin-triggered, not cron.** The exco asked for a button rather than a
+  background deletion; the 60-day rule is `RECEIPT_RETENTION_DAYS` in `merchRules.js`. If a schedule is
+  added later, it belongs in the same handler as a signed action, not a new Vercel function.
+
 ## Quiz question types
 
 `api/_lib/quizTypes.js` is the only list of question types. The five hand-synced copies that used to exist
