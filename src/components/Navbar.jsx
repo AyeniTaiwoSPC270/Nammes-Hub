@@ -8,6 +8,7 @@ import { usePendingSubmissionsCountQuery } from '../data/outlineSubmissions'
 import { useOwnAdminRowQuery } from '../data/admins'
 import { useCalendarFlag } from '../data/calendar'
 import { useHodFlag } from '../data/hod'
+import { useMerchFlag } from '../data/merch'
 import { useHolidayTheme } from '../lib/HolidayThemeProvider'
 import { holidayImageUrl } from '../data/holidays'
 import { useBodyScrollLock } from '../lib/useBodyScrollLock'
@@ -46,6 +47,7 @@ const navGroups = [
     children: [
       { to: '/events', label: 'Events' },
       { to: '/news', label: 'News' },
+      { to: '/merch', label: 'Merch', requires: 'merch' },
       { to: '/opportunities', label: 'Opportunities' },
       { to: '/awards', label: 'Awards' },
       // The games are a community event, so they sit beside Events rather than in Academics.
@@ -206,6 +208,7 @@ export default function Navbar() {
   // flight and only disappears if the flag row actually says the feature is off.
   const calendarEnabled = useCalendarFlag()
   const hodEnabled = useHodFlag()
+  const merchEnabled = useMerchFlag()
   // A holiday theme may swap the whole logo; the site's own mark is the fallback for every state in
   // which no festive one is live.
   const holiday = useHolidayTheme()
@@ -213,8 +216,8 @@ export default function Navbar() {
 
   // One map rather than a branch per flag: a new kill-switched link only adds a key here.
   const navFlags = useMemo(
-    () => ({ calendar: calendarEnabled, hod_games: hodEnabled }),
-    [calendarEnabled, hodEnabled],
+    () => ({ calendar: calendarEnabled, hod_games: hodEnabled, merch: merchEnabled }),
+    [calendarEnabled, hodEnabled, merchEnabled],
   )
 
   const groups = useMemo(

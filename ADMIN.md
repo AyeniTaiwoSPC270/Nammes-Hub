@@ -94,6 +94,45 @@ HODG-<year>_<YYYY-MM-DD>_<sport-slug>_<stage>-<slot>_<home-level>-v-<away-level>
 Example: `HODG-2026_2026-12-01_football_semi-1_300-v-400`. Name the files inside `001_<caption>.jpg`,
 `002_<caption>.jpg` so the folder sorts in shooting order.
 
+## Merch
+
+**Admin → Merch** is one page with two tabs: **Items** and **Orders**. The public page is at `/merch`
+and the `merch` feature flag is seeded **off** — turn it on in **Admin → System** when the first drop
+is ready.
+
+### Run a drop
+
+1. **Items → New item.** Add photos, a whole-naira price, the description, the payment instructions
+   (the NAMMES-owned account details) and a pickup note. Choose **preorder** with a deadline, or
+   **stock** with a counted number of units. Add choices such as `L / Black`, or leave the single
+   `Standard` row if there are none. Save it as a draft.
+2. **Switch the item to live** when the drop opens. Share `/merch`. Closing an item stops new
+   bookings; it does not cancel orders already placed.
+3. A student books, sees the account details and the order code, pays by bank transfer and uploads a
+   receipt. **The screenshot is not proof.** Match the transfer to the expected amount and the order
+   code in the narration on your bank statement or alert.
+4. **Orders → open the order → Confirm paid.** With no receipt (cash or a transfer you saw in person)
+   the note is required. A receipt that does not match is **Reject receipt** with a reason — the
+   student is emailed and can upload another. **Cancel** requires a reason and releases the stock;
+   refunds happen outside the Hub.
+5. When the merch is ready, mark paid orders **ready** (one at a time, or select several and use
+   **Mark selected ready**). The student is emailed the pickup note. At the handover table use
+   **Collection mode**: type the order code, name or phone, check the name, tap **Mark collected**.
+6. Export **Production list** for quantities to order from the tailor, **Pickup list** for the table,
+   and **All orders** for records. The three buttons are at the top of Orders.
+
+Only unpaid **Booked** orders expire (default 7 days); a receipt already with an admin waits without a
+clock. A per-person limit and a five-open-order cap stop one account hoarding stock. The admin bell's
+**Merch receipts** group links straight to the receipt queue.
+
+### Receipts and privacy
+
+Receipts live in a private bucket. An admin opens one through **Open receipt**, which creates a
+five-minute link; never share that link. Receipt files older than 60 days on collected, cancelled or
+expired orders can be deleted with **Purge old receipts** — the order records stay. Emails honour the
+`merch` flag: with the switch off, no merch email is sent, though existing orders can still be
+fulfilled from the Orders tab.
+
 ## If the admin forms don't cover something
 
 The Supabase dashboard's **Table Editor** can view and edit any row directly, in any

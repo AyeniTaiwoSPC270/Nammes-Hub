@@ -397,6 +397,84 @@ export const SYSTEM_EMAILS = [
       sizes: { title: 22 },
     },
   },
+  // The five merch emails. `button.show` is false on each: the content supplied by merchEmails.js
+  // already ends with the right button for the order, and the design's own CTA would render a second
+  // one underneath it.
+  {
+    id: 'merch_booked',
+    label: 'Merch order booked',
+    description: 'Sent with the payment instructions when a student books an item.',
+    design: {
+      header: { tag: '', eyebrow: 'Merch order', style: 'plain', rule: true },
+      colors: { headerText: '#0b2417' },
+      footer: {
+        text: 'You received this transactional email because you booked merch on NAMMES Hub.',
+        showPrefs: false,
+      },
+      button: { show: false },
+      sizes: { title: 22 },
+    },
+  },
+  {
+    id: 'merch_paid',
+    label: 'Merch payment confirmed',
+    description: 'Sent when an admin confirms the bank transfer for an order.',
+    design: {
+      header: { tag: '', eyebrow: 'Payment confirmed', style: 'plain', rule: true },
+      colors: { headerText: '#0b2417' },
+      footer: {
+        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        showPrefs: false,
+      },
+      button: { show: false },
+      sizes: { title: 22 },
+    },
+  },
+  {
+    id: 'merch_receipt_rejected',
+    label: 'Merch receipt rejected',
+    description: 'Sent when an admin cannot match a receipt to the payment.',
+    design: {
+      header: { tag: '', eyebrow: 'Receipt needs another look', style: 'plain', rule: true },
+      colors: { headerText: '#0b2417' },
+      footer: {
+        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        showPrefs: false,
+      },
+      button: { show: false },
+      sizes: { title: 22 },
+    },
+  },
+  {
+    id: 'merch_ready',
+    label: 'Merch ready for pickup',
+    description: 'Sent when an admin marks a paid order ready, with the pickup note.',
+    design: {
+      header: { tag: '', eyebrow: 'Ready for pickup', style: 'plain', rule: true },
+      colors: { headerText: '#0b2417' },
+      footer: {
+        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        showPrefs: false,
+      },
+      button: { show: false },
+      sizes: { title: 22 },
+    },
+  },
+  {
+    id: 'merch_cancelled_or_expired',
+    label: 'Merch order cancelled or expired',
+    description: 'Sent when an order is cancelled, or expires unpaid.',
+    design: {
+      header: { tag: '', eyebrow: 'Merch order closed', style: 'plain', rule: true },
+      colors: { headerText: '#0b2417' },
+      footer: {
+        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        showPrefs: false,
+      },
+      button: { show: false },
+      sizes: { title: 22 },
+    },
+  },
 ]
 
 export function systemDesign(id) {

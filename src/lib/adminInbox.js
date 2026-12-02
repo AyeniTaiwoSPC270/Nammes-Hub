@@ -43,6 +43,13 @@ export const INBOX_CATEGORIES = [
     description: 'Submitted to an admin-built form',
   },
   {
+    key: 'merch',
+    label: 'Merch receipts',
+    icon: 'receipt_long',
+    href: '/admin/merch?tab=orders&status=receipt_submitted',
+    description: 'Receipts waiting for a payment to be confirmed',
+  },
+  {
     key: 'reviews',
     label: 'Reviews',
     icon: 'pending_actions',

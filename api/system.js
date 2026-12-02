@@ -9,6 +9,9 @@ import hodNotify from './_lib/handlers/hod-notify.js'
 // would fire the handler with no request.
 import { createOgHandler } from './_lib/handlers/og.js'
 import { createNewsPreviewHandler, createNewsImageHandler } from './_lib/handlers/newsPreview.js'
+import merchNotify from './_lib/handlers/merch-notify.js'
+import merchExpire from './_lib/handlers/merch-expire.js'
+import merchReceipt from './_lib/handlers/merch-receipt.js'
 
 // One function for the System page routes, the email worker, the calendar reminder worker, the handbook PDF
 // builder (see api/account.js for why routes share functions) and the Open Graph previews.
@@ -27,6 +30,11 @@ const ACTIONS = {
   og: createOgHandler(),
   'news-preview': createNewsPreviewHandler(),
   'news-image': createNewsImageHandler(),
+  // Merch shares this function for the same reason the calendar does: a signed cron call and two
+  // admin-only calls, none of which justifies one of the twelve slots.
+  'merch-notify': merchNotify,
+  'merch-expire': merchExpire,
+  'merch-receipt': merchReceipt,
 }
 
 export default function handler(req, res) {

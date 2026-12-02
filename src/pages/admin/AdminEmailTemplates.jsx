@@ -8,6 +8,7 @@ import {
   DEFAULT_BROADCAST_TEMPLATE_HTML,
   buildBroadcastEmailHtml,
 } from '../../../api/_lib/emailTemplateHtml.js'
+import { merchEmailContent } from '../../../api/_lib/merchEmails.js'
 import {
   SYSTEM_EMAILS,
   academicReminderContent,
@@ -34,6 +35,35 @@ const SAMPLE = {
   imageUrl: 'https://placehold.co/520x260/0b2417/ffffff?text=Sample+Image',
 }
 
+// The merch samples. They are literal rows rather than a real order: the preview is rendered on a
+// page with no Supabase session, and a real order would put a student's name and phone in a design
+// preview. The shape matches what the handlers pass to merchEmailContent.
+const MERCH_SAMPLE_ORDER = {
+  order_code: 'NMH-7K3Q',
+  status: 'booked',
+  item_name: 'Department hoodie',
+  variant_label: 'L / Black',
+  quantity: 2,
+  total_ngn: 25000,
+  full_name: 'Ada Obi',
+  expires_at: '2027-01-15T10:00:00.000Z',
+  reject_reason: 'The transfer was ₦20,000, not ₦25,000.',
+  cancel_reason: 'The drop was closed.',
+}
+
+const MERCH_SAMPLE_ITEM = {
+  pickup_note: 'Pick up at the Metallurgy lab, 10am–2pm.',
+  payment_instructions: 'Zenith Bank\nNAMMES UNILAG\n0123456789',
+}
+
+const MERCH_EVENTS = {
+  merch_booked: 'booked',
+  merch_paid: 'paid',
+  merch_receipt_rejected: 'receipt_rejected',
+  merch_ready: 'ready',
+  merch_cancelled_or_expired: 'cancelled',
+}
+
 const ALL_TEMPLATES = [
   ...BROADCAST_TEMPLATES.map((t) => ({ ...t, system: false })),
   ...SYSTEM_EMAILS.map((s) => ({ id: s.id, label: s.label, description: s.description, system: true })),
@@ -44,6 +74,13 @@ function sampleContent(id, system) {
   if (id === 'welcome') return welcomeContent({ fullName: 'Ada' })
   // Every system email needs its own sample. Falling through to the new-content shape here would show whoever is
   // restyling the reminder a news alert and call it a preview.
+  if (MERCH_EVENTS[id]) {
+    return merchEmailContent({
+      event: MERCH_EVENTS[id],
+      order: { ...MERCH_SAMPLE_ORDER, status: MERCH_EVENTS[id] },
+      item: MERCH_SAMPLE_ITEM,
+    })
+  }
   if (id === 'academic_reminder') {
     return academicReminderContent({
       title: 'Undergraduate Examinations in All Faculties',
