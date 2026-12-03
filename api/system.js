@@ -12,6 +12,7 @@ import { createNewsPreviewHandler, createNewsImageHandler } from './_lib/handler
 import merchNotify from './_lib/handlers/merch-notify.js'
 import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
+import merchPurge from './_lib/handlers/merch-purge.js'
 
 // One function for the System page routes, the email worker, the calendar reminder worker, the handbook PDF
 // builder (see api/account.js for why routes share functions) and the Open Graph previews.
@@ -35,6 +36,7 @@ const ACTIONS = {
   'merch-notify': merchNotify,
   'merch-expire': merchExpire,
   'merch-receipt': merchReceipt,
+  'merch-purge': merchPurge,
 }
 
 export default function handler(req, res) {

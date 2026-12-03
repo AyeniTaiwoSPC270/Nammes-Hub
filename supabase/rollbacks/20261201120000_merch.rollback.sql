@@ -14,6 +14,7 @@ drop trigger if exists merch_orders_touch on public.merch_orders;
 drop trigger if exists merch_items_touch on public.merch_items;
 drop trigger if exists merch_variants_touch on public.merch_variants;
 
+drop function if exists public.merch_purge_all();
 drop function if exists public.run_merch_expire();
 drop function if exists public.merch_expire_stale();
 drop function if exists public.merch_cancel(uuid, text);

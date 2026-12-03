@@ -419,6 +419,14 @@ export function purgeMerchReceipts() {
 }
 
 /**
+ * Wipes the whole store: items, orders, queued emails, audit rows, uploaded files and the flag.
+ * Admin only, and the server demands the typed phrase again rather than trusting a boolean.
+ */
+export function purgeAllMerch(confirm) {
+  return postMerchAction('/api/merch-purge', { confirm })
+}
+
+/**
  * Asks the server to queue the email for an order's current status.
  *
  * Deliberately best effort: the status change already succeeded, and a failed email must not make

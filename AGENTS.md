@@ -234,6 +234,16 @@ route and emails without a deploy.
 - **A receipt purge is admin-triggered, not cron.** The exco asked for a button rather than a
   background deletion; the 60-day rule is `RECEIPT_RETENTION_DAYS` in `merchRules.js`. If a schedule is
   added later, it belongs in the same handler as a signed action, not a new Vercel function.
+- **Force delete is a handler plus a SQL function, and both check the caller.** The Danger zone under
+  the Merch tabs (`src/components/admin/DeleteAllMerch.jsx`) calls `/api/merch-purge`, which is admin-only
+  and requires the exact `MERCH_PURGE_CONFIRMATION` phrase from `merchRules.js` in the body — the typed
+  input is the UI's copy of the rule, not the guard. The handler empties `merch-images` and
+  `merch-receipts` through the Storage API first (SQL cannot remove blobs), then calls
+  `merch_purge_all()`, which re-checks `is_admin()` and `admin_mfa_ok()` and deletes orders, items
+  (variants cascade), the `merch_orders` audit rows, queued `merch:%` emails and switches the flag off in
+  one transaction. The tables, buckets, templates and hourly job stay, so the next drop needs no
+  migration. Do not move the phrase check to the client alone, and do not make the function
+  `security invoker` — no table grants delete on every order to anybody.
 
 ## Quiz question types
 

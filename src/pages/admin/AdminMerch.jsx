@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import { MERCH_TABS, normalizeMerchTab } from '../../lib/adminMerchTabs'
 import AdminMerchItems from './AdminMerchItems'
+import DeleteAllMerch from '../../components/admin/DeleteAllMerch'
 
 // Orders is the heavier screen (every order, filters, counters) and most visits land on Items to set
 // a drop up, so only Orders is split out. Same shape as /admin/calendar.
@@ -62,6 +63,9 @@ export default function AdminMerch() {
           <Body />
         </Suspense>
       </div>
+
+      {/* Both tabs lose their data to this, so it lives on the shell rather than in one of them. */}
+      <DeleteAllMerch />
     </div>
   )
 }
