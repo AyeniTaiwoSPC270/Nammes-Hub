@@ -239,11 +239,18 @@ route and emails without a deploy.
   and requires the exact `MERCH_PURGE_CONFIRMATION` phrase from `merchRules.js` in the body — the typed
   input is the UI's copy of the rule, not the guard. The handler empties `merch-images` and
   `merch-receipts` through the Storage API first (SQL cannot remove blobs), then calls
-  `merch_purge_all()`, which re-checks `is_admin()` and `admin_mfa_ok()` and deletes orders, items
+  `merch_purge_all(p_actor)`, which refuses an id that is not in `admins` and deletes orders, items
   (variants cascade), the `merch_orders` audit rows, queued `merch:%` emails and switches the flag off in
   one transaction. The tables, buckets, templates and hourly job stay, so the next drop needs no
   migration. Do not move the phrase check to the client alone, and do not make the function
   `security invoker` — no table grants delete on every order to anybody.
+- **`merch_purge_all` takes the caller's id because the handler runs as the service role.** That request
+  has no JWT subject, so `auth.uid()` is null and an `is_admin()` guard raises `Admins only.` after the
+  Storage files are already gone — which is exactly what v1.1 did on its first real run. `getCaller`
+  verifies the token, the `admins` row and the MFA level before the id is passed in; execute is granted
+  only to `service_role`, so no browser session can call it with somebody else's id. Any new destructive
+  function called from `api/_lib/handlers/` has the same shape: check the passed actor, never
+  `auth.uid()`.
 
 ## Quiz question types
 
