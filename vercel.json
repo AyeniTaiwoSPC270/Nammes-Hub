@@ -65,6 +65,10 @@
       "destination": "/api/system?action=merch-receipt"
     },
     {
+      "source": "/api/merch-purge",
+      "destination": "/api/system?action=merch-purge"
+    },
+    {
       "source": "/news/(.*)",
       "destination": "/api/system?action=news-preview&key=$1"
     },

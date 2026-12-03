@@ -133,6 +133,14 @@ expired orders can be deleted with **Purge old receipts** — the order records 
 `merch` flag: with the switch off, no merch email is sent, though existing orders can still be
 fulfilled from the Orders tab.
 
+### Starting over
+
+**Danger zone → Delete all merch** (at the bottom of either Merch tab) wipes the store: every item,
+choice and order, every queued merch email, the merch audit rows, every uploaded photo and receipt,
+and it switches the `merch` flag off. Type `DELETE ALL MERCH` to arm the button. The tables, settings
+and email templates stay, so you can set up the next drop immediately; the data itself cannot be
+recovered. Export the Orders CSVs first if the records matter.
+
 ## If the admin forms don't cover something
 
 The Supabase dashboard's **Table Editor** can view and edit any row directly, in any

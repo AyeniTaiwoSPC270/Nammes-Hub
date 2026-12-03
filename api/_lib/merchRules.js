@@ -47,6 +47,10 @@ export const MAX_UNPAID_EXPIRY_DAYS = 60
 export const RECEIPT_RETENTION_DAYS = 60
 export const MAX_RECEIPT_BYTES = 5 * 1024 * 1024
 
+// Type this to wipe the store. Shared by the Danger zone and the server that honours it, so the two
+// cannot drift into disagreeing about what "confirmed" means.
+export const MERCH_PURGE_CONFIRMATION = 'DELETE ALL MERCH'
+
 // The storage bucket allows exactly these. A PDF is a receipt too, and a screenshot is usually a
 // PNG or a WebP from a phone. The extension is derived from the type, never trusted from the name.
 export const RECEIPT_MIME_TYPES = {
