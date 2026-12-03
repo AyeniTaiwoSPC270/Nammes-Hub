@@ -82,11 +82,16 @@ export function createMerchPurgeHandler({ getClient = getSupabaseAdmin } = {}) {
     // The rows go even if some files could not, because the admin's intent is an empty store and a
     // stuck blob must not leave every order in place. The failure count tells them what to finish by
     // hand (Admin → Storage), rather than a success message that hides it.
-    const { data, error } = await supabaseAdmin.rpc('merch_purge_all')
+    //
+    // p_actor, not auth.uid(): this client holds the service role, which has no user, so the function
+    // cannot ask who is calling. getCaller already verified the token and the admin row.
+    const { data, error } = await supabaseAdmin.rpc('merch_purge_all', { p_actor: caller.user.id })
     if (error) {
       console.error(`${ROUTE}: could not purge the merch tables`, error)
       await logError(supabaseAdmin, ROUTE, error, 500)
-      res.status(500).json({ error: 'The files were handled, but the merch records could not be deleted.' })
+      res.status(500).json({
+        error: `The files were handled, but the merch records could not be deleted. ${error.message}`,
+      })
       return
     }
 

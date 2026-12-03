@@ -68,8 +68,8 @@ function fakeDb({ isAdmin = true, rpcError = null, removeError = null } = {}) {
         },
       }),
     },
-    rpc: async (name) => {
-      rpcCalls.push(name)
+    rpc: async (name, args) => {
+      rpcCalls.push({ name, args })
       if (rpcError) return { data: null, error: rpcError }
       return { data: { items: 4, variants: 9, orders: 6, emails: 2, auditRows: 3 }, error: null }
     },
@@ -112,7 +112,8 @@ describe('merch purge handler', () => {
       { bucket: 'merch-images', paths: ['drop-1/tee.webp', 'drop-1/cap.webp'] },
       { bucket: 'merch-receipts', paths: ['user-1/receipt.pdf', 'user-2/receipt.jpg'] },
     ])
-    expect(db.rpcCalls).toEqual(['merch_purge_all'])
+    // The service role has no auth.uid(), so the function is told who the verified admin is.
+    expect(db.rpcCalls).toEqual([{ name: 'merch_purge_all', args: { p_actor: 'admin-1' } }])
     expect(res.body).toMatchObject({ items: 4, orders: 6, files: 4, filesFailed: 0 })
   })
 
@@ -125,7 +126,7 @@ describe('merch purge handler', () => {
     expect(res.body.files).toBe(0)
     expect(res.body.filesFailed).toBe(4)
     // The rows still go: a stuck blob must not leave the store full of orders.
-    expect(db.rpcCalls).toEqual(['merch_purge_all'])
+    expect(db.rpcCalls).toEqual([{ name: 'merch_purge_all', args: { p_actor: 'admin-1' } }])
   })
 
   it('answers 500 when the database purge fails', async () => {
