@@ -73,6 +73,22 @@ directly are the four `calendar*.js` modules, `quizTheme.js`, `calendarMerge.js`
   (throttling, sanitising, a workaround) and silent on the obvious. Match that.
 - No `console.log` left behind. No commented-out code.
 
+## Commits, PRs and decisions
+
+- **Commit subjects are Conventional Commits** (`feat:`, `fix:`, `chore:`…, scope optional). The Husky
+  `commit-msg` hook runs `commitlint`; CI's `pr-title` job re-checks the PR title. Merge commits are exempt,
+  because commitlint's default ignores cover them and the repo merges with PRs.
+- **The PR template is not decoration.** It asks for the spec link (or "no spec — trivial"), whether a
+  migration is included, the rollback plan and the verification actually run. Fill it honestly.
+- **If a hook is wrong, fix the hook — do not bypass it.** `git commit --no-verify` is how the convention stops
+  being enforced for everyone.
+- **ADRs are immutable.** `docs/adr/` records the load-bearing decisions (RLS everywhere, the email outbox,
+  AAL2, the server-owned quiz clock, the video policy). A changed decision is a new numbered ADR that
+  supersedes the old one; never rewrite history to match a new opinion.
+- **A failing `npm audit --omit=dev --audit-level=high` is fixed, not silenced.** Upgrade the dependency first;
+  when a transitive pin is genuinely unavoidable, add an `overrides` entry with a linked advisory and a comment.
+  Do not lower the audit level or add `continue-on-error` to make CI green.
+
 ## Academic calendar
 
 - **`api/_lib/calendarDates.js` exists because `new Date('2026-10-05')` is UTC midnight.** It reads back as the
