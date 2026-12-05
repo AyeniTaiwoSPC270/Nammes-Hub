@@ -69,6 +69,14 @@
       "destination": "/api/system?action=merch-purge"
     },
     {
+      "source": "/api/merch-share-card",
+      "destination": "/api/system?action=merch-share-card"
+    },
+    {
+      "source": "/m/(.*)",
+      "destination": "/api/system?action=merch-share&id=$1"
+    },
+    {
       "source": "/news/(.*)",
       "destination": "/api/system?action=news-preview&key=$1"
     },

@@ -5,6 +5,7 @@ import { useToast } from '../lib/ToastContext'
 import { useMerchBookingMutation, useMerchFlag, useMerchItemQuery, merchImageUrl } from '../data/merch'
 import { formatNaira, MAX_QUANTITY, validateBooking } from '../../api/_lib/merchRules'
 import { formatMerchDate, merchAvailability } from '../lib/merchStatus'
+import ShareMerchItem from '../components/merch/ShareMerchItem'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
@@ -159,6 +160,8 @@ export default function MerchItem() {
           </span>
           <h1 className="mt-3 text-3xl font-bold text-ink-900">{item.name}</h1>
           <p className="mt-2 font-mono text-xl font-bold text-brand-orange">{formatNaira(item.price_ngn)}</p>
+
+          <ShareMerchItem item={item} />
 
           {item.description && (
             <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-muted">{item.description}</p>

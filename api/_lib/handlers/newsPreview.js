@@ -3,6 +3,7 @@ import path from 'node:path'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { renderPage, looksLikeBrowser, siteOrigin } from './og.js'
 import { renderNewsCard, OG_WIDTH, OG_HEIGHT } from '../newsCardRender.js'
+import { fetchImageBytes, readPublicLogo } from '../cardAssets.js'
 import { richTextPlain } from '../../../src/lib/richText.js'
 
 // Link previews for a news article. WhatsApp, Telegram and X fetch the article's own URL and read
@@ -35,26 +36,6 @@ export function newsExcerpt(body, max = 160) {
 export function readShell() {
   try {
     return readFileSync(path.join(process.cwd(), 'dist', 'index.html'), 'utf8')
-  } catch {
-    return null
-  }
-}
-
-/** The article's photo, fetched with a hard timeout. Any failure is "draw the gradient instead". */
-export async function fetchArticleImage(url, timeoutMs = 3000) {
-  if (typeof url !== 'string' || !url.startsWith('https://')) return null
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
-    if (!response.ok) return null
-    return Buffer.from(await response.arrayBuffer())
-  } catch {
-    return null
-  }
-}
-
-function readLogo() {
-  try {
-    return readFileSync(path.join(process.cwd(), 'public', 'logo.png'))
   } catch {
     return null
   }
@@ -149,8 +130,8 @@ export function createNewsPreviewHandler({
 /** The 1200x630 card itself, so the preview image can be cached independently of the tags. */
 export function createNewsImageHandler({
   getClient = getSupabaseAdmin,
-  fetchImage = fetchArticleImage,
-  logo = readLogo,
+  fetchImage = fetchImageBytes,
+  logo = readPublicLogo,
 } = {}) {
   return async function handler(req, res) {
     const key = keyOf(req)

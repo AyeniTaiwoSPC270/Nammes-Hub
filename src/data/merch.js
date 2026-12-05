@@ -102,6 +102,17 @@ export function useMerchAdminItemsQuery() {
   return useQuery({ queryKey: ['merch', 'admin-items'], queryFn: fetchMerchAdminItems })
 }
 
+/**
+ * The short link a merch item travels as.
+ *
+ * `/m/<id>` is rewritten to the preview handler, which gives a chat app the Open Graph tags and a
+ * browser a redirect to the item page. Sharing `/merch/<id>` instead would preview as a bare link:
+ * the app shell cannot carry per-item tags for a crawler that does not run JavaScript.
+ */
+export function merchSharePath(id) {
+  return `/m/${encodeURIComponent(id)}`
+}
+
 export function merchImageUrl(path) {
   if (!path) return null
   if (/^https?:\/\//.test(path)) return path
