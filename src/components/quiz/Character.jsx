@@ -26,6 +26,7 @@ export default function Character({ id, spec, cast, mood = 'idle', className = '
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
+      // Internal enum-driven markup, never admin text. See docs/security/html-surfaces.md.
       dangerouslySetInnerHTML={{ __html: characterSvgBody(info, mood) }}
     />
   )
