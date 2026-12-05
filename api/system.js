@@ -9,6 +9,8 @@ import hodNotify from './_lib/handlers/hod-notify.js'
 // would fire the handler with no request.
 import { createOgHandler } from './_lib/handlers/og.js'
 import { createNewsPreviewHandler, createNewsImageHandler } from './_lib/handlers/newsPreview.js'
+// Named exports for the same reason og.js's are: the default is an already-built handler.
+import { createMerchShareHandler, createMerchCardHandler } from './_lib/handlers/merchShare.js'
 import merchNotify from './_lib/handlers/merch-notify.js'
 import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
@@ -37,6 +39,9 @@ const ACTIONS = {
   'merch-expire': merchExpire,
   'merch-receipt': merchReceipt,
   'merch-purge': merchPurge,
+  // The share preview a student's WhatsApp reads, and the card itself. Same twelve-slot reason.
+  'merch-share': createMerchShareHandler(),
+  'merch-share-card': createMerchCardHandler(),
 }
 
 export default function handler(req, res) {
