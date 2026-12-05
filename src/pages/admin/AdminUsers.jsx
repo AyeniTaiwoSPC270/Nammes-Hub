@@ -8,6 +8,7 @@ import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
 import { SkeletonTable } from '../../components/ui/Skeleton'
+import { matchesAdminQuery, useAdminQueryFilter } from '../../lib/useAdminQueryFilter'
 
 function formatDate(value) {
   return value ? new Date(value).toLocaleDateString() : '—'
@@ -24,6 +25,10 @@ export default function AdminUsers() {
   const queryClient = useQueryClient()
   const toast = useToast()
   const users = usersQuery.data ?? []
+  const [query, setQuery] = useAdminQueryFilter()
+  const visibleUsers = query.trim()
+    ? users.filter((u) => matchesAdminQuery(query, [u.full_name, u.student_id]))
+    : users
   const me = users.find((u) => u.user_id === user.id)
 
   function invalidate() {
@@ -95,6 +100,28 @@ export default function AdminUsers() {
       <h1 className="text-3xl font-bold text-ink-900">Users</h1>
       <p className="mt-1 text-ink-muted">Every registered account, admin access, and activity.</p>
 
+      <label className="relative mt-4 block max-w-sm">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-ink-muted" aria-hidden="true">
+          search
+        </span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search by name or matric"
+          aria-label="Search users by name or matric"
+          className="min-h-10 w-full rounded-md border border-hairline bg-surface py-2 pl-10 pr-3 text-sm text-ink-900 focus:border-brand focus:outline-none"
+        />
+      </label>
+      {query.trim() && (
+        <p className="mt-2 text-sm text-ink-muted">
+          {visibleUsers.length} of {users.length} accounts
+          <button type="button" onClick={() => setQuery('')} className="ml-3 font-semibold text-brand hover:underline">
+            Clear
+          </button>
+        </p>
+      )}
+
       {usersQuery.isLoading ? (
         <div className="mt-6">
           <SkeletonTable columns={7} rows={5} />
@@ -103,7 +130,7 @@ export default function AdminUsers() {
         <div className="mt-6 overflow-hidden rounded-lg border border-hairline bg-surface shadow-md">
           <Table
             columns={['Name', 'Matric', 'Joined', 'Last seen', 'Status', 'Role', 'Actions']}
-            rows={users.map((u) => [
+            rows={visibleUsers.map((u) => [
               u.full_name || '—',
               u.student_id,
               formatDate(u.created_at),

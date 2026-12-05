@@ -21,6 +21,10 @@
       "destination": "/api/system?action=system-test"
     },
     {
+      "source": "/api/admin-search",
+      "destination": "/api/system?action=admin-search"
+    },
+    {
       "source": "/api/email-worker",
       "destination": "/api/system?action=email-worker"
     },

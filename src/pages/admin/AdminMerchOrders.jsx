@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
@@ -85,7 +85,15 @@ export default function AdminMerchOrders() {
   const [status, setStatus] = useState(MERCH_STATUS_ORDER.includes(paramStatus) ? paramStatus : 'all')
   const [itemId, setItemId] = useState('all')
   const [variant, setVariant] = useState('all')
-  const [search, setSearch] = useState('')
+  // The admin palette links here with ?q=<order code>, so the row the admin picked is already the
+  // only one in the list. It is component state afterwards: typing must not rewrite the URL.
+  const [search, setSearch] = useState(searchParams.get('q') ?? '')
+  // Navigating from the palette while already on this screen updates the param, not the component,
+  // so the filter follows it. Typing only changes local state and never writes the URL back.
+  useEffect(() => {
+    const incoming = searchParams.get('q')
+    if (incoming != null) setSearch(incoming)
+  }, [searchParams])
   const [mode, setMode] = useState('manage')
   const [selected, setSelected] = useState(() => new Set())
   const [detailId, setDetailId] = useState(null)

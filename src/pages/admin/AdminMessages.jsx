@@ -12,6 +12,7 @@ import { useHubFeedbackQuery, setFeedbackHandled, feedbackCategoryLabel } from '
 import { reportCategoryLabel } from '../../data/reports'
 import Badge from '../../components/ui/Badge'
 import Table from '../../components/ui/Table'
+import { matchesAdminQuery, useAdminQueryFilter } from '../../lib/useAdminQueryFilter'
 import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
 import { SkeletonTable } from '../../components/ui/Skeleton'
@@ -69,6 +70,7 @@ export default function AdminMessages() {
   const adminRowQuery = useOwnAdminRowQuery(user?.id)
   const isOwner = Boolean(adminRowQuery.data?.is_owner)
   const [searchParams, setSearchParams] = useSearchParams()
+  const [query, setQuery] = useAdminQueryFilter()
 
   const requested = searchParams.get('filter')
   const filter = FILTERS.some(([key]) => key === requested) ? requested : 'all'
@@ -82,6 +84,14 @@ export default function AdminMessages() {
   const reports = all.filter(isReport)
   const conversations = all.filter((m) => !isReport(m))
   const messageRows = filter === 'reports' ? reports : filter === 'messages' ? conversations : all
+  const searchedMessages = query.trim()
+    ? messageRows.filter((m) =>
+        matchesAdminQuery(query, [m.name, m.email, m.message, m.page_title, m.page_url, m.category]),
+      )
+    : messageRows
+  const feedbackRows = query.trim()
+    ? (feedbackQuery.data ?? []).filter((f) => matchesAdminQuery(query, [f.message, f.category, f.page_path]))
+    : (feedbackQuery.data ?? [])
 
   const invalidate = () => {
     queryClient.invalidateQueries({ queryKey: ['contact_messages'] })
@@ -139,7 +149,7 @@ export default function AdminMessages() {
   if (showingFeedback) {
     columns = ['Received', 'Rating', 'Reason', 'Comment', 'Page', 'Status', 'Actions']
     isLoading = feedbackQuery.isLoading
-    tableRows = (feedbackQuery.data ?? []).map((f) => [
+    tableRows = feedbackRows.map((f) => [
       formatDateTime(f.created_at),
       <span key="rating" className="font-semibold text-ink-900">
         {'★'.repeat(f.rating)}
@@ -166,7 +176,7 @@ export default function AdminMessages() {
           ? ['Received', 'Name', 'Email', 'Message', 'Status', 'Actions']
           : ['Received', 'Who or page', 'Message', 'Status', 'Actions']
     isLoading = messagesQuery.isLoading
-    tableRows = messageRows.map((m) => {
+    tableRows = searchedMessages.map((m) => {
       const shared = {
         isPending: handledMutation.isPending,
         onToggleHandled: handledMutation.mutate,
@@ -267,6 +277,20 @@ export default function AdminMessages() {
           )
         })}
       </div>
+
+      <label className="relative mt-4 block max-w-sm">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-ink-muted" aria-hidden="true">
+          search
+        </span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search messages"
+          aria-label="Search messages"
+          className="min-h-10 w-full rounded-md border border-hairline bg-surface py-2 pl-10 pr-3 text-sm text-ink-900 focus:border-brand focus:outline-none"
+        />
+      </label>
 
       {isLoading ? (
         <div className="mt-6">

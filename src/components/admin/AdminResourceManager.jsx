@@ -13,6 +13,7 @@ import { useToast } from '../../lib/ToastContext'
 import { useAuth } from '../../lib/AuthContext'
 import { useOwnAdminRowQuery } from '../../data/admins'
 import { submitChangeRequest, useMyPendingRequestsQuery } from '../../data/changeRequests'
+import { matchesAdminQuery, useAdminQueryFilter } from '../../lib/useAdminQueryFilter'
 
 async function loadRows(table, orderBy) {
   let query = supabase.from(table).select('*')
@@ -40,6 +41,7 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
   const [editing, setEditing] = useState(null) // null = add-new panel, record = editing that row
   const [confirmingDeleteAll, setConfirmingDeleteAll] = useState(false)
   const [activeGroup, setActiveGroup] = useState('All')
+  const [query, setQuery] = useAdminQueryFilter()
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: [table],
@@ -52,15 +54,27 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
     return Array.from(new Set(rows.map((r) => String(r[config.groupField])))).sort()
   }, [rows, config.groupField])
 
-  const filteredRows =
+  // `groupRows` is the level/semester filter; `visibleRows` adds the search term. Delete-all and
+  // its confirmation work on `groupRows` so narrowing the list with the search box can never turn
+  // "Delete 300 level" into "delete the three rows I just typed".
+  const groupRows =
     config.groupField && activeGroup !== 'All'
       ? rows.filter((r) => String(r[config.groupField]) === activeGroup)
       : rows
 
+  const visibleRows = query.trim()
+    ? groupRows.filter((row) =>
+        matchesAdminQuery(
+          query,
+          config.listColumns.map((column) => row[column.field]).concat([row.title, row.code, row.name]),
+        ),
+      )
+    : groupRows
+
   const subGroups =
-    config.subGroupField && filteredRows.length > 0
+    config.subGroupField && visibleRows.length > 0
       ? Object.entries(
-          filteredRows.reduce((acc, row) => {
+          visibleRows.reduce((acc, row) => {
             const key = String(row[config.subGroupField])
             acc[key] = acc[key] || []
             acc[key].push(row)
@@ -136,7 +150,7 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
     mutationFn: async () => {
       const { error } =
         config.groupField && activeGroup !== 'All'
-          ? await supabase.from(table).delete().in('id', filteredRows.map((r) => r.id))
+          ? await supabase.from(table).delete().in('id', groupRows.map((r) => r.id))
           : await supabase.from(table).delete().not('id', 'is', null)
       if (error) throw error
     },
@@ -176,7 +190,7 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {filteredRows.length > 0 && (
+          {groupRows.length > 0 && (
             <Button variant="destructive" onClick={() => setConfirmingDeleteAll(true)}>
               <span className="material-symbols-outlined text-base">delete_sweep</span>
               Delete {activeGroup === 'All' ? 'All' : `${activeGroup} ${config.groupLabel ?? ''}`.trim()}
@@ -209,10 +223,34 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
         </div>
       )}
 
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <label className="relative min-w-0 flex-1 sm:max-w-sm">
+          <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-ink-muted" aria-hidden="true">
+            search
+          </span>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={`Search ${config.title.toLowerCase()}`}
+            aria-label={`Search ${config.title.toLowerCase()}`}
+            className="min-h-10 w-full rounded-md border border-hairline bg-surface py-2 pl-10 pr-3 text-sm text-ink-900 focus:border-brand focus:outline-none"
+          />
+        </label>
+        {query.trim() && (
+          <span className="text-sm text-ink-muted">
+            {visibleRows.length} of {groupRows.length}
+            <button type="button" onClick={() => setQuery('')} className="ml-3 font-semibold text-brand hover:underline">
+              Clear
+            </button>
+          </span>
+        )}
+      </div>
+
       {confirmingDeleteAll && (
         <div className="mt-4 flex flex-col gap-3 rounded-lg border border-danger bg-danger-bg p-4 dark:bg-danger/15 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-semibold text-danger">
-            Delete all {filteredRows.length}{' '}
+            Delete all {groupRows.length}{' '}
             {activeGroup !== 'All' ? `${activeGroup} ${config.groupLabel ?? ''} `.trim() + ' ' : ''}
             {config.title.toLowerCase()}? This can&rsquo;t be undone.
           </p>
@@ -285,7 +323,7 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
               <div className="overflow-hidden rounded-lg border border-hairline bg-surface shadow-md">
                 <AdminResourceList
                   config={config}
-                  rows={filteredRows}
+                  rows={visibleRows}
                   onEdit={setEditing}
                   onDelete={(row) => deleteMutation.mutate(row)}
                   renderRowExtra={(row) => (
@@ -295,9 +333,11 @@ export default function AdminResourceManager({ table, title, config, orderBy, re
                     </>
                   )}
                   emptyLabel={
-                    config.groupField && activeGroup !== 'All'
-                      ? `${activeGroup} ${config.groupLabel ?? ''} ${config.title.toLowerCase()}`.replace(/\s+/g, ' ').trim()
-                      : undefined
+                    query.trim()
+                      ? `${config.title.toLowerCase()} matching “${query.trim()}”`
+                      : config.groupField && activeGroup !== 'All'
+                        ? `${activeGroup} ${config.groupLabel ?? ''} ${config.title.toLowerCase()}`.replace(/\s+/g, ' ').trim()
+                        : undefined
                   }
                 />
               </div>

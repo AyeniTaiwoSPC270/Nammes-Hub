@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useToast } from '../../lib/ToastContext'
 import Breadcrumbs from '../../components/Breadcrumbs'
@@ -9,6 +10,7 @@ import { SkeletonTable } from '../../components/ui/Skeleton'
 import ExamEditor from '../../components/admin/cbt/ExamEditor'
 import { fetchCourses, fetchExams, addCourse, deleteCourse, createExam } from '../../data/cbtAdmin'
 import { LEVEL_LABEL } from '../../data/cbt'
+import { matchesAdminQuery, useAdminQueryFilter } from '../../lib/useAdminQueryFilter'
 
 // CBT exams for admins: add a course, add an exam to it, fill the question bank from a spreadsheet, publish it.
 // Students find published exams at /cbt. Spec: docs/superpowers/specs/2026-10-01-cbt-exam-mode.md
@@ -103,7 +105,15 @@ export default function AdminCbt() {
   const queryClient = useQueryClient()
   const courses = useQuery({ queryKey: ['cbt_courses'], queryFn: fetchCourses })
   const exams = useQuery({ queryKey: ['cbt_exams'], queryFn: fetchExams })
-  const [openId, setOpenId] = useState(null)
+  const [searchParams] = useSearchParams()
+  // The palette opens an exam by id (`?exam=`) and filters the list by course/exam text (`?q=`).
+  // Both are read once: expanding another exam afterwards is local state, not a URL edit.
+  const [openId, setOpenId] = useState(searchParams.get('exam') ?? null)
+  useEffect(() => {
+    const incoming = searchParams.get('exam')
+    if (incoming) setOpenId(incoming)
+  }, [searchParams])
+  const [query, setQuery] = useAdminQueryFilter()
   const [level, setLevel] = useState('100')
   const [code, setCode] = useState('')
   const [title, setTitle] = useState('')
@@ -145,7 +155,21 @@ export default function AdminCbt() {
         </form>
       </section>
 
-      <section className="mt-8" aria-label="Courses">
+      <label className="relative mt-8 block max-w-sm">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-ink-muted" aria-hidden="true">
+          search
+        </span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search courses or exams"
+          aria-label="Search CBT courses or exams"
+          className="min-h-10 w-full rounded-md border border-hairline bg-surface py-2 pl-10 pr-3 text-sm text-ink-900 focus:border-brand focus:outline-none"
+        />
+      </label>
+
+      <section className="mt-6" aria-label="Courses">
         {failed ? (
           <ErrorState message="Couldn't load the CBT exams." onRetry={() => { courses.refetch(); exams.refetch() }} />
         ) : courses.isLoading || exams.isLoading ? (
@@ -154,9 +178,28 @@ export default function AdminCbt() {
           <p className="rounded-xl border border-hairline bg-surface p-5 text-ink-muted">No courses yet. Add your first one above.</p>
         ) : (
           <ul className="flex flex-col gap-4">
-            {courses.data.map((c) => (
-              <CourseCard key={c.id} course={c} exams={exams.data.filter((e) => e.course_id === c.id)} openId={openId} onOpen={setOpenId} />
-            ))}
+            {courses.data
+              .filter((c) => {
+                if (!query.trim()) return true
+                const courseExams = exams.data.filter((e) => e.course_id === c.id)
+                return (
+                  matchesAdminQuery(query, [c.code, c.title, c.level]) ||
+                  courseExams.some((exam) => matchesAdminQuery(query, [exam.title, exam.code]))
+                )
+              })
+              .map((c) => (
+                <CourseCard key={c.id} course={c} exams={exams.data.filter((e) => e.course_id === c.id)} openId={openId} onOpen={setOpenId} />
+              ))}
+            {query.trim() &&
+              !courses.data.some(
+                (c) =>
+                  matchesAdminQuery(query, [c.code, c.title, c.level]) ||
+                  exams.data.some((exam) => exam.course_id === c.id && matchesAdminQuery(query, [exam.title, exam.code])),
+              ) && (
+                <li className="rounded-xl border border-hairline bg-surface p-5 text-ink-muted">
+                  No course or exam matches “{query.trim()}”.
+                </li>
+              )}
           </ul>
         )}
       </section>

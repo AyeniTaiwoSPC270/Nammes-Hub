@@ -1,5 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
 import AdminNotificationBell from './AdminNotificationBell'
+import AdminSearch from './AdminSearch'
 import { HolidayBanner } from '../site/HolidayDecor'
 import HolidayBackground from '../site/HolidayBackground'
 
@@ -18,7 +19,10 @@ export default function AdminLayout() {
           <span className="material-symbols-outlined text-base">arrow_back</span>
           Back to dashboard
         </Link>
-        <AdminNotificationBell />
+        <div className="flex items-center gap-2">
+          <AdminSearch />
+          <AdminNotificationBell />
+        </div>
       </div>
       <HolidayBanner />
       <Outlet />
