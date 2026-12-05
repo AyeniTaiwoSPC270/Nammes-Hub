@@ -4,7 +4,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
     open-pull-requests-limit: 5
+    versioning-strategy: increase
     groups:
       minor-and-patch:
         update-types: [minor, patch]
@@ -12,3 +14,4 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
