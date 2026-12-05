@@ -106,8 +106,11 @@ is ready.
    (the NAMMES-owned account details) and a pickup note. Choose **preorder** with a deadline, or
    **stock** with a counted number of units. Add choices such as `L / Black`, or leave the single
    `Standard` row if there are none. Save it as a draft.
-2. **Switch the item to live** when the drop opens. Share `/merch`. Closing an item stops new
-   bookings; it does not cancel orders already placed.
+2. **Switch the item to live** when the drop opens. Open its page and use **Share this item**: your
+   phone's share sheet gets `https://<site>/m/<item id>`, which previews in WhatsApp as a card with the
+   photo, name and price. **Download card** saves that PNG for a status post. Share `/merch` if you want
+   people to browse everything. Closing an item stops new bookings; it does not cancel orders already
+   placed, and its card stops previewing as itself.
 3. A student books, sees the account details and the order code, pays by bank transfer and uploads a
    receipt. **The screenshot is not proof.** Match the transfer to the expected amount and the order
    code in the narration on your bank statement or alert.
