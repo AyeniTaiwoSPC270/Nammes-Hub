@@ -74,11 +74,14 @@ describe('decor placement', () => {
 describe('kill switch wiring', () => {
   it('the admin tile is gated by the holidays flag, and the hook fails open', () => {
     const admin = source('src/pages/Admin.jsx')
-    expect(admin).toContain("flag: 'holidays'")
+    // The tile list moved to adminSections.js so the dashboard and the Ctrl/Cmd+K search read the
+    // same source. The flag field still lives on the tile, and the filter still honours it.
+    const sections = source('src/lib/adminSections.js')
+    expect(sections).toContain("flag: 'holidays'")
     expect(admin).toContain('useHolidayFlag()')
     // The filter has to honour the flag field, not just carry it. It reads a keyed map now that a
     // second flag ('analytics') gates a second tile; holidays must still be the entry it consults.
-    expect(admin).toContain('(!s.flag || flags[s.flag] !== false)')
+    expect(sections).toContain('(!section.flag || flags[section.flag] !== false)')
     expect(admin).toContain('holidays: holidaysEnabled')
 
     const data = source('src/data/holidays.js')

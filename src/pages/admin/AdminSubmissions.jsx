@@ -9,6 +9,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import { SkeletonTable } from '../../components/ui/Skeleton'
 import { useToast } from '../../lib/ToastContext'
+import { matchesAdminQuery, useAdminQueryFilter } from '../../lib/useAdminQueryFilter'
 
 function assertRowsChanged(rows) {
   if (!rows || rows.length === 0) {
@@ -20,6 +21,7 @@ export default function AdminSubmissions() {
   const queryClient = useQueryClient()
   const toast = useToast()
   const [tab, setTab] = useState('pending')
+  const [query, setQuery] = useAdminQueryFilter()
 
   const outlinesQuery = useOutlinesQuery()
   const outlineById = new Map((outlinesQuery.data ?? []).map((o) => [o.id, o]))
@@ -28,7 +30,18 @@ export default function AdminSubmissions() {
   const rows = submissionsQuery.data ?? []
   const pendingRows = rows.filter((r) => r.status === 'pending')
   const historyRows = rows.filter((r) => r.status !== 'pending')
-  const visibleRows = tab === 'pending' ? pendingRows : historyRows
+  const tabRows = tab === 'pending' ? pendingRows : historyRows
+  const visibleRows = query.trim()
+    ? tabRows.filter((row) =>
+        matchesAdminQuery(query, [
+          row.title,
+          row.submitted_by_email,
+          row.type,
+          row.status,
+          outlineById.get(row.outline_id)?.code,
+        ]),
+      )
+    : tabRows
 
   const approveMutation = useMutation({
     mutationFn: async (row) => {
@@ -97,6 +110,20 @@ export default function AdminSubmissions() {
         <h1 className="text-3xl font-bold text-ink-900">Submissions</h1>
         <p className="text-ink-muted">Review student-contributed past questions, notes, and other materials.</p>
       </div>
+
+      <label className="relative mt-5 block max-w-sm">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-ink-muted" aria-hidden="true">
+          search
+        </span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search submissions"
+          aria-label="Search submissions"
+          className="min-h-10 w-full rounded-md border border-hairline bg-surface py-2 pl-10 pr-3 text-sm text-ink-900 focus:border-brand focus:outline-none"
+        />
+      </label>
 
       <div className="mt-6 flex gap-2 border-b border-hairline">
         <button

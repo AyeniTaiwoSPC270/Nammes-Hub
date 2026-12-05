@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../lib/supabaseClient'
 import {
@@ -57,7 +57,14 @@ export default function AdminQuizzes() {
   const [hostingQuiz, setHostingQuiz] = useState(null) // the quiz whose "Host game" dialog is open
   const [hostingId, setHostingId] = useState(null)
   const [importing, setImporting] = useState(false)
-  const [search, setSearch] = useState('')
+  // ?q= comes from the admin palette; it seeds the library filter so the quiz that was clicked is
+  // the visible one. Initial state, not a controlled URL param: typing stays local.
+  const [searchParams] = useSearchParams()
+  const [search, setSearch] = useState(searchParams.get('q') ?? '')
+  useEffect(() => {
+    const incoming = searchParams.get('q')
+    if (incoming != null) setSearch(incoming)
+  }, [searchParams])
   const [tag, setTag] = useState('')
   const [showArchived, setShowArchived] = useState(false)
   const [busyId, setBusyId] = useState(null)

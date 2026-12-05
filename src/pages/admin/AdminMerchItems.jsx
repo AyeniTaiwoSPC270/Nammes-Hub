@@ -16,6 +16,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import ErrorState from '../../components/ui/ErrorState'
 import FormField from '../../components/ui/FormField'
 import { SkeletonTable } from '../../components/ui/Skeleton'
+import { matchesAdminQuery, useAdminQueryFilter } from '../../lib/useAdminQueryFilter'
 
 const STATUS_CLASS = {
   draft: 'bg-surface-low text-ink-muted',
@@ -66,6 +67,7 @@ export default function AdminMerchItems() {
   const toast = useToast()
   const queryClient = useQueryClient()
   const itemsQuery = useMerchAdminItemsQuery()
+  const [query, setQuery] = useAdminQueryFilter()
   const [draft, setDraft] = useState(null)
   const [originalImages, setOriginalImages] = useState([])
   const [folder] = useState(newFolder)
@@ -424,20 +426,39 @@ export default function AdminMerchItems() {
     )
   }
 
+  const allItems = itemsQuery.data ?? []
+  const visibleItems = query.trim()
+    ? allItems.filter((item) => matchesAdminQuery(query, [item.name, item.description, item.status]))
+    : allItems
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-muted">
-          {itemsQuery.data?.length ?? 0} item{itemsQuery.data?.length === 1 ? '' : 's'}. New items start as drafts.
+          {visibleItems.length} item{visibleItems.length === 1 ? '' : 's'}. New items start as drafts.
         </p>
         <Button size="sm" onClick={openNew}>
           New item
         </Button>
       </div>
 
-      {itemsQuery.data?.length ? (
+      <label className="relative block max-w-sm">
+        <span className="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-ink-muted" aria-hidden="true">
+          search
+        </span>
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search items"
+          aria-label="Search merch items"
+          className="min-h-10 w-full rounded-md border border-hairline bg-surface py-2 pl-10 pr-3 text-sm text-ink-900 focus:border-brand focus:outline-none"
+        />
+      </label>
+
+      {visibleItems.length ? (
         <div className="flex flex-col gap-3">
-          {itemsQuery.data.map((item) => {
+          {visibleItems.map((item) => {
             const variantCount = item.merch_variants?.length ?? 0
             const stockTotal = (item.merch_variants ?? []).reduce(
               (sum, variant) => sum + (variant.stock ?? 0),
