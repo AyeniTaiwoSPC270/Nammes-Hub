@@ -5,6 +5,7 @@ import { useToast } from '../../lib/ToastContext'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
+import { SkeletonTable } from '../../components/ui/Skeleton'
 import { Avatar } from '../../components/quiz/QuizParts'
 import { formatScore } from '../../data/quiz'
 
@@ -112,7 +113,9 @@ export default function AdminBattles() {
         {ratings.isError ? (
           <ErrorState message="Couldn't load the ranking." onRetry={ratings.refetch} />
         ) : ratings.isLoading ? (
-          <p className="mt-2 text-ink-muted">Loading…</p>
+          <div className="mt-3">
+            <SkeletonTable columns={5} rows={5} />
+          </div>
         ) : ratings.data.length === 0 ? (
           <p className="mt-2 text-ink-muted">Nobody is ranked yet. A player appears after a finished battle against another real player.</p>
         ) : (
@@ -145,7 +148,9 @@ export default function AdminBattles() {
         {sets.isError ? (
           <ErrorState message="Couldn't load the community quizzes." onRetry={sets.refetch} />
         ) : sets.isLoading ? (
-          <p className="mt-2 text-ink-muted">Loading…</p>
+          <div className="mt-3">
+            <SkeletonTable columns={3} rows={3} />
+          </div>
         ) : sets.data.length === 0 ? (
           <p className="mt-2 text-ink-muted">None yet.</p>
         ) : (
@@ -169,7 +174,9 @@ export default function AdminBattles() {
         {battles.isError ? (
           <ErrorState message="Couldn't load the battles." onRetry={battles.refetch} />
         ) : battles.isLoading ? (
-          <p className="mt-2 text-ink-muted">Loading…</p>
+          <div className="mt-3">
+            <SkeletonTable columns={3} rows={3} />
+          </div>
         ) : battles.data.length === 0 ? (
           <p className="mt-2 text-ink-muted">No battles yet.</p>
         ) : (

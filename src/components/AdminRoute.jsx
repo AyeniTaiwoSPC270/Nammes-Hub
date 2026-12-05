@@ -6,6 +6,7 @@ import { getAalStatus } from '../lib/mfa'
 import { supabase } from '../lib/supabaseClient'
 import AuthCard from './AuthCard'
 import MfaChallenge from './MfaChallenge'
+import { PageSkeleton } from './ui/RouteSkeletons'
 
 export default function AdminRoute() {
   const { session, user, loading } = useAuth()
@@ -18,11 +19,11 @@ export default function AdminRoute() {
     getAalStatus().then(setAal)
   }, [session])
 
-  if (loading) return null
+  if (loading) return <PageSkeleton />
   if (!session) return <Navigate to="/login" state={{ from: location }} replace />
-  if (adminRowQuery.isPending) return null
+  if (adminRowQuery.isPending) return <PageSkeleton />
   if (!adminRowQuery.data) return <Navigate to="/" replace />
-  if (aal === null) return null
+  if (aal === null) return <PageSkeleton />
 
   // Admins who set up two-factor login must pass the code step before the admin area opens.
   if (aal === 'challenge') {

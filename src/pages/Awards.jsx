@@ -22,6 +22,24 @@ import { shareOrDownloadCard } from '../lib/shareCard'
 const CARD_STAGGER = 0.06
 const MAX_STAGGER_DELAY = 0.3
 
+// One shape for every phase's wait: the banner is already painted above, so only the body needs to
+// hold the space. A null here collapses the page and shows the footer first.
+function AwardsLoadingSkeleton() {
+  return (
+    <div className="mx-auto max-w-[700px] px-5 py-12 sm:px-6" aria-busy="true" aria-label="Loading awards">
+      <div className="h-8 w-2/3 animate-pulse rounded-sm bg-hairline" />
+      <div className="mt-3 h-4 w-full animate-pulse rounded-sm bg-hairline" />
+      <div className="mt-5 h-24 animate-pulse rounded-lg bg-surface-low" />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="mt-6 rounded-lg border border-hairline bg-surface p-5 shadow-sm">
+          <div className="h-4 w-1/3 animate-pulse rounded-sm bg-hairline" />
+          <div className="mt-3 h-16 animate-pulse rounded-md bg-hairline" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // The banner is owned by the wrapper below so that every phase keeps its own early return.
 // Season state stays the subheading: the banner says what the page is, the heading says which season.
 function AwardsBody() {
@@ -114,7 +132,7 @@ function AwardsBody() {
       </div>
     )
   }
-  if (seasonQuery.isLoading || authLoading) return null
+  if (seasonQuery.isLoading || authLoading) return <AwardsLoadingSkeleton />
 
   if (!season) {
     return (
@@ -125,7 +143,9 @@ function AwardsBody() {
   }
 
   if (season.phase === 'revealed') {
-    if (!nomineesQuery.data || !seasonTallyQuery.data || ballotCountQuery.data === undefined) return null
+    if (!nomineesQuery.data || !seasonTallyQuery.data || ballotCountQuery.data === undefined) {
+      return <AwardsLoadingSkeleton />
+    }
     const nomineesByCategory = {}
     categoryIds.forEach((id) => {
       nomineesByCategory[id] = nomineesQuery.data.filter((n) => n.category_id === id)
@@ -273,7 +293,7 @@ function AwardsBody() {
   }
 
   if (season.phase === 'voting') {
-    if (!nomineesQuery.data || !myVotesQuery.data) return null
+    if (!nomineesQuery.data || !myVotesQuery.data) return <AwardsLoadingSkeleton />
 
     if (myVotesQuery.data.length > 0) {
       return (

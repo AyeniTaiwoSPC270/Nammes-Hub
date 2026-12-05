@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import Button from '../../../components/ui/Button'
+import { SkeletonTable } from '../../../components/ui/Skeleton'
 import {
   HOD_FAN_QUERY_KEY,
   deleteNominee,
@@ -416,7 +417,7 @@ export default function HodFansBody({ bundle, editionId }) {
   const board = useLeaderboardQuery(editionId)
 
   if (!bundle?.edition) return <Notice>Create the edition on the Edition tab first.</Notice>
-  if (admin.isLoading) return <p className="text-ink-muted">Loading fan data…</p>
+  if (admin.isLoading) return <SkeletonTable columns={4} rows={4} />
   if (admin.isError) return <Notice tone="danger">{admin.error.message}</Notice>
 
   const data = admin.data ?? { ballots: [], nominees: [], votes: [], entrants: [], teams: [] }

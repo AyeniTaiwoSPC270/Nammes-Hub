@@ -245,7 +245,13 @@ export default function CbtExam() {
   if (phase === 'loading') {
     return (
       <CbtShell>
-        <p className="mt-16 text-center text-xl text-ink-muted">Loading your exam…</p>
+        <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading your exam">
+          <div className="h-4 w-40 animate-pulse rounded-sm bg-hairline" />
+          <div className="h-36 animate-pulse rounded-2xl border border-hairline bg-surface" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-12 animate-pulse rounded-xl border border-hairline bg-surface" />
+          ))}
+        </div>
       </CbtShell>
     )
   }

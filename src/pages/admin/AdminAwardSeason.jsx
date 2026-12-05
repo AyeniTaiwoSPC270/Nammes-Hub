@@ -18,6 +18,7 @@ import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import FormField from '../../components/ui/FormField'
 import Badge from '../../components/ui/Badge'
+import { PageSkeleton } from '../../components/ui/RouteSkeletons'
 import ErrorState from '../../components/ui/ErrorState'
 import CategoryEditorCard from '../../components/admin/awards/CategoryEditorCard'
 
@@ -164,7 +165,7 @@ export default function AdminAwardSeason() {
       </div>
     )
   }
-  if (seasonId && !hydrated) return null
+  if (seasonId && !hydrated) return <PageSkeleton />
 
   const phase = seasonQuery.data?.phase
   const locked = Boolean(seasonId) && phase !== 'nominating'

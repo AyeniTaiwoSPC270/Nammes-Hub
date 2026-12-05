@@ -8,6 +8,7 @@ import { useToast } from '../../lib/ToastContext'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
+import { PageSkeleton } from '../../components/ui/RouteSkeletons'
 import { Avatar } from '../../components/quiz/QuizParts'
 import ResultCardModal from '../../components/quiz/ResultCardModal'
 import { boardCardUrl, cardFilename } from '../../lib/quizCard'
@@ -125,7 +126,7 @@ export default function AdminQuizReport() {
       </div>
     )
   }
-  if (!report) return <p className="mx-auto max-w-[1100px] px-5 py-12 text-ink-muted sm:px-6">Loading…</p>
+  if (!report) return <PageSkeleton />
 
   const { session } = query.data
   const title = session.quizzes?.title ?? 'Deleted quiz'

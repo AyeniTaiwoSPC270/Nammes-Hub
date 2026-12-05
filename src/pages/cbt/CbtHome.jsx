@@ -120,7 +120,11 @@ export default function CbtHome() {
             </button>
           </div>
         ) : !data ? (
-          <p className="rounded-xl border border-hairline bg-surface px-5 py-6 text-center text-ink-muted">Loading exams…</p>
+          <ul className="flex flex-col gap-3" aria-busy="true" aria-label="Loading exams">
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="h-32 animate-pulse rounded-xl border border-hairline bg-surface" />
+            ))}
+          </ul>
         ) : courses.length === 0 ? (
           <div className="flex flex-col items-center gap-1.5 rounded-xl border border-dashed border-hairline bg-surface-low px-6 py-10 text-center">
             <span className="material-symbols-outlined mb-1 text-3xl text-ink-muted" aria-hidden="true">

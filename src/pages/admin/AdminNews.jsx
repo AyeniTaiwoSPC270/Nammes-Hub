@@ -79,7 +79,7 @@ export default function AdminNews() {
       <p className="mt-4 max-w-3xl text-ink-muted">{current.description}</p>
 
       <div id={ids.panel} role="tabpanel" aria-labelledby={`news-tab-${tab}`} className="mt-6">
-        <Suspense fallback={<p className="text-ink-muted">Loading…</p>}>
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-lg border border-hairline bg-surface" />}>
           {tab === 'design' ? <Body page="news" /> : <Body />}
         </Suspense>
       </div>

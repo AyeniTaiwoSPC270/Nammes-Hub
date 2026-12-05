@@ -78,7 +78,7 @@ export default function AdminEvents() {
       <div id={ids.panel} role="tabpanel" aria-labelledby={`events-tab-${tab}`} className="mt-6">
         {/* The page is passed as a prop rather than read from the URL inside the studio, so the body cannot be
             pointed at the other page's table by a stale link. */}
-        <Suspense fallback={<p className="text-ink-muted">Loading…</p>}>
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-lg border border-hairline bg-surface" />}>
           {tab === 'design' ? <Body page="events" /> : <Body />}
         </Suspense>
       </div>

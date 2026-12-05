@@ -20,6 +20,7 @@ import { sanitizeGameOptions } from '../../../api/_lib/quizGrading.js'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import FormField from '../../components/ui/FormField'
+import { SkeletonText } from '../../components/ui/Skeleton'
 import ErrorState from '../../components/ui/ErrorState'
 import QuestionCard from '../../components/admin/quizEditor/QuestionCard'
 import TeamSettings from '../../components/admin/quizEditor/TeamSettings'
@@ -132,7 +133,13 @@ const [dialog, setDialog] = useState(null) // 'import' or 'bank'
       <h1 className="text-3xl font-bold text-ink-900">{id ? 'Edit quiz' : 'New quiz'}</h1>
 
       {!loaded ? (
-        <p className="mt-6 text-ink-muted">Loading…</p>
+        <div className="mt-6 flex flex-col gap-4" aria-busy="true" aria-label="Loading quiz">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded-lg border border-hairline bg-surface p-5 shadow-sm">
+              <SkeletonText lines={3} />
+            </div>
+          ))}
+        </div>
       ) : (
         <div className="mt-6 flex flex-col gap-5">
           <FormField label="Quiz title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder="Freshers' week quiz" />

@@ -5,6 +5,7 @@ import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
 import ErrorState from '../../components/ui/ErrorState'
+import { SkeletonTable } from '../../components/ui/Skeleton'
 import ExamEditor from '../../components/admin/cbt/ExamEditor'
 import { fetchCourses, fetchExams, addCourse, deleteCourse, createExam } from '../../data/cbtAdmin'
 import { LEVEL_LABEL } from '../../data/cbt'
@@ -148,7 +149,7 @@ export default function AdminCbt() {
         {failed ? (
           <ErrorState message="Couldn't load the CBT exams." onRetry={() => { courses.refetch(); exams.refetch() }} />
         ) : courses.isLoading || exams.isLoading ? (
-          <p className="text-ink-muted">Loading…</p>
+          <SkeletonTable columns={3} rows={3} />
         ) : courses.data.length === 0 ? (
           <p className="rounded-xl border border-hairline bg-surface p-5 text-ink-muted">No courses yet. Add your first one above.</p>
         ) : (

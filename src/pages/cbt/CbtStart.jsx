@@ -145,7 +145,16 @@ export default function CbtStart() {
   if (!info) {
     return (
       <CbtShell>
-        <p className="mt-16 text-center text-xl text-ink-muted">Loading…</p>
+        <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading exam">
+          <div className="h-4 w-24 animate-pulse rounded-sm bg-hairline" />
+          <div className="h-8 w-2/3 animate-pulse rounded-sm bg-hairline" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="h-16 animate-pulse rounded-xl border border-hairline bg-surface" />
+            ))}
+          </div>
+          <div className="h-40 animate-pulse rounded-2xl border border-hairline bg-surface" />
+        </div>
       </CbtShell>
     )
   }

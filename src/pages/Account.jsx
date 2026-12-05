@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import { useToast } from '../lib/ToastContext'
 import Reveal from '../components/ui/Reveal'
+import { SkeletonText } from '../components/ui/Skeleton'
 import Button from '../components/ui/Button'
 import FormField from '../components/ui/FormField'
 import FeedbackLauncher from '../components/FeedbackLauncher'
@@ -23,7 +24,20 @@ export default function Account() {
 
   const [nameDraft, setNameDraft] = useState(null)
 
-  if (loading || (user && (prefQuery.isLoading || profileQuery.isLoading))) return null
+  if (loading || (user && (prefQuery.isLoading || profileQuery.isLoading))) {
+    return (
+      <div className="mx-auto max-w-[600px] px-5 py-12 sm:px-6" aria-busy="true" aria-label="Loading account">
+        <div className="h-8 w-40 animate-pulse rounded-sm bg-hairline" />
+        <div className="mt-2 h-4 w-56 animate-pulse rounded-sm bg-hairline" />
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="mt-6 rounded-lg border border-hairline bg-surface p-5 shadow-sm">
+            <SkeletonText lines={2} />
+            <div className="mt-4 h-10 w-full animate-pulse rounded-md bg-hairline" />
+          </div>
+        ))}
+      </div>
+    )
+  }
   if (!user) return <Navigate to="/login" replace />
 
   const enabled = prefQuery.data ?? true

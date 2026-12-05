@@ -81,7 +81,7 @@ export default function AdminCalendar() {
       <p className="mt-4 max-w-3xl text-ink-muted">{current.description}</p>
 
       <div id="calendar-tabpanel" role="tabpanel" aria-labelledby={`calendar-tab-${tab}`} className="mt-6">
-        <Suspense fallback={<p className="text-ink-muted">Loading…</p>}>
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-lg border border-hairline bg-surface" />}>
           <Body />
         </Suspense>
       </div>
