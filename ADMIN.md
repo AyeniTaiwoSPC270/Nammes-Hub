@@ -144,6 +144,27 @@ and it switches the `merch` flag off. Type `DELETE ALL MERCH` to arm the button.
 and email templates stay, so you can set up the next drop immediately; the data itself cannot be
 recovered. Export the Orders CSVs first if the records matter.
 
+## Exam Week (CBT) Protocol
+
+72 hours before the first exam window:
+
+- **Freeze non-essential deploys.** Only exam-critical fixes ship. Merge nothing that touches routing,
+auth, the quiz tick or the database unless it is the fix.
+- **Confirm the rollback target.** Vercel → Deployments: know the last known-good deployment URL, and
+  check that `vercel rollback` is available to the owner.
+- **Staff the window** 08:00–17:00 with two admins on the phone tree, and post the student FAQ/WhatsApp
+  copy before the first paper.
+- **Pre-check the switches.** `cbt_enabled` is true (`select key, enabled from feature_flags`), and the
+  `quiz-tick` cron is scheduled and has recent successful runs.
+- **Acknowledge the `/api/health` alert** in UptimeRobot so a real page is not lost among stale ones.
+
+One hour before each paper: run one end-to-end smoke attempt with a fixture student (start → answer →
+submit) on the live site, and read the runbooks `docs/runbooks/cbt-degraded.md` and
+`docs/runbooks/site-down.md`.
+
+During the window: use the runbook's **Confirm in 2 minutes** section before changing anything. If a
+question is academic (extra time, missed window), the exam officer decides; the admin only reports facts.
+
 ## If the admin forms don't cover something
 
 The Supabase dashboard's **Table Editor** can view and edit any row directly, in any

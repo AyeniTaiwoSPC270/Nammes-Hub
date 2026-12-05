@@ -12,6 +12,7 @@ import { useOwnAdminRowQuery } from './data/admins'
 import { useSiteContentQuery } from './data/siteContent'
 import { lazyRetry } from './lib/lazyRetry'
 import Offline from './pages/Offline'
+import FeatureGate from './components/FeatureGate'
 
 const Maintenance = lazyRetry(() => import('./pages/Maintenance'))
 
@@ -206,42 +207,52 @@ export default function App() {
               key={path}
               path={path}
               element={
-                <Suspense fallback={null}>
-                  <PlayBattle />
-                </Suspense>
+                <FeatureGate flag="battles_enabled" title="Battles are paused">
+                  <Suspense fallback={null}>
+                    <PlayBattle />
+                  </Suspense>
+                </FeatureGate>
               }
             />
           ))}
           <Route
             path="cbt"
             element={
-              <Suspense fallback={null}>
-                <CbtHome />
-              </Suspense>
+              <FeatureGate flag="cbt_enabled" title="CBT is paused">
+                <Suspense fallback={null}>
+                  <CbtHome />
+                </Suspense>
+              </FeatureGate>
             }
           />
           <Route
             path="cbt/make"
             element={
-              <Suspense fallback={null}>
-                <CbtMake />
-              </Suspense>
+              <FeatureGate flag="cbt_enabled" title="CBT is paused">
+                <Suspense fallback={null}>
+                  <CbtMake />
+                </Suspense>
+              </FeatureGate>
             }
           />
           <Route
             path="cbt/:code"
             element={
-              <Suspense fallback={null}>
-                <CbtStart />
-              </Suspense>
+              <FeatureGate flag="cbt_enabled" title="CBT is paused">
+                <Suspense fallback={null}>
+                  <CbtStart />
+                </Suspense>
+              </FeatureGate>
             }
           />
           <Route
             path="cbt/:code/exam"
             element={
-              <Suspense fallback={null}>
-                <CbtExam />
-              </Suspense>
+              <FeatureGate flag="cbt_enabled" title="CBT is paused">
+                <Suspense fallback={null}>
+                  <CbtExam />
+                </Suspense>
+              </FeatureGate>
             }
           />
           <Route
@@ -365,7 +376,7 @@ export default function App() {
                 <Route path="admin/system" element={<AdminSystem />} />
                 <Route path="admin/security" element={<AdminSecurity />} />
                 <Route path="admin/reviews" element={<AdminReviews />} />
-                <Route path="admin/broadcasts" element={<AdminBroadcasts />} />
+                <Route path="admin/broadcasts" element={<FeatureGate flag="broadcasts" title="Broadcasts are paused"><AdminBroadcasts /></FeatureGate>} />
                 <Route path="admin/email-templates" element={<AdminEmailTemplates />} />
                 <Route path="admin/outlines" element={<AdminOutlines />} />
                 <Route path="admin/submissions" element={<AdminSubmissions />} />
