@@ -12,6 +12,7 @@ import Button from '../../components/ui/Button'
 import FormField from '../../components/ui/FormField'
 import Toggle from '../../components/ui/Toggle'
 import ErrorState from '../../components/ui/ErrorState'
+import { PageSkeleton } from '../../components/ui/RouteSkeletons'
 import QuestionEditorCard from '../../components/admin/forms/QuestionEditorCard'
 import ShareFormModal from '../../components/admin/ShareFormModal'
 import FormDesignModal from '../../components/admin/forms/FormDesignModal'
@@ -200,7 +201,7 @@ export default function AdminFormEditor() {
     )
   }
 
-  if (id && !hydrated) return null
+  if (id && !hydrated) return <PageSkeleton />
 
   return (
     <div className="mx-auto max-w-[900px] px-5 py-12 sm:px-6">

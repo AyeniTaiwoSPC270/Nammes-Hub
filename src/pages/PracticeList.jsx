@@ -36,7 +36,11 @@ export default function PracticeList() {
           {error ? (
             <p role="alert" className="rounded-2xl bg-red-600/12 px-4 py-3 text-center text-sm font-semibold text-red-600">{error}</p>
           ) : quizzes === null ? (
-            <p className="mt-10 text-center text-xl text-ink-muted">Loading…</p>
+            <div className="mt-4 flex flex-col gap-3" aria-busy="true" aria-label="Loading quizzes">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="h-28 animate-pulse rounded-3xl border border-hairline bg-surface" />
+              ))}
+            </div>
           ) : quizzes.length === 0 ? (
             <p className="rounded-2xl border border-hairline bg-surface p-5 text-center text-ink-muted">No quiz is open for practice right now. Check back soon.</p>
           ) : (

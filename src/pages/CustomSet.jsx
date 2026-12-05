@@ -89,7 +89,13 @@ export default function CustomSet() {
               {mine && <button type="button" onClick={() => { forgetMySet(code); navigate('/make') }} className="font-semibold text-orange-500 underline">Forget this one</button>}
             </div>
           ) : !set ? (
-            <p className="mt-16 text-center text-xl text-ink-muted">Loading…</p>
+            <div className="mt-6 flex flex-col items-center gap-4" aria-busy="true" aria-label="Loading quiz">
+              <div className="h-14 w-14 animate-pulse rounded-full bg-hairline" />
+              <div className="h-8 w-2/3 animate-pulse rounded-xl bg-hairline" />
+              <div className="h-4 w-1/2 animate-pulse rounded-xl bg-hairline" />
+              <div className="mt-4 h-14 w-full animate-pulse rounded-2xl bg-hairline" />
+              <div className="h-14 w-full animate-pulse rounded-2xl bg-hairline" />
+            </div>
           ) : (
             <>
               <div className="flex flex-col items-center gap-2 text-center">

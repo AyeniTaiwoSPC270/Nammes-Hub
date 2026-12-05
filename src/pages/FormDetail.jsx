@@ -11,6 +11,7 @@ import FormThemeShell, { FormHeaderCard, questionCardStyle } from '../components
 import { cardGap, hasTheme, normalizeTheme } from '../lib/formTheme'
 import { useSiteChrome } from '../lib/ChromeContext'
 import Button from '../components/ui/Button'
+import { FormRouteSkeleton } from '../components/ui/RouteSkeletons'
 import ErrorState from '../components/ui/ErrorState'
 import EmptyState from '../components/ui/EmptyState'
 import Reveal from '../components/ui/Reveal'
@@ -109,7 +110,7 @@ export default function FormDetail() {
     )
   }
 
-  if (formQuery.isLoading || authLoading || !form) return null
+  if (formQuery.isLoading || authLoading || !form) return <FormRouteSkeleton />
 
   if (!isFormOpen(form)) {
     return (

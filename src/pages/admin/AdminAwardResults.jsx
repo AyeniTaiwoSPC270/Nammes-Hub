@@ -4,6 +4,7 @@ import { useNomineesQuery } from '../../data/awardNominees'
 import { useSeasonTallyQuery, sumVotes } from '../../data/awardVotes'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import ErrorState from '../../components/ui/ErrorState'
+import { PageSkeleton } from '../../components/ui/RouteSkeletons'
 import ResultsSummary from '../../components/awards/ResultsSummary'
 
 export default function AdminAwardResults() {
@@ -21,7 +22,7 @@ export default function AdminAwardResults() {
       </div>
     )
   }
-  if (!seasonQuery.data || !nomineesQuery.data || !tallyQuery.data) return null
+  if (!seasonQuery.data || !nomineesQuery.data || !tallyQuery.data) return <PageSkeleton />
 
   const totalVotes = sumVotes(tallyQuery.data)
   const nomineesByCategory = {}

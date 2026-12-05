@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
+import { AuthRouteSkeleton } from './ui/RouteSkeletons'
 
 // Login, sign-up and forgot-password are for people with no session, so a signed-in visitor is sent
 // home. The answer is taken once, when the page is reached, never on every session change: /login
@@ -11,7 +12,7 @@ export default function GuestRoute() {
   const { session, loading } = useAuth()
   const signedInOnArrival = useRef(null)
 
-  if (loading) return null
+  if (loading) return <AuthRouteSkeleton />
   if (signedInOnArrival.current === null) signedInOnArrival.current = Boolean(session)
 
   if (signedInOnArrival.current) return <Navigate to="/" replace />

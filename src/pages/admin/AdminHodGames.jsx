@@ -105,7 +105,7 @@ export default function AdminHodGames() {
         ) : bundleQuery.isError ? (
           <ErrorState message="This edition could not be loaded." onRetry={bundleQuery.refetch} />
         ) : (
-          <Suspense fallback={<p className="text-ink-muted">Loading…</p>}>
+          <Suspense fallback={<div className="h-64 animate-pulse rounded-lg border border-hairline bg-surface" />}>
             <Body
               bundle={bundleQuery.data ?? null}
               editions={editions}

@@ -9,6 +9,7 @@ import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import FormField from '../../components/ui/FormField'
 import EmptyState from '../../components/ui/EmptyState'
+import { PageSkeleton } from '../../components/ui/RouteSkeletons'
 import ErrorState from '../../components/ui/ErrorState'
 import NomineePhotoUploadField from '../../components/awards/NomineePhotoUploadField'
 
@@ -52,7 +53,7 @@ export default function AdminAwardCurate() {
       </div>
     )
   }
-  if (!categoryQuery.data || !nominationsQuery.data) return null
+  if (!categoryQuery.data || !nominationsQuery.data) return <PageSkeleton />
 
   const groups = groupNominationsByText(nominationsQuery.data)
   const nominees = nomineesQuery.data ?? []
