@@ -1,4 +1,6 @@
 import { Link, Navigate } from 'react-router-dom'
+import PageBanner from '../components/PageBanner'
+import { usePageBanner } from '../data/pageBanners'
 import { useMerchFlag, useMerchItemsQuery, merchImageUrl } from '../data/merch'
 import { formatNaira } from '../../api/_lib/merchRules'
 import { merchAvailability } from '../lib/merchStatus'
@@ -60,23 +62,26 @@ function ItemCard({ item }) {
 export default function Merch() {
   const enabled = useMerchFlag()
   const itemsQuery = useMerchItemsQuery(enabled)
+  const banner = usePageBanner('merch')
 
   // The kill switch takes the page with it, not just the nav link: a bookmarked URL must not land on
   // a half-built store after the exco has switched merch off.
   if (!enabled) return <Navigate to="/" replace />
 
   return (
-    <div className="mx-auto max-w-[1080px] px-5 py-12 sm:px-6">
-      <header className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[.12em] text-brand-orange">NAMMES merch</p>
-        <h1 className="mt-2 text-3xl font-bold text-ink-900">Department merch</h1>
-        <p className="mt-3 text-ink-muted">
-          Book an item here, pay by bank transfer to the NAMMES account, and upload your receipt. Your order is
-          confirmed once an admin checks the payment. Pickup only.
-        </p>
-      </header>
+    <div>
+      <PageBanner
+        images={banner?.image_urls}
+        transition={banner?.transition}
+        intervalSeconds={banner?.interval_seconds}
+        title={banner?.title ?? 'Department merch'}
+        subtitle={
+          banner?.subtitle ??
+          'Book an item here, pay by bank transfer to the NAMMES account, and upload your receipt. Your order is confirmed once an admin checks the payment. Pickup only.'
+        }
+      />
 
-      <div className="mt-8">
+      <div className="mx-auto max-w-[1080px] px-5 py-12 sm:px-6">
         {itemsQuery.isPending ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, index) => (
@@ -98,15 +103,15 @@ export default function Merch() {
             description="The next drop will appear here when an admin makes it live."
           />
         )}
-      </div>
 
-      <p className="mt-8 text-sm text-ink-muted">
-        Already booked?{' '}
-        <Link to="/merch/orders" className="font-semibold text-brand hover:underline">
-          See your orders
-        </Link>
-        .
-      </p>
+        <p className="mt-8 text-sm text-ink-muted">
+          Already booked?{' '}
+          <Link to="/merch/orders" className="font-semibold text-brand hover:underline">
+            See your orders
+          </Link>
+          .
+        </p>
+      </div>
     </div>
   )
 }

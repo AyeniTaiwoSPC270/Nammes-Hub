@@ -91,6 +91,22 @@ describe('every editable page has a banner row a rebuild would seed', () => {
 
     for (const page of pages) expect(seeded, `no tracked SQL inserts a page_banners row for "${page}"`).toContain(page)
   })
+
+  it('every banner key a page reads is one the editor can edit', () => {
+    // The reverse direction: a page can read a key the editor never lists, as /follow did, and then its copy
+    // is the JSX fallback forever with no way to change it. The admin list is the only editing surface.
+    const source = readFileSync('src/pages/admin/AdminPageBanners.jsx', 'utf8').replace(/\r\n/g, '\n')
+    const pages = [...(source.match(/const PAGES = \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/\{\s*key:\s*'([^']+)'/g)].map((m) => m[1])
+
+    const files = readdirSync('src', { recursive: true }).filter((f) => String(f).endsWith('.jsx'))
+    const used = new Set()
+    for (const file of files) {
+      const text = readFileSync(`src/${file}`, 'utf8')
+      for (const match of text.matchAll(/usePageBanner\('([^']+)'\)/g)) used.add(match[1])
+    }
+    expect(used.size, 'no usePageBanner call was found').toBeGreaterThan(0)
+    for (const key of used) expect(pages, `"${key}" is read by a page but missing from AdminPageBanners`).toContain(key)
+  })
 })
 
 describe('every outlines column the app reads has DDL', () => {
