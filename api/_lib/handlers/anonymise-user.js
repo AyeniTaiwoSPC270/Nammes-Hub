@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { logError } from '../logError.js'
 import { getCaller, bearerToken } from '../authz.js'
 import { isUuid } from '../validate.js'
+import { recordAdminAction } from '../audit.js'
 
 const BAN_FOREVER = '876000h'
 
@@ -68,6 +69,16 @@ export function createAnonymiseUserHandler(getClient) {
       res.status(502).json({ error: 'Details removed, but the sign-in email could not be cleared. Run it again.' })
       return
     }
+
+    // The scrub touches Auth and several tables, so no single trigger describes it. Record only that it
+    // happened, never the details it removed.
+    await recordAdminAction(supabaseAdmin, caller, {
+      action: 'anonymise-user',
+      entity: 'auth.users',
+      entityId: userId,
+      before: { anonymised: false },
+      after: { anonymised: true },
+    })
 
     res.status(200).json({ success: true })
   }

@@ -144,6 +144,20 @@ and it switches the `merch` flag off. Type `DELETE ALL MERCH` to arm the button.
 and email templates stay, so you can set up the next drop immediately; the data itself cannot be
 recovered. Export the Orders CSVs first if the records matter.
 
+## Key rotation
+
+Rotate `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET`, `RESEND_API_KEY`, `UPSTASH_*` and `WEBHOOK_SECRET`
+every 90 days, and immediately if one leaks. Follow `docs/runbooks/secrets-rotation.md`: create the new
+value, set it in Vercel, redeploy and verify, then revoke the old one — never the other way round. Record
+the date below.
+
+| Secret | Last rotated |
+|---|---|
+| Service-role key | _not yet recorded_ |
+| Turnstile secret | _not yet recorded_ |
+| Resend API key | _not yet recorded_ |
+| Webhook secret | _not yet recorded_ |
+
 ## Exam Week (CBT) Protocol
 
 72 hours before the first exam window:
