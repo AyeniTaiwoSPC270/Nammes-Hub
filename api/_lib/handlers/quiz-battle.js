@@ -53,6 +53,16 @@ export function createQuizBattleHandler(
     }
 
     const supabaseAdmin = getClient()
+
+    // Starting or joining is gated on the server as well as at the route, so an open tab cannot create a room
+    // while battles are paused. A duel already in progress continues: its players are mid-game.
+    if (op === 'create' || op === 'join') {
+      const { data: battleFlag } = await supabaseAdmin.from('feature_flags').select('enabled').eq('key', 'battles_enabled').maybeSingle()
+      if (battleFlag && battleFlag.enabled === false) {
+        res.status(503).json({ error: 'Battles are temporarily unavailable. Please try again shortly.' })
+        return
+      }
+    }
     const iso = (ms) => new Date(ms).toISOString()
     const fail = async (error, message) => {
       console.error(`quiz-battle: ${op} failed`, error)
