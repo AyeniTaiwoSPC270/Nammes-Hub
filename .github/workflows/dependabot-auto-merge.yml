@@ -1,0 +1,21 @@
+name: dependabot-auto-merge
+on: pull_request
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  automerge:
+    if: github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      # The update type is read from Dependabot's metadata, not parsed out of the
+      # PR title: a title like "Bump x from 1.2.3 to 1.2.4" contains no version
+      # level, so a title grep would silently fall through and merge majors too.
+      - uses: dependabot/fetch-metadata@v2
+        id: metadata
+      - name: Auto-merge patch and minor updates
+        if: contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.metadata.outputs.update-type)
+        run: gh pr merge "$PR_URL" --auto --squash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ github.event.pull_request.html_url }}

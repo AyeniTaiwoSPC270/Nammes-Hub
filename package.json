@@ -12,7 +12,8 @@
     "manual:build": "node scripts/manual/build.mjs",
     "manual:capture": "node scripts/manual/capture-screens.mjs scripts/manual/out/raw",
     "manual:capture:admin": "node scripts/manual/capture-screens.mjs scripts/manual/out/raw --admin",
-    "manual:prep": "node scripts/manual/prep-screens.mjs scripts/manual/out/raw"
+    "manual:prep": "node scripts/manual/prep-screens.mjs scripts/manual/out/raw",
+    "prepare": "husky"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -38,12 +39,16 @@
     "react-router-dom": "^7.18.1",
     "recharts": "^3.10.1",
     "resend": "^6.26.0",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^6.0.3",
+    "husky": "^9.1.7",
     "oxlint": "^1.71.0",
     "vite": "^8.1.1",
     "vitest": "^5.0.2"

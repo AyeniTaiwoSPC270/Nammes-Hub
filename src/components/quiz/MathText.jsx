@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { splitMath } from '../../lib/mathText'
+import { KATEX_OPTIONS, clampMathSource } from '../../lib/mathRender'
 
 // Quiz text with inline maths ($x^2$). Text without any maths is shown as plain text and never loads KaTeX. KaTeX is
 // loaded on first use and renders with trust turned off, so it only ever produces maths markup.
@@ -18,7 +19,7 @@ function Formula({ source }) {
     let cancelled = false
     loadKatex()
       .then((katex) => {
-        if (!cancelled) setHtml(katex.renderToString(source, { throwOnError: false, trust: false, output: 'html' }))
+        if (!cancelled) setHtml(katex.renderToString(clampMathSource(source), KATEX_OPTIONS))
       })
       .catch(() => {})
     return () => {
@@ -26,6 +27,7 @@ function Formula({ source }) {
     }
   }, [source])
   if (html === null) return <span>{source}</span>
+  // The output is KaTeX's own markup, rendered with trust off. See docs/security/html-surfaces.md.
   return <span dangerouslySetInnerHTML={{ __html: html }} />
 }
 

@@ -40,6 +40,18 @@ export function createQuizCbtHandler(
       return
     }
     const db = getClient()
+
+    // The kill switch is checked on the server too, not only by the route: a tab already open must not be
+    // able to start a new paper while CBT is paused. Resume/save/submit are deliberately not gated -- stranding
+    // an attempt mid-exam is worse than the outage the switch exists for.
+    if (op === 'start') {
+      const { data: cbtFlag } = await db.from('feature_flags').select('enabled').eq('key', 'cbt_enabled').maybeSingle()
+      if (cbtFlag && cbtFlag.enabled === false) {
+        res.status(503).json({ error: 'CBT is temporarily unavailable. Please try again shortly.' })
+        return
+      }
+    }
+
     const iso = (ms) => new Date(ms).toISOString()
     const fail = async (error, message) => {
       console.error(`quiz-cbt: ${op} failed`, error)

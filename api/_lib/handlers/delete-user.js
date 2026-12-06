@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { logError } from '../logError.js'
 import { getCaller, bearerToken } from '../authz.js'
+import { recordAdminAction } from '../audit.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -68,6 +69,16 @@ export default async function handler(req, res) {
     })
     return
   }
+
+  // No table trigger can see an Auth deletion, so the ledger entry is written here. Only presence is
+  // recorded: the deleted row's email and profile are exactly the personal data the ledger must not copy.
+  await recordAdminAction(supabaseAdmin, caller, {
+    action: 'delete-user',
+    entity: 'auth.users',
+    entityId: userId,
+    before: { present: true },
+    after: { present: false },
+  })
 
   res.status(200).json({ success: true })
 }
