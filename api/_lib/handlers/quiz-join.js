@@ -2,6 +2,8 @@ import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { isJoinCode, isAvatarId, validateNickname, newPlayerToken, hashToken, safeEqual, createRateLimiter, clientIp, MAX_PLAYERS, sanitizeGameOptions } from '../quiz.js'
 import { pickAutoTeam } from '../quizTeams.js'
 import { lobbyStartAtMs, lateJoinAllowed } from '../quizSchedule.js'
+import { withValidatedBody } from '../validated.js'
+import { QuizJoinSchema } from '../schemas/quiz-join.js'
 
 // A player who reloads sends the same nickname again, and `quiz_players_nickname` refuses it -- "That nickname is
 // taken. Pick another." is a true statement and a useless one, because the person asking is the person who took it.
@@ -249,4 +251,4 @@ export function createQuizJoinHandler(getClient, { allow = createRateLimiter({ m
   }
 }
 
-export default createQuizJoinHandler(getSupabaseAdmin)
+export default withValidatedBody(QuizJoinSchema, createQuizJoinHandler(getSupabaseAdmin))

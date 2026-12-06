@@ -4,6 +4,8 @@ import { verifyTurnstile } from './_lib/turnstileVerify.js'
 import { validateContact, validateReport, validateFeedback, validateAnswers } from './_lib/publicSubmission.js'
 import { validateSubscription, validateVote, validateEntrant, validatePredictions } from './_lib/hodFan.js'
 import { isUuid } from './_lib/validate.js'
+import { withValidatedBody } from './_lib/validated.js'
+import { SubmitPublicSchema } from './_lib/schemas/submit-public.js'
 
 // The raw token never reaches the database; only this hash does. 100 characters is generous for a
 // UUID and still bounded, so a payload cannot store an essay in the identity column.
@@ -440,4 +442,4 @@ export function createSubmitPublicHandler({
   }
 }
 
-export default createSubmitPublicHandler()
+export default withValidatedBody(SubmitPublicSchema, createSubmitPublicHandler())

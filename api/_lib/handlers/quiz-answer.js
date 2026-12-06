@@ -5,6 +5,8 @@ import {
 } from '../quiz.js'
 import { currentQuestion, optionOrderFor } from '../quizSessionQuestions.js'
 import { originalIndex, originalOrder } from '../quizDraw.js'
+import { withValidatedBody } from '../validated.js'
+import { QuizAnswerSchema } from '../schemas/quiz-answer.js'
 
 // A player submits an answer. Points come from the server's own clock and the reply never says whether the
 // answer was right: correctness is only revealed once the host moves the game to the reveal step.
@@ -162,4 +164,4 @@ export function createQuizAnswerHandler(getClient, { now = () => Date.now(), all
   }
 }
 
-export default createQuizAnswerHandler(getSupabaseAdmin)
+export default withValidatedBody(QuizAnswerSchema, createQuizAnswerHandler(getSupabaseAdmin))

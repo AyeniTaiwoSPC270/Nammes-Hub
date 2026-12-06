@@ -3,6 +3,8 @@ import { getCaller as checkCaller, bearerToken } from '../authz.js'
 import { isUuid } from '../validate.js'
 import { sanitizeCast } from '../quizCharacterArt.js'
 import { readQuizCast, saveQuizCast } from '../castStore.js'
+import { withValidatedBody } from '../validated.js'
+import { QuizCastSchema } from '../schemas/quiz-cast.js'
 
 // `roster` is public data used before a player joins; a join code reads the frozen session copy, while a quiz id reads
 // the live cast used by battles and practice. `cast` is the single admin write operation.
@@ -63,4 +65,4 @@ function cleanRoster(raw) {
   }
 }
 
-export default createQuizCastHandler(() => getSupabaseAdmin())
+export default withValidatedBody(QuizCastSchema, createQuizCastHandler(() => getSupabaseAdmin()))
