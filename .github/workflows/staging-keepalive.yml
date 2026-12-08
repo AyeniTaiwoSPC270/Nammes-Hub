@@ -1,0 +1,44 @@
+name: staging-keepalive
+
+# A free Supabase project pauses after a week with no requests. One weekly ping
+# to the API and to the staging deployment keeps both alive.
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Keep the staging deployment awake
+        env:
+          STAGING_URL: ${{ vars.STAGING_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STAGING_URL:-}" ]; then
+            echo "::error::Repository variable STAGING_URL is not set (e.g. https://staging.example.vercel.app)."
+            exit 1
+          fi
+          # /api/health queries the database, so one request wakes both.
+          curl -fsS --retry 3 --retry-delay 5 --max-time 30 "${STAGING_URL%/}/api/health" | tee /dev/stderr | grep -q '"ok":true'
+
+      - name: Keep the staging Supabase project awake
+        env:
+          STAGING_HEALTH_URL: ${{ vars.STAGING_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${STAGING_HEALTH_URL:-}" ]; then
+            echo "::error::Repository variable STAGING_HEALTH_URL is not set (e.g. https://<ref>.supabase.co/rest/v1/)."
+            exit 1
+          fi
+          # 401 is the expected answer without an apikey and still counts as activity.
+          code=$(curl -s -o /dev/null -w '%{http_code}' --retry 3 --retry-delay 5 --max-time 30 "$STAGING_HEALTH_URL")
+          echo "HTTP $code"
+          case "$code" in
+            2*|401) ;;
+            *) echo "::error::Unexpected status $code"; exit 1 ;;
+          esac

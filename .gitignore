@@ -28,6 +28,8 @@ dist-ssr
 
 .vercel
 .env*
+!.env.example
+!.env.staging.example
 
 # Supabase CLI local artefacts
 supabase/.temp/
