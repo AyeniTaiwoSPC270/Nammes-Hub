@@ -20,9 +20,11 @@ jobs:
           BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           set -euo pipefail
+          # Vercel never pauses a project; this step is only a smoke test. A
+          # preview URL changes per deployment, so it is optional on purpose.
           if [ -z "${STAGING_URL:-}" ]; then
-            echo "::error::Repository variable STAGING_URL is not set (e.g. https://staging.example.vercel.app)."
-            exit 1
+            echo "::notice::STAGING_URL is unset, skipping the deployment smoke test."
+            exit 0
           fi
           # Preview deployments use Vercel Authentication; the automation bypass
           # secret is the only way a scheduled job can reach one.
