@@ -144,6 +144,28 @@ and it switches the `merch` flag off. Type `DELETE ALL MERCH` to arm the button.
 and email templates stay, so you can set up the next drop immediately; the data itself cannot be
 recovered. Export the Orders CSVs first if the records matter.
 
+## Staging
+
+A second, free Supabase project (`Nammes-hub staging`, ref `hsrlqubjycwmyfxchkwv`) mirrors the schema so
+a migration, a backup drill or a risky change is rehearsed before it reaches production.
+
+- **Keys** live in `.env.staging` (gitignored; `.env.staging.example` shows the shape) and in Vercel's
+  **Preview** environment variables. Production values must never appear in either place. Preview
+  deployments therefore read staging data. To exercise them, push any branch and open its preview URL,
+  or use the `staging` branch alias.
+- **The schema is built from the repository, not the dashboard.** Apply `supabase/history/*.sql` in
+  numeric order, then every `supabase/migrations/*.sql` in filename order. The staging project stands at
+  108 files and 97 public tables. If the direct database host is unreachable (it is IPv6-only on some
+  networks), run the same files through the Management API with `SUPABASE_ACCESS_TOKEN` set.
+- **Preview deployments sit behind Vercel Authentication.** Open one in a browser while signed in to Vercel, or bypass it from a terminal with `vercel curl <url>`. The weekly keepalive job needs the
+  `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret (Project Settings → Deployment Protection); without it the job fails loudly instead of pinging nothing.
+- **Fixtures are the default test data.** `npm run seed:staging` upserts fixed ids, so running it twice
+  changes nothing. It seeds one owner, eighteen students, a live quiz, a CBT course and exam, an event,
+  a form with two responses and a few page views. Anything created by hand in staging is disposable —
+  re-running the seed does not delete it.
+- **Promoting a migration** means applying the same file to production in the SQL editor, after it has
+  run cleanly here. Never copy data between the two; only SQL files move.
+
 ## Key rotation
 
 Rotate `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET`, `RESEND_API_KEY`, `UPSTASH_*` and `WEBHOOK_SECRET`

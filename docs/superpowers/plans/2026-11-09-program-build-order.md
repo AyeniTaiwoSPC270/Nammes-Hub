@@ -31,6 +31,8 @@ Do the **setup checklist first** — nothing in Phase 3+ works without the accou
 | 2.1 | `2026-11-09-staging-environment.md` | every subsequent DB-bearing plan and every drill runs against staging |
 | 2.2 | `2026-11-09-backup-and-restore-drill.md` | backup exists before prod schema changes; restore is rehearsed before we need it |
 
+2.1 status: **schema and fixtures are live** — 108 SQL files applied to project `hsrlqubjycwmyfxchkwv`, 97 public tables, `npm run seed:staging` idempotent, `/api/health` green on the `staging` branch deployment. Every later mention of staging means this project.
+
 Gate to Phase 3: staging green end-to-end (signup → CBT → quiz → outlines), nightly backup produced, one restore drill completed.
 
 ## Phase 3 — Security and integrity hardening (risk reduction)
