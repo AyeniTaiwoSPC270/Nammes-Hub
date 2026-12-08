@@ -17,14 +17,21 @@ jobs:
       - name: Keep the staging deployment awake
         env:
           STAGING_URL: ${{ vars.STAGING_URL }}
+          BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
         run: |
           set -euo pipefail
           if [ -z "${STAGING_URL:-}" ]; then
             echo "::error::Repository variable STAGING_URL is not set (e.g. https://staging.example.vercel.app)."
             exit 1
           fi
+          # Preview deployments use Vercel Authentication; the automation bypass
+          # secret is the only way a scheduled job can reach one.
+          args=(-fsS --retry 3 --retry-delay 5 --max-time 30)
+          if [ -n "${BYPASS_SECRET:-}" ]; then
+            args+=(-H "x-vercel-protection-bypass: $BYPASS_SECRET" -H "x-vercel-set-bypass-cookie: false")
+          fi
           # /api/health queries the database, so one request wakes both.
-          curl -fsS --retry 3 --retry-delay 5 --max-time 30 "${STAGING_URL%/}/api/health" | tee /dev/stderr | grep -q '"ok":true'
+          curl "${args[@]}" "${STAGING_URL%/}/api/health" | tee /dev/stderr | grep -q '"ok":true'
 
       - name: Keep the staging Supabase project awake
         env:
