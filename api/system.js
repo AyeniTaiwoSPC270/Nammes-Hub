@@ -16,6 +16,7 @@ import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
 import merchPurge from './_lib/handlers/merch-purge.js'
 import adminSearch from './_lib/handlers/admin-search.js'
+import alertTest from './_lib/handlers/alert-test.js'
 
 // One function for the System page routes, the email worker, the calendar reminder worker, the handbook PDF
 // builder (see api/account.js for why routes share functions) and the Open Graph previews.
@@ -27,6 +28,7 @@ const ACTIONS = {
   'admin-issues': adminIssues,
   'admin-search': adminSearch,
   'system-test': systemTest,
+  'alert-test': alertTest,
   'email-worker': emailWorker,
   'handbook-build': handbookBuild,
   'calendar-reminders': calendarReminders,

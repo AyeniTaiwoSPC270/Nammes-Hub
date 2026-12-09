@@ -189,6 +189,31 @@ with a `Retry-After` header. The counters live under `rl:<bucket>:<actor>`; the 
   before suspecting the app.
 - **Nothing here counts an authenticated admin request**, and `/api/health` is never limited (UptimeRobot probes it).
 
+## Reliability
+
+Two numbers, both checked from **outside** the site, so they describe what a student experiences rather than what the
+server believes about itself.
+
+| SLO | Target | Where it is measured |
+|---|---|---|
+| Availability | **99.5%** of 5-minute probes | UptimeRobot → `https://www.nammeshub.com.ng/api/health` |
+| Latency | **p95 under 500 ms** for API responses | Sentry performance, one week of baseline in `docs/runbooks/slo-baseline.md` |
+
+- **What the health probe checks.** It opens one head-only read against `site_content` with the public key and answers
+  `{ ok, version, latencyMs }`. `version` is the first seven characters of the deployed commit, which is how you tell
+  whether a fix is actually live. It never reveals a table, a credential or a dependency breakdown.
+- **A 200 means the API and the database both answered.** A 503 means one of them did not; restart the investigation
+  from the Supabase project's status, not from the React app.
+- **`429`** is a rate limit doing its job (see above) — not an outage. **`504`** is a serverless timeout: look at the
+  function's duration in Vercel before changing code. **`500`** is a real error; it has a row in Admin → Errors.
+- **Test the alert channel quarterly, or after touching Vercel envs.** `POST /api/system?action=alert-test` with an
+  admin token sends one message to the ops group; a 502 means the message was not delivered and the alerting is not
+  actually working. This is the sibling of the `system-test` button.
+- **Exam windows halve the threshold.** During a CBT window, treat a 15-minute dip as a failure worth waking up for
+  (see the Exam Week protocol below); outside it, wait for a confirmed burn across two probes.
+- **Review on the first Monday of the month:** UptimeRobot's percentage, Sentry's event count against the 5,000 free
+  events, and Upstash's command count. A number that moved needs an explanation, not a shrug.
+
 ## Database retention
 
 Two tables used to grow forever. `run_retention_sweep()` (scheduled Sundays 04:30 as `retention-sweep`) rolls every
