@@ -603,3 +603,33 @@ describe('a sport carries its preset, and a match records its segments', () => {
     )
   })
 })
+
+// The FK audit is a document and the migration is the fix; nothing at runtime connects the two. If a later migration
+// drops one of these indexes, or somebody edits the audit list, the gap is gone from the schema and the document keeps
+// claiming it is covered -- which is exactly the kind of drift that makes an audit worthless.
+describe('every foreign key in the audit carries the index the migration adds', () => {
+  const audit = readFileSync('docs/db/fk-index-audit-2026-11.md', 'utf8').replace(/\r\n/g, '\n')
+  const rows = [...audit.matchAll(/^\| `([a-z_]+)` \| `([a-z_]+)` \|$/gm)].map(([, table, column]) => ({ table, column }))
+
+  it('reads the audit table', () => {
+    expect(rows.length, 'no foreign keys were parsed out of the audit document').toBeGreaterThan(0)
+  })
+
+  it('adds one index per audited column, named the way the audit names it', () => {
+    for (const { table, column } of rows) {
+      expect(allSql, `${table}(${column}) has no index in any migration`).toContain(
+        `create index if not exists ${table}_${column}_idx on public.${table} (${column})`,
+      )
+    }
+  })
+
+  it('drops exactly those indexes in the rollback', () => {
+    const rollback = readFileSync('supabase/rollbacks/20261110090000_fk_index_coverage.rollback.sql', 'utf8')
+      .replace(/\r\n/g, '\n')
+    for (const { table, column } of rows) {
+      expect(rollback, `the rollback does not drop ${table}_${column}_idx`).toContain(
+        `drop index if exists public.${table}_${column}_idx;`,
+      )
+    }
+  })
+})
