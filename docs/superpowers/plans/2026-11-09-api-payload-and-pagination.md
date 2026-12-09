@@ -19,6 +19,18 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `src/lib/queryColumns.test.js`, a ratchet over the 146 `select('*')` call sites in non-test `src/`/`api/`
+  code. The count may fall; adding one fails the suite.
+- **Not landed, with the reasoning in `docs/perf/payload-audit-2026-12.md`:** the `listQuery` helper and the
+  `{ rows, meta }` contract (no handler returns an unbounded list today, so it would have zero consumers) and the
+  column narrowing itself (one consumer-verified commit per screen, not one sweep).
+- **First three burn-down targets** are named in the audit: `fetchTable()` and its four public list callers, then the
+  admin lists.
+
+---
+
 ## Task 1: Helper + tests
 
 **Files:** Create `api/_lib/listQuery.js` + `api/_lib/listQuery.test.js`
