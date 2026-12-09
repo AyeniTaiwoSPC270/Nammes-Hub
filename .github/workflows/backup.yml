@@ -111,9 +111,11 @@ jobs:
           STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
         run: |
           psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -c 'drop schema if exists drill_restore cascade' -c 'create schema drill_restore'
-          # `public.` only ever appears dabbed against an identifier in pg_dump output; the body of a stored function
-          # could mention it in a string, which does not matter for a count comparison.
-          sed 's/\bpublic\./drill_restore./g' staging.sql > drill.sql
+          # pg_dump emits the schema's own CREATE/ALTER/COMMENT lines as well as its contents; those refer to `public`
+          # by name with no column after it, so the rewrite below would miss them and the replay would fail on
+          # "schema public already exists". Drop them, then rewrite the qualified identifiers.
+          grep -vE '^(CREATE SCHEMA public;|ALTER SCHEMA public OWNER TO |COMMENT ON SCHEMA public )' staging.sql \
+            | sed 's/\bpublic\./drill_restore./g' > drill.sql
           start=$(date +%s)
           psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -f drill.sql > restore.log 2>&1 || { tail -40 restore.log; exit 1; }
           echo "restore_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
