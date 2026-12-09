@@ -189,6 +189,21 @@ with a `Retry-After` header. The counters live under `rl:<bucket>:<actor>`; the 
   before suspecting the app.
 - **Nothing here counts an authenticated admin request**, and `/api/health` is never limited (UptimeRobot probes it).
 
+## Performance
+
+- **The site does not use a Postgres connection pool, and cannot.** The browser and the serverless functions talk to
+  Supabase through PostgREST over HTTPS (`supabase-js`), so connection pooling happens on Supabase's side and there is
+  no pooler URL to configure. The only real Postgres connection is the nightly `pg_dump`, which uses the session
+  pooler on port 5432. See `docs/runbooks/restore-drill.md`.
+- **There is one server-side read cache**, `api/_lib/cache.js`, over the same Upstash Redis as the rate limiter. It
+  currently holds only `/api/quiz?action=open` for three seconds, because that is the one public read a lecture hall
+  of phones hammers. A cache outage is invisible: every read falls back to the database.
+- **Everything else is cached in the browser** by react-query, and invalidated on write by the data modules in
+  `src/data`. Clearing it for a student means a hard refresh; there is no server-side switch.
+- **Watching Upstash usage:** dashboard → the `nammes-hub` database → Commands. The free tier is 10,000 commands a day;
+  rate limiting and the quiz-open cache share it. A sudden jump to thousands means a burst, a retry loop in a client, or
+  a poll interval that was lowered somewhere.
+
 ## Reliability
 
 Two numbers, both checked from **outside** the site, so they describe what a student experiences rather than what the

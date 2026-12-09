@@ -22,9 +22,10 @@ function session(over = {}) {
   }
 }
 
-async function list(db) {
+// The cache is injected as a no-op so the suite never reaches for Redis, and a test that cares can pass its own.
+async function list(db, cache = { get: async () => null, set: async () => true }) {
   const res = fakeRes()
-  await createQuizOpenHandler(() => db, { now: () => NOW })({ method: 'GET', headers: {} }, res)
+  await createQuizOpenHandler(() => db, { now: () => NOW, cache })({ method: 'GET', headers: {} }, res)
   return res
 }
 
@@ -88,5 +89,39 @@ describe('the open list', () => {
     })
     const res = await list(db)
     expect(res.body.sessions[0].lateJoin).toBe(false)
+  })
+
+  it('writes the answer it computed so the next poll in the same window costs nothing', async () => {
+    const written = []
+    const cache = { get: async () => null, set: async (key, value, ttl) => written.push({ key, value, ttl }) }
+    const db = fakeDb({ quizzes: [{ id: QUIZ, title: 'Quiz' }], quiz_sessions: [session({ lobby_start_at: new Date(NOW).toISOString() })] })
+
+    await list(db, cache)
+
+    expect(written).toHaveLength(1)
+    expect(written[0].key).toBe('quiz-open')
+    expect(written[0].ttl).toBe(3)
+    expect(written[0].value.cachedAt).toBe(NOW)
+    expect(written[0].value.sessions[0]).toMatchObject({ startsInMs: 60_000 })
+  })
+
+  it('re-bases a cached countdown instead of serving the clock of the moment it was written', async () => {
+    const cache = {
+      get: async () => ({
+        cachedAt: NOW - 1_000,
+        sessions: [{ id: 's1', title: 'Quiz', startsInMs: 60_000, players: 3 }],
+      }),
+      set: async () => true,
+    }
+    // A database that throws: serving from cache has to be the whole answer, not a slower path around it.
+    const db = () => {
+      throw new Error('the database should not be read on a cache hit')
+    }
+
+    const res = await list(db, cache)
+
+    expect(res.statusCode).toBe(200)
+    expect(res.body.serverNow).toBe(NOW)
+    expect(res.body.sessions[0].startsInMs).toBe(59_000)
   })
 })
