@@ -1,0 +1,132 @@
+name: nightly-backup
+
+# Free-tier backup: there is no Supabase PITR and no paid add-on, so the dump IS the backup.
+# The workflow dumps production read-only, encrypts it to an age recipient whose private key lives offline with the
+# owner, and keeps 30 daily releases. A release older than 30 days is deleted; a failed night opens an issue and pings
+# Telegram, because a backup nobody notices is missing is worse than no backup at all.
+#
+# Manual runs: `gh workflow run nightly-backup` takes a dump, `gh workflow run nightly-backup -f drill=true` rehearses
+# the restore against staging (dump staging, restore into the `drill_restore` schema, compare counts, drop it).
+on:
+  schedule: [{ cron: '30 3 * * *' }]
+  workflow_dispatch:
+    inputs:
+      drill:
+        description: 'Restore drill: dump staging and restore it into the drill schema'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: nightly-backup
+
+jobs:
+  dump:
+    if: ${{ !inputs.drill }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install postgresql-client and age
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client age
+
+      # A missing or misspelled secret would otherwise produce an empty file and a green run.
+      - name: Check the backup credentials are present
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_KEY: ${{ secrets.BACKUP_AGE_KEY }}
+        run: |
+          [ -n "$SUPABASE_DB_URL" ] || { echo "::error::SUPABASE_DB_URL is not set. Create the backup_reader role (docs/runbooks/restore-drill.md) and add the secret."; exit 1; }
+          [ -n "$BACKUP_AGE_KEY" ] || { echo "::error::BACKUP_AGE_KEY is not set. Run scripts/backup/age-keygen.mjs and store the recipient."; exit 1; }
+          # Refuse a recipient age cannot parse, before a dump is produced that nobody can decrypt.
+          echo test | age -e -r "$BACKUP_AGE_KEY" > /dev/null
+
+      - name: Dump and encrypt
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_KEY: ${{ secrets.BACKUP_AGE_KEY }}
+        run: |
+          set -o pipefail
+          pg_dump "$SUPABASE_DB_URL" -Fc --no-owner --no-privileges --no-comments \
+            | age -r "$BACKUP_AGE_KEY" -o backup.dump.age
+          ls -lh backup.dump.age
+
+      - name: Publish today's release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="db-backup-$(date -u +%F)"
+          gh release create "$TAG" backup.dump.age --title "DB backup $(date -u +%F)" --notes "Nightly encrypted dump" \
+            || gh release upload "$TAG" backup.dump.age --clobber
+
+      - name: Prune releases older than 30 days
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt \
+            --jq '.[] | select((.createdAt | fromdateiso8601) < (now - 2592000)) | .tagName' \
+            | while read -r tag; do gh release delete "$tag" --yes --cleanup-tag; done
+
+      - name: Warn on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          gh issue create --title "BACKUP FAILED $(date -u +%F)" \
+            --body "The nightly dump did not complete. Check the workflow log. Do not close this until a green run exists." || true
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -s -o /dev/null -X POST "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendMessage" \
+              -H 'Content-Type: application/json' \
+              -d "{\"chat_id\":\"$TELEGRAM_CHAT_ID\",\"text\":\"NAMMES Hub: nightly backup FAILED.\"}" || true
+          fi
+
+  restore-drill:
+    if: ${{ inputs.drill }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install postgresql-client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      # The drill never touches `public`: the dump is replayed into `drill_restore`, counts are compared, and the
+      # schema is dropped. Rewriting the schema name is the only way to rehearse through the pooler, which serves the
+      # `postgres` database only and so cannot hold a second database to restore into.
+      - name: Dump staging
+        env:
+          STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+        run: |
+          [ -n "$STAGING_DB_URL" ] || { echo "::error::STAGING_DB_URL is not set."; exit 1; }
+          start=$(date +%s)
+          pg_dump "$STAGING_DB_URL" --schema=public -Fp --no-owner --no-privileges --no-comments > staging.sql
+          echo "dump_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+          wc -l staging.sql
+
+      - name: Replay into drill_restore
+        env:
+          STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+        run: |
+          psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -c 'drop schema if exists drill_restore cascade' -c 'create schema drill_restore'
+          # `public.` only ever appears dabbed against an identifier in pg_dump output; the body of a stored function
+          # could mention it in a string, which does not matter for a count comparison.
+          sed 's/\bpublic\./drill_restore./g' staging.sql > drill.sql
+          start=$(date +%s)
+          psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -f drill.sql > restore.log 2>&1 || { tail -40 restore.log; exit 1; }
+          echo "restore_seconds=$(( $(date +%s) - start ))" >> "$GITHUB_ENV"
+
+      - name: Compare row counts
+        env:
+          SOURCE_DB_URL: ${{ secrets.STAGING_DB_URL }}
+          TARGET_DB_URL: ${{ secrets.STAGING_DB_URL }}
+          TARGET_SCHEMA: drill_restore
+        run: node scripts/backup/verify-restore.mjs
+
+      - name: Leave staging as it was
+        if: always()
+        env:
+          STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+        run: psql "$STAGING_DB_URL" -c 'drop schema if exists drill_restore cascade'
