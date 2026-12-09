@@ -39,7 +39,9 @@
   - **`quiz-answer` / `quiz-cast` not instrumented.** They already carry a per-instance limiter keyed on the player's
     token, and a distributed IP key on a classroom's shared address would throttle real players first. Revisit with a
     token-hashed key if a real abuse report arrives.
-- **Not yet done:** the staging burst drill (Task 4) — it needs a deployed preview and a real request loop.
+- **Not yet done:** the staging burst drill (Task 4). The loop itself now exists — `scripts/rate-limit-drill.mjs`
+  with `docs/runbooks/rate-limit-drill.md`, which asserts a 429 with `Retry-After`, no 2xx and no 5xx from a burst —
+  but it has not been run against a deployed preview, so the Phase 3 gate is still open.
 
 ---
 
