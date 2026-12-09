@@ -18,6 +18,23 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `api/_lib/cache.js` + `cache.test.js` (10 tests) — Upstash REST read-through, fail-open, no global default
+  TTL. Wired to `/api/quiz?action=open` for 3 s, the one hot public read a lecture hall produces.
+- **Closed as not applicable, with the audit in `docs/perf/cache-and-pooling-2026-12.md`:**
+  - **The pooler (Tasks 1–2).** `api/_lib/supabaseAdmin.js` is a `supabase-js` client over PostgREST; it opens no
+    Postgres connection, so `SUPABASE_POOLER_URL` would be an env var nothing reads. Pooling already happens in front
+    of PostgREST. The only Postgres connection in the repo is the backup `pg_dump`, which correctly uses the session
+    pooler on 5432.
+  - **Caching `site_content` / `resources:list` / `outlines:list` (Task 4).** Those are browser reads through
+    `supabase-js` and react-query; there is no handler to wrap. Inventing one would add a second path to the same data.
+- **Deliberately not cached:** `quiz-state`. That poll is not a read — it applies `dueStep`, plays the bots and advances
+  the session — so a 2 s cache would freeze an unwatched game on its current step.
+- **Not done:** the staging burst comparison (Task 7). It needs a deployed preview and the Upstash dashboard.
+
+---
+
 ## Task 1: Env + docs
 
 - [ ] `.env.example`: add `UPSTASH_REDIS_REST_URL=`, `UPSTASH_REDIS_REST_TOKEN=`, `SUPABASE_POOLER_URL=` with one comment block explaining 6543 vs 5432 (migrations/dashboard only on 5432).
