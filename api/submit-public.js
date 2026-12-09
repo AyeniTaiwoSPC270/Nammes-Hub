@@ -6,6 +6,7 @@ import { validateSubscription, validateVote, validateEntrant, validatePrediction
 import { isUuid } from './_lib/validate.js'
 import { withValidatedBody } from './_lib/validated.js'
 import { SubmitPublicSchema } from './_lib/schemas/submit-public.js'
+import { limitRequest } from './_lib/rate-limit.js'
 
 // The raw token never reaches the database; only this hash does. 100 characters is generous for a
 // UUID and still bounded, so a payload cannot store an essay in the identity column.
@@ -43,6 +44,23 @@ export function createSubmitPublicHandler({
       res.status(400).json({ error: 'Unsupported submission type' })
       return
     }
+
+    // Every public submission is counted before the Turnstile call, so a script that never solves the challenge still
+    // costs one Redis command rather than a verification round trip. A ballot keys on its device hash instead of the
+    // address, because a lecture hall shares one address and every student behind it must still vote once.
+    //
+    // Votes fail closed: during a limiter outage the choice is to accept unlimited ballots or refuse them, and a
+    // refused vote is a complaint while a hundred stuffed ones are an election nobody trusts.
+    const bucket =
+      body.type === 'hod_vote'
+        ? { bucket: 'vote', limit: 20, failClosed: true }
+        : body.type === 'form_response'
+          ? { bucket: 'form', limit: 30 }
+          : body.type === 'hod_prediction'
+            ? { bucket: 'prediction', limit: 30 }
+            : { bucket: 'contact', limit: 30 }
+    const deviceHash = body.type === 'hod_vote' ? deviceHashFrom(body) : null
+    if (!(await limitRequest(req, res, { ...bucket, identity: deviceHash ? `device:${deviceHash}` : null }))) return
 
     // Rollout safety: with no site key configured the check is not in use and is skipped.
     // If the site key is set but the secret is missing, refuse rather than quietly skip a check that is meant to run.

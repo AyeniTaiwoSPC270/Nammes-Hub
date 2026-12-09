@@ -19,6 +19,30 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `api/_lib/rate-limit.js` + `rate-limit.test.js` (13 tests) — fixed window over Upstash `/pipeline`
+  (`INCR` + `EXPIRE NX` + `TTL`), fail-open by default, `failClosed` opt-in, 429 with `Retry-After`.
+- **Wired:** `api/submit-public.js` (buckets `contact`, `form`, `vote`, `prediction`) and
+  `quiz-join` (distributed counter alongside the existing per-instance one). Env keys in `.env.example`,
+  values in Vercel (Production/Preview/Development) and GitHub Actions secrets; `ADMIN.md` has a Rate limits table.
+- **Deviations, and why:**
+  - `vote` keys on the ballot's **device hash**, not the address — one campus NAT address serves a lecture hall.
+  - `failClosed` refuses on an **unreachable** Redis only, not on missing keys; a fresh environment that has never been
+    configured still votes (with a warning), or local dev and the vote test suite would be unable to cast a ballot.
+  - `quiz-join` is **120/min** rather than 60 for the same reason; the per-instance 15/min still stops one script.
+  - **No `error_log` row per 429.** `logError.js` deliberately excludes public routes because anyone can trigger
+    rows there, and an anonymous 429 is exactly that; the limiter warns to Vercel logs instead.
+  - **`authz.js` not instrumented.** `getCaller(supabaseAdmin, token)` has no request to key on, and every caller
+    already requires a verified JWT, so an `auth` bucket here would mean threading `req`/`res` through 20+ handlers
+    for a limit that protects nothing the token check does not.
+  - **`quiz-answer` / `quiz-cast` not instrumented.** They already carry a per-instance limiter keyed on the player's
+    token, and a distributed IP key on a classroom's shared address would throttle real players first. Revisit with a
+    token-hashed key if a real abuse report arrives.
+- **Not yet done:** the staging burst drill (Task 4) — it needs a deployed preview and a real request loop.
+
+---
+
 ## Task 1: Env contract
 
 - [ ] Add to `.env.example`: `UPSTASH_REDIS_REST_URL=`, `UPSTASH_REDIS_REST_TOKEN=` (same names FYpro-v2 uses). Document in README/ADMIN.md that both are required in production; without them the limiter logs a warning and fails open (except auth/vote routes, which fail closed → see Task 4).

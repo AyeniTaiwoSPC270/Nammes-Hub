@@ -166,6 +166,29 @@ a migration, a backup drill or a risky change is rehearsed before it reaches pro
 - **Promoting a migration** means applying the same file to production in the SQL editor, after it has
   run cleanly here. Never copy data between the two; only SQL files move.
 
+## Rate limits
+
+Public writes are counted in Upstash Redis (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, both required
+in Vercel for Production and Preview). A caller over the limit gets **429 Too many requests. Try again in a minute.**
+with a `Retry-After` header. The counters live under `rl:<bucket>:<actor>`; the actors are:
+
+| Bucket | Limit | Actor |
+|---|---|---|
+| `contact` (contact / report / feedback) | 30/min | address |
+| `form` (anonymous form responses) | 30/min | address |
+| `vote` (HOD player of the match) | 20/min | device, falling back to address |
+| `prediction` (HOD score predictions) | 30/min | address |
+| `quiz-join` | 120/min | address |
+
+- **A ballot keys on the device, not the address**, because a lecture hall shares one campus address and every
+  student behind it must still vote once. Over the limit here means one device is retrying, not a whole class.
+- **Votes fail closed, everything else fails open.** If Upstash is unreachable, votes are refused for the length of
+  the outage; contact, forms and quiz joins carry on without a counter. Refusing votes is a complaint, accepting
+  unlimited ones is an election nobody trusts.
+- **A `vote` 429 during an outage is expected, not a bug.** Check the Upstash dashboard and the `UPSTASH_*` values
+  before suspecting the app.
+- **Nothing here counts an authenticated admin request**, and `/api/health` is never limited (UptimeRobot probes it).
+
 ## Key rotation
 
 Rotate `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET`, `RESEND_API_KEY`, `UPSTASH_*` and `WEBHOOK_SECRET`
