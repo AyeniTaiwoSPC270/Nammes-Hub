@@ -11,7 +11,7 @@
 //
 // Usage: node scripts/backup/age-keygen.mjs [--out backup-key.txt]
 
-import { writeFileSync, existsSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { createPrivateKey, createPublicKey, generateKeyPairSync } from 'node:crypto'
 
 const CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l'
@@ -99,7 +99,6 @@ const SPKI_PREFIX = Buffer.from('302a300506032b656e032100', 'hex')
 const outIndex = process.argv.indexOf('--out')
 const outPath = outIndex === -1 ? 'backup-key.txt' : process.argv[outIndex + 1]
 if (!outPath) throw new Error('--out needs a path')
-if (existsSync(outPath)) throw new Error(`${outPath} already exists; refusing to overwrite a private key`)
 
 const { privateKey } = generateKeyPairSync('x25519')
 const privateRaw = Buffer.from(privateKey.export({ format: 'der', type: 'pkcs8' }).subarray(PKCS8_PREFIX.length))
@@ -116,10 +115,12 @@ const recipient = encode('age', publicRaw)
 if (Buffer.compare(Buffer.from(decode(identity).bytes), privateRaw) !== 0) throw new Error('identity round-trip failed')
 if (Buffer.compare(Buffer.from(decode(recipient).bytes), publicRaw) !== 0) throw new Error('recipient round-trip failed')
 
+// `wx` refuses an existing file atomically. A check-then-write would race, and the file it races over is the only
+// copy of a key that decrypts every backup.
 writeFileSync(
   outPath,
   `# created: ${new Date().toISOString()}\n# public key: ${recipient}\n${identity}\n`,
-  { mode: 0o600 },
+  { mode: 0o600, flag: 'wx' },
 )
 console.log(`private key written to ${outPath} (keep it offline, never commit it)`)
 console.log(`recipient (safe to share): ${recipient}`)
