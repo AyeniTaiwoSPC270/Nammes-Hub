@@ -145,6 +145,7 @@ export default function OutlineCourses() {
             icon="search_off"
             title="No matching courses"
             description={`No course code or title matches "${query}".`}
+            action={{ label: 'Clear search', onClick: () => setQuery('') }}
           />
         ) : (
           <EmptyState

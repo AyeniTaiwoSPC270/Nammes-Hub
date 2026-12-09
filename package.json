@@ -14,6 +14,7 @@
     "manual:capture": "node scripts/manual/capture-screens.mjs scripts/manual/out/raw",
     "manual:capture:admin": "node scripts/manual/capture-screens.mjs scripts/manual/out/raw --admin",
     "manual:prep": "node scripts/manual/prep-screens.mjs scripts/manual/out/raw",
+    "a11y:audit": "node scripts/a11y-audit.mjs",
     "prepare": "husky"
   },
   "dependencies": {

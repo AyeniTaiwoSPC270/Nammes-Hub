@@ -24,10 +24,25 @@ function reloadOnce() {
 }
 
 class Boundary extends Component {
-  state = { hasError: false, sawOutage: false }
+  state = { hasError: false, sawOutage: false, errorMessage: '', copied: false }
 
-  static getDerivedStateFromError() {
-    return { hasError: true }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, errorMessage: error?.message || String(error ?? '') }
+  }
+
+  // The digest is whatever a maintainer needs to find the failure — never a stack trace on screen.
+  async copyDiagnostics() {
+    const text = [
+      `Path: ${window.location.pathname}`,
+      `Time: ${new Date().toISOString()}`,
+      `Error: ${this.state.errorMessage || 'unknown'}`,
+    ].join('\n')
+    try {
+      await navigator.clipboard.writeText(text)
+      this.setState({ copied: true })
+    } catch {
+      // Clipboard permission is not something to fail a failure screen over.
+    }
   }
 
   componentDidCatch(error, info) {
@@ -61,6 +76,10 @@ class Boundary extends Component {
           <ErrorState
             message="The page ran into a problem. Reloading usually fixes it."
             onRetry={() => window.location.reload()}
+            action={{
+              label: this.state.copied ? 'Copied' : 'Copy diagnostics',
+              onClick: () => this.copyDiagnostics(),
+            }}
           />
         </div>
       )

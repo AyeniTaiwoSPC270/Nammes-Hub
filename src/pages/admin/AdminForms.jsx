@@ -89,6 +89,7 @@ export default function AdminForms() {
             icon="checklist"
             title="No forms yet"
             description="Create your first form to start collecting responses."
+            action={{ label: 'Create a form', to: '/admin/forms/new' }}
           />
         </div>
       ) : (

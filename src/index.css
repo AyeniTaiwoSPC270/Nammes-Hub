@@ -108,6 +108,29 @@
   }
 }
 
+/* Keyboard-only skip link. Off-screen until focused rather than display:none, so it is still in the
+   tab order, then it slides over the navbar. */
+.skip-link {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 200;
+  transform: translateY(-200%);
+  transition: transform 150ms ease-out;
+  border-radius: 0.375rem;
+  background: var(--color-green-900);
+  color: #fff;
+  padding: 0.5rem 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skip-link { transition: none; }
+}
+
 .material-symbols-outlined {
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
   vertical-align: middle;

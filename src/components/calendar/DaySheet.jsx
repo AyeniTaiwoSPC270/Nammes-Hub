@@ -2,12 +2,14 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useBodyScrollLock } from '../../lib/useBodyScrollLock'
 import { dayMonthLabel, fullDayLabel } from './calendarFormat.js'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 
 // Everything that touches a given day, including the bars that started weeks earlier and the entries that
 // have not started yet. On a phone the grid cell is the only way in, so this is the view a student actually
 // reads a date from -- which is why it spells the whole date out rather than repeating the grid's "14".
 export default function DaySheet({ dayKey, items, theme, onClose }) {
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   const opener = useRef(null)
 
   useBodyScrollLock()

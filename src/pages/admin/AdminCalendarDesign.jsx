@@ -23,6 +23,7 @@ import { generateId } from '../../lib/adminFields'
 import { useAuth } from '../../lib/AuthContext'
 import { useTheme } from '../../lib/ThemeContext'
 import { useToast } from '../../lib/ToastContext'
+import { runUndoable } from '../../lib/undoable'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
 import ErrorState from '../../components/ui/ErrorState'
@@ -150,27 +151,49 @@ export function CalendarDesignBody() {
     setRenamingId(null)
   }
 
-  function handleDelete(id) {
+  async function handleDelete(id) {
     const look = (looks ?? []).find((row) => row.id === id)
     if (!look) return
     const alsoActive = id === activeLookId
-    const question = alsoActive
-      ? `Delete “${look.name}”? It is the design the public calendar is showing, so /calendar falls back to the built-in default until you make another design active.`
-      : `Delete “${look.name}”? This cannot be undone.`
-    if (!window.confirm(question)) return
-    deleteMutation.mutate(id, {
-      onSuccess: () => {
-        // The pointer is cleared with the row. A settings row still naming a look that is gone renders as the default
-        // theme with nothing on screen saying why, and the calendar would quietly look un-designed.
-        if (alsoActive) settingsMutation.mutate({ active_look_id: null })
-        if (id === selectedId) {
-          setSelectedId(null)
-          setDraft(sanitizeTheme(DEFAULT_THEME))
-        }
-        toast.success('Design deleted.')
-      },
-      onError: (error) => toast.error(error.message),
-    })
+
+    // The live design is not a casual delete: putting it back means restoring the row *and* repointing
+    // active_look_id, so it keeps its confirm. Any other design is a single upsertable row, which is
+    // exactly what the undo window is for.
+    if (alsoActive) {
+      const question = `Delete “${look.name}”? It is the design the public calendar is showing, so /calendar falls back to the built-in default until you make another design active.`
+      if (!window.confirm(question)) return
+      try {
+        await deleteMutation.mutateAsync(id)
+      } catch (error) {
+        toast.error(error.message)
+        return
+      }
+      // The pointer is cleared with the row. A settings row still naming a look that is gone renders as the default
+      // theme with nothing on screen saying why, and the calendar would quietly look un-designed.
+      settingsMutation.mutate({ active_look_id: null })
+      if (id === selectedId) {
+        setSelectedId(null)
+        setDraft(sanitizeTheme(DEFAULT_THEME))
+      }
+      toast.success('Design deleted.')
+      return
+    }
+
+    try {
+      await runUndoable({
+        toast,
+        message: `“${look.name}” deleted.`,
+        perform: () => deleteMutation.mutateAsync(id),
+        undo: () => saveMutation.mutateAsync({ id: look.id, name: look.name, design: look.design }),
+      })
+    } catch (error) {
+      toast.error(error.message)
+      return
+    }
+    if (id === selectedId) {
+      setSelectedId(null)
+      setDraft(sanitizeTheme(DEFAULT_THEME))
+    }
   }
 
   function makeActive(id) {
