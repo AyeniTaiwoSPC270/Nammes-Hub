@@ -60,7 +60,7 @@ Read this with `ADMIN.md` open; the keys it mentions are listed there.
 
 | Date | Dump size | Dump time | Restore time | Tables compared | Mismatches | Run by |
 |---|---|---|---|---|---|---|
-| 2026-12-09 | _see workflow log_ | _see log_ | _see log_ | 13 | 0 | automated drill (staging → `drill_restore`) |
+| 2026-12-09 | 37 s | 169 s | 13 tables matched | 0 | automated drill (staging → `drill_restore`), run [48205091296](https://github.com/AyeniTaiwoSPC270/Nammes-Hub/actions/runs/48205091296) |
 
 ## Known limits
 

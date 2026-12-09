@@ -18,6 +18,24 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `scripts/sql/audit-fk-indexes.sql`, `docs/db/fk-index-audit-2026-11.md` (35 unindexed FKs found on
+  staging), `supabase/migrations/20261110090000_fk_index_coverage.sql` + rollback, applied to staging — the audit now
+  returns zero. `supabase/migrations.test.js` gained a guard that each audited column still has its index and its
+  rollback line.
+- **Landed:** `20261110091000_page_views_daily.sql` + rollback — the daily rollup table, `run_retention_sweep()`
+  (13-month raw page views, 2-year practice runs, 50k batches, one `audit_log` row per run) and a real
+  `cron.schedule('retention-sweep', '30 4 * * 0')`. Verified on staging: 5 raw views rolled up, 0 deleted, audit row
+  written.
+- **Deviation:** the sweep is a **SQL function**, not an `api/_lib/handlers/retention-sweep.js` action. It needs no
+  HTTP, no signed request and no deployed route, so the handler would have added a route that can 404 on its own
+  schedule — the failure `20261113100000_quiz_tick_schedule.sql` was written to end.
+- **Not done:** applying the two migrations to production (owner, SQL editor) and the squash map is a document, not a
+  rewrite — see `docs/db/migration-map.md`.
+
+---
+
 ## Task 1: Audit queries
 
 **Files:** Create `scripts/sql/audit-fk-indexes.sql`

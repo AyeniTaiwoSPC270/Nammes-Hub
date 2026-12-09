@@ -1,0 +1,37 @@
+-- Drops exactly the indexes the migration adds. Nothing reads them by name, so this is safe at any time; it only costs
+-- the scans the migration was written to remove.
+drop index if exists public.admin_announcements_created_by_idx;
+drop index if exists public.broadcast_drafts_created_by_idx;
+drop index if exists public.cbt_attempts_quiz_id_idx;
+drop index if exists public.contact_messages_handled_by_idx;
+drop index if exists public.content_settings_events_look_id_idx;
+drop index if exists public.content_settings_news_look_id_idx;
+drop index if exists public.email_styles_created_by_idx;
+drop index if exists public.handbook_chapters_updated_by_idx;
+drop index if exists public.hod_awards_player_id_idx;
+drop index if exists public.hod_awards_sport_id_idx;
+drop index if exists public.hod_awards_team_id_idx;
+drop index if exists public.hod_board_seats_player_id_idx;
+drop index if exists public.hod_comments_user_id_idx;
+drop index if exists public.hod_match_events_player_id_idx;
+drop index if exists public.hod_match_events_team_id_idx;
+drop index if exists public.hod_matches_away_team_id_idx;
+drop index if exists public.hod_matches_home_team_id_idx;
+drop index if exists public.hod_matches_updated_by_idx;
+drop index if exists public.hod_potm_nominees_player_id_idx;
+drop index if exists public.hod_potm_votes_nominee_id_idx;
+drop index if exists public.hod_predictions_first_scorer_id_idx;
+drop index if exists public.hod_teams_signup_jersey_question_idx;
+drop index if exists public.hod_teams_signup_name_question_idx;
+drop index if exists public.hod_teams_signup_role_question_idx;
+drop index if exists public.holiday_settings_active_theme_id_idx;
+drop index if exists public.hub_feedback_handled_by_idx;
+drop index if exists public.hub_feedback_user_id_idx;
+drop index if exists public.merch_orders_collected_by_idx;
+drop index if exists public.merch_orders_paid_by_idx;
+drop index if exists public.quiz_bracket_matches_player_a_idx;
+drop index if exists public.quiz_bracket_matches_player_b_idx;
+drop index if exists public.quiz_host_log_session_id_idx;
+drop index if exists public.quiz_sessions_bracket_champion_idx;
+drop index if exists public.quiz_sessions_quiz_id_idx;
+drop index if exists public.quizzes_created_by_idx;

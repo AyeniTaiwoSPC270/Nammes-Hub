@@ -189,6 +189,21 @@ with a `Retry-After` header. The counters live under `rl:<bucket>:<actor>`; the 
   before suspecting the app.
 - **Nothing here counts an authenticated admin request**, and `/api/health` is never limited (UptimeRobot probes it).
 
+## Database retention
+
+Two tables used to grow forever. `run_retention_sweep()` (scheduled Sundays 04:30 as `retention-sweep`) rolls every
+complete Lagos day of `page_views` into `page_views_daily`, then deletes raw page views older than **13 months** and
+practice runs older than **2 years**, in batches of 50,000. Each run writes one `audit_log` row with the counts, so a
+number that moves unexpectedly has a row explaining it.
+
+- **The dashboard's history survives.** `page_views_daily` is what keeps the long-range graph; the raw rows are only
+  needed for the visitor-level window.
+- **Deleted is deleted.** Rows older than the windows come back only from a nightly dump
+  (`docs/runbooks/restore-drill.md`).
+- **Foreign keys are indexed.** 35 had none; `docs/db/fk-index-audit-2026-11.md` lists them and
+  `20261110090000_fk_index_coverage.sql` adds the indexes. Apply that migration to production from the SQL editor — it
+  is additive and safe to run twice.
+
 ## Key rotation
 
 Rotate `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET`, `RESEND_API_KEY`, `UPSTASH_*` and `WEBHOOK_SECRET`
