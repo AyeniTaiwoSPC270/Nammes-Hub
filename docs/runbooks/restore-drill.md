@@ -25,11 +25,23 @@ Read this with `ADMIN.md` open; the keys it mentions are listed there.
    grant usage on schema public to backup_reader;
    grant select on all tables in schema public to backup_reader;
    alter default privileges in schema public grant select on tables to backup_reader;
+   -- auth too: public.profiles references auth.users, so a public-only restore breaks on the FK and the accounts are
+   -- lost. The dump is age-encrypted with a key that never leaves your hands, which is what makes this acceptable.
+   grant usage on schema auth to backup_reader;
+   grant select on all tables in schema auth to backup_reader;
+   alter default privileges in schema auth grant select on tables to backup_reader;
    create role backup_login login password '<long-random-string>' in role backup_reader;
    ```
 
-2. Build the read-only connection string (`aws-1-eu-west-1.pooler.supabase.com:6543`, user
-   `postgres.<ref>`) and add it as the `SUPABASE_DB_URL` secret. Never use the `postgres` password for this.
+2. Build the read-only connection string and add it as the `SUPABASE_DB_URL` secret. Take it from
+   Dashboard → **Connect** → **Session pooler** (or Settings → Database → Connection string → Session pooler):
+   host `aws-<n>-<region>.pooler.supabase.com`, **port 5432**, user **`backup_login.<ref>`** — a custom role through
+   the shared pooler keeps its own name before the ref, it is not `postgres.<ref>`. Use the `backup_login` password,
+   never the `postgres` one. Percent-encode any reserved character in the password (`&`, `#`, `?`, space).
+   The **direct** host `db.<ref>.supabase.co` is the wrong choice twice over: it is IPv6-only on the free plan (a
+   GitHub runner has no IPv6) and it expects the `postgres` superuser, which defeats the read-only role.
+   **Not port 6543.** That is the transaction pooler, which does not keep session state and makes `pg_dump` fail;
+   the direct host `db.<ref>.supabase.co` is IPv6-only on the free plan, which a GitHub runner does not have.
 3. Generate the keypair once: `node scripts/backup/age-keygen.mjs --out backup-key.txt`. Move that file somewhere
    offline (printed envelope or a personal password manager) and delete it from the machine. The recipient goes in
    `BACKUP_AGE_KEY`.

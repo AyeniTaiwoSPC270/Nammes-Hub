@@ -49,7 +49,14 @@ jobs:
           BACKUP_AGE_KEY: ${{ secrets.BACKUP_AGE_KEY }}
         run: |
           set -o pipefail
+          # Only public and auth. Without -n, pg_dump locks every schema it can see and dies on the first one the
+          # read-only role cannot reach (`permission denied for schema auth`), which is how the first real run failed.
+          # `auth` has to be in the dump: public.profiles references auth.users, so a public-only restore into a fresh
+          # project violates that FK and the accounts are gone. `realtime`, `storage` and the migration bookkeeping
+          # schemas are deliberately excluded — they are per-instance noise, and storage objects are not in a logical dump
+          # anyway (see docs/runbooks/restore-drill.md).
           pg_dump "$SUPABASE_DB_URL" -Fc --no-owner --no-privileges --no-comments \
+            --schema=public --schema=auth \
             | age -r "$BACKUP_AGE_KEY" -o backup.dump.age
           ls -lh backup.dump.age
 
