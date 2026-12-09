@@ -12,8 +12,19 @@ function findVisibleTarget(key) {
 }
 
 export default function SpotlightOverlay() {
-  const { phase, spotlightStep, spotlightIndex, nextSpotlight, skip } = useTour()
+  const { phase, spotlightStep, spotlightIndex, spotlightTotal, nextSpotlight, skip } = useTour()
   const [rect, setRect] = useState(null)
+
+  // Escape is the tour's "leave me alone" key. There is no scrim to click, so without this a keyboard
+  // user can only leave by tabbing to the Skip button.
+  useEffect(() => {
+    if (phase !== 'spotlight') return undefined
+    function handleKey(event) {
+      if (event.key === 'Escape') skip()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [phase, skip])
 
   useEffect(() => {
     if (phase !== 'spotlight') {
@@ -80,7 +91,7 @@ export default function SpotlightOverlay() {
       <div style={holeStyle} />
       <div style={cardStyle} className="rounded-lg border border-hairline bg-surface p-5 shadow-md">
         <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[.03em] text-ink-muted">
-          {spotlightStep.eyebrow}
+          Step {spotlightIndex + 1} of {spotlightTotal}
         </span>
         <h3 className="mb-2 text-lg font-bold text-ink-900">{spotlightStep.heading}</h3>
         <p className="mb-4 text-sm leading-relaxed text-ink-muted">{spotlightStep.body}</p>

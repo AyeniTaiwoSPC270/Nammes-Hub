@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { useBodyScrollLock } from '../../lib/useBodyScrollLock'
 import { validateMaxPlayers, DEFAULT_MAX_PLAYERS, MIN_PLAYERS_LIMIT, MAX_PLAYERS_LIMIT } from '../../data/quiz'
 import Button from '../ui/Button'
@@ -8,6 +9,7 @@ import FormField from '../ui/FormField'
 // whether anyone on /play can walk into it. Starts from the quiz's own default.
 export default function HostQuizModal({ quiz, busy, onHost, onClose }) {
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   useBodyScrollLock()
   const [maxPlayers, setMaxPlayers] = useState(String(quiz.max_players ?? DEFAULT_MAX_PLAYERS))
   const problem = validateMaxPlayers(maxPlayers)

@@ -57,6 +57,7 @@ const navGroups = [
   {
     label: 'Practice',
     icon: 'quiz',
+    dataTour: 'nav-practice',
     children: [
       { to: '/quiz', label: 'Quizzes and battles' },
       { to: '/cbt', label: 'CBT practice' },

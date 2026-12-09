@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useTour } from '../../lib/TourContext'
 import { useBodyScrollLock } from '../../lib/useBodyScrollLock'
 import Button from '../ui/Button'
@@ -6,6 +7,15 @@ export default function WelcomeCarousel() {
   const { phase, carouselSlide, carouselIndex, carouselTotal, nextCarousel, backCarousel, skip } = useTour()
 
   useBodyScrollLock(phase === 'carousel')
+
+  useEffect(() => {
+    if (phase !== 'carousel') return undefined
+    function handleKey(event) {
+      if (event.key === 'Escape') skip()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [phase, skip])
 
   if (phase !== 'carousel') return null
 

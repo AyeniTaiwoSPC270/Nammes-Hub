@@ -2,6 +2,7 @@ import { Suspense, useEffect } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import Navbar from './Navbar'
+import OfflineBanner from './OfflineBanner'
 import { HolidayBanner } from './site/HolidayDecor'
 import HolidayBackground from './site/HolidayBackground'
 import { useHolidayPageBackground } from '../lib/useHolidayPageBackground'
@@ -31,12 +32,16 @@ export default function Layout() {
 
   return (
     <div className={`min-h-svh flex flex-col${holidayBg ? '' : ' bg-paper'}`}>
+      {/* First focusable thing on every page: a keyboard reader should not have to tab the whole nav
+          to reach the content. Hidden until focused, styled by .skip-link in index.css. */}
+      <a href="#main" className="skip-link">Skip to content</a>
       {holidayBg && <HolidayBackground />}
       {!bare && <Navbar />}
+      {!bare && <OfflineBanner />}
       {/* The holiday greeting sits under the navbar exactly as the spec places it — this is why it is
           rendered here and not by the provider, which wraps routes that have no navbar. */}
       {!bare && <HolidayBanner />}
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}

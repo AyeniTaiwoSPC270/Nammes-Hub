@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { useDialogFocus } from '../../../lib/useDialogFocus'
 import { useBodyScrollLock } from '../../../lib/useBodyScrollLock'
 
 // A plain dialog shell for the quiz library tools: dark backdrop, Escape and the round close button dismiss it.
 export default function QuizModal({ label, onClose, children, wide = false }) {
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   useBodyScrollLock()
 
   useEffect(() => {

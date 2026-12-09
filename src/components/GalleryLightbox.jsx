@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { downloadImage } from '../lib/downloadImage'
 import { useBodyScrollLock } from '../lib/useBodyScrollLock'
+import { useDialogFocus } from '../lib/useDialogFocus'
 
 export default function GalleryLightbox({ photos, index, onIndexChange, onClose }) {
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   const photo = photos[index]
   const touchStartX = useRef(null)
 

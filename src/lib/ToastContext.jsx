@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import Toast from '../components/ui/Toast'
+import { registerErrorReporter } from './friendlyError'
 
 const ToastContext = createContext(undefined)
 let nextId = 0
@@ -15,19 +16,31 @@ export function ToastProvider({ children }) {
   }, [])
 
   const push = useCallback((tone, message, options = {}) => {
-    const { actionLabel, onAction, sticky = false } = options
+    const { actionLabel, onAction, sticky = false, duration } = options
     const id = ++nextId
     setToasts((prev) => [...prev, { id, tone, message, actionLabel, onAction }])
-    if (!sticky) {
+    // `duration` is for a sticky toast that still has to go away — undo needs the window to close on
+    // its own, and a plain sticky toast would sit there until the reader pressed something.
+    if (duration) {
+      timers.current[id] = setTimeout(() => dismiss(id), duration)
+    } else if (!sticky) {
       timers.current[id] = setTimeout(() => dismiss(id), 4000)
     }
   }, [dismiss])
 
+  const error = useCallback((message) => push('danger', message), [push])
   const value = {
     success: (message) => push('success', message),
-    error: (message) => push('danger', message),
+    error,
     info: (message, options) => push('info', message, options),
   }
+
+  // queryClient lives outside React, so it reports failures through this registration. Cleared on
+  // unmount so a stale closure cannot toast into an unmounted tree.
+  useEffect(() => {
+    registerErrorReporter(error)
+    return () => registerErrorReporter(null)
+  }, [error])
 
   return (
     <ToastContext.Provider value={value}>

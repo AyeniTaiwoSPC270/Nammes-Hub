@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import TurnstileWidget, { useTurnstile } from './TurnstileWidget'
 import Button from './ui/Button'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { canSubmitWithCaptcha } from '../lib/turnstile'
 import { useBodyScrollLock } from '../lib/useBodyScrollLock'
 import { useToast } from '../lib/ToastContext'
@@ -22,6 +23,7 @@ function ReportDialog({ title, onClose }) {
   const toast = useToast()
   const captcha = useTurnstile()
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   useBodyScrollLock()
 
   const [category, setCategory] = useState('')

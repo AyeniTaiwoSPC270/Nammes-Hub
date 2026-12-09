@@ -7,7 +7,8 @@ const tones = {
 export default function Toast({ tone = 'success', onDismiss, actionLabel, onAction, children }) {
   return (
     <div
-      role="status"
+      // An error is an alert (assertive); everything else waits its turn (polite).
+      role={tone === 'danger' ? 'alert' : 'status'}
       className={[
         'pointer-events-auto flex items-center gap-3 rounded-full px-4.5 py-2.5 text-sm font-semibold shadow-md',
         tones[tone] || tones.success,

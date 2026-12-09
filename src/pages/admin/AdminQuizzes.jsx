@@ -224,7 +224,12 @@ export default function AdminQuizzes() {
         </div>
       ) : (quizzes?.length ?? 0) === 0 ? (
         <div className="mt-6">
-          <EmptyState icon="quiz" title="No quizzes yet" description="Create your first quiz, or import one from a spreadsheet, to run a live game at an event." />
+          <EmptyState
+            icon="quiz"
+            title="No quizzes yet"
+            description="Create your first quiz, or import one from a spreadsheet, to run a live game at an event."
+            action={{ label: 'Create a quiz', to: '/admin/quizzes/new' }}
+          />
         </div>
       ) : visible.length === 0 ? (
         <p className="mt-6 text-ink-muted">No quizzes match.</p>

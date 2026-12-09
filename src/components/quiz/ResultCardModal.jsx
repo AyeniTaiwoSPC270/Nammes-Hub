@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import Button from '../ui/Button'
 import ErrorState from '../ui/ErrorState'
 import { useBodyScrollLock } from '../../lib/useBodyScrollLock'
@@ -16,6 +17,7 @@ export default function ResultCardModal({ url, admin = false, filename, shareTit
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   useBodyScrollLock()
 
   useEffect(() => {

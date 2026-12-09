@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import QRCode from 'qrcode'
 import { useToast } from '../../lib/ToastContext'
 import { saveBlob } from '../../lib/downloadImage'
@@ -8,6 +9,7 @@ import Button from '../ui/Button'
 export default function ShareFormModal({ form, onClose }) {
   const toast = useToast()
   const dialogRef = useRef(null)
+  useDialogFocus(dialogRef, onClose)
   useBodyScrollLock()
   const [qrDataUrl, setQrDataUrl] = useState(null)
 

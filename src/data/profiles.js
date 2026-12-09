@@ -42,10 +42,25 @@ export async function setOwnEntryYear(year) {
   if (error) throw error
 }
 
+// Marking the first-run tour finished. The server value is what survives a device switch;
+// localStorage in TourContext only stops a re-show in the same browser before the write lands.
+export async function completeOnboarding() {
+  const { error } = await supabase.rpc('set_own_onboarding_step')
+  if (error) throw error
+}
+
 export function useSetEntryYearMutation(userId) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (year) => setOwnEntryYear(year),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profiles', 'mine', userId] }),
+  })
+}
+
+export function useCompleteOnboardingMutation(userId) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: completeOnboarding,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profiles', 'mine', userId] }),
   })
 }
