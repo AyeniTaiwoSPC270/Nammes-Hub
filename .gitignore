@@ -53,3 +53,7 @@ video/out/audio-gen/
 video/out/voice-import/
 video/out/audio-tmp/expl-audio.wav
 video/out/audio-tmp/music-fit.wav
+
+# The age private key and any dump it decrypts live offline, never in the repository.
+backup-key.txt
+*.age
