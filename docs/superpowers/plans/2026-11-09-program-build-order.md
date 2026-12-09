@@ -22,7 +22,9 @@ Do the **setup checklist first** — nothing in Phase 3+ works without the accou
 |---|---|---|
 | 1.1 | `2026-11-09-dev-workflow-and-adr.md` | husky/commitlint/PR template/ADRs — every later commit benefits |
 | 1.2 | `2026-11-09-security-ci.md` | CodeQL/Dependabot/audit gate — catches problems from here on |
-| 1.3 | `2026-11-09-repo-hygiene.md` | history rewrite + ruleset — **blocked on owner sign-off for the force-push**; safe to do first, may finish last |
+| 1.3 | `2026-11-09-repo-hygiene.md` | history rewrite + ruleset — **declined by the owner on 2026-12-09: no force-push**. The ruleset half still applies; the `video/` history rewrite does not happen. |
+
+1.3 status: **declined.** The owner will not force-push, so history keeps the `video/` blobs. Effects to accept: clones stay large, and a size-based repository limit could still be reached later — the remedy then is a fresh repository, not a rewrite. Repo hygiene otherwise continues through the ruleset and PR-only flow already in place.
 
 ## Phase 2 — Staging and restore safety
 

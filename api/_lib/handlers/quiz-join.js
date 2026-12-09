@@ -4,6 +4,7 @@ import { pickAutoTeam } from '../quizTeams.js'
 import { lobbyStartAtMs, lateJoinAllowed } from '../quizSchedule.js'
 import { withValidatedBody } from '../validated.js'
 import { QuizJoinSchema } from '../schemas/quiz-join.js'
+import { limitRequest } from '../rate-limit.js'
 
 // A player who reloads sends the same nickname again, and `quiz_players_nickname` refuses it -- "That nickname is
 // taken. Pick another." is a true statement and a useless one, because the person asking is the person who took it.
@@ -66,6 +67,10 @@ export function createQuizJoinHandler(getClient, { allow = createRateLimiter({ m
       res.status(429).json({ error: 'Too many tries. Wait a moment and try again.' })
       return
     }
+    // The counter above lives in one instance's memory, so a burst spread across Vercel's instances slips past it.
+    // This one is counted in Redis. 120/min per address rather than the design's 60: a lecture hall joining at the
+    // bell shares one campus address, and that is the normal case, not the attack.
+    if (!(await limitRequest(req, res, { bucket: 'quiz-join', limit: 120 }))) return
     const { code, nickname, avatarId = 0, teamId, token: playerToken } = req.body ?? {}
     if (!isJoinCode(code)) {
       res.status(400).json({ error: 'Enter the 6-digit game code' })
