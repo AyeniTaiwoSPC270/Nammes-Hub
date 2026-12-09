@@ -33,6 +33,12 @@ Do the **setup checklist first** — nothing in Phase 3+ works without the accou
 | 2.1 | `2026-11-09-staging-environment.md` | every subsequent DB-bearing plan and every drill runs against staging |
 | 2.2 | `2026-11-09-backup-and-restore-drill.md` | backup exists before prod schema changes; restore is rehearsed before we need it |
 
+**Program status, 2026-12-09:** done — 1.1, 1.2, 2.1 (schema+fixtures), 2.2 (dump, workflow, encrypted releases,
+rehearsed drill), 3.2, 3.3, 3.4, 3.6, 3.7 (FK indexes + retention). Declined — 1.3 (no force-push). Partly — 3.1 (module,
+public handlers and quiz-join wired, fail modes tested; the live burst was observed against production but not isolated
+to the distributed counter). Not started — 3.5, and Phases 4–7. Outstanding gates: the staging browser walk-through, the
+`backup_reader` role on production, and `VERCEL_AUTOMATION_BYPASS_SECRET` (the keepalive works without it).
+
 2.1 status: **schema and fixtures are live** — 108 SQL files applied to project `hsrlqubjycwmyfxchkwv`, 97 public tables, `npm run seed:staging` idempotent, `/api/health` green on the `staging` branch deployment. Every later mention of staging means this project.
 
 Gate to Phase 3: staging green end-to-end (signup → CBT → quiz → outlines), nightly backup produced, one restore drill completed.
