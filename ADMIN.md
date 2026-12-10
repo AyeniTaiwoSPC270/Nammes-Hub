@@ -260,6 +260,23 @@ opportunities — plus four fixed commands. Quiz questions and anything behind a
 - **The indexes are a migration.** `20261210120000_content_search_trgm.sql` adds `pg_trgm` and six GIN indexes; without
   it search still works but scans the tables. Apply it from the SQL editor like the other additive migrations.
 
+## Offline and app updates
+
+The Hub installs as an app and keeps working without signal for the pages a student has already opened.
+
+- **The service worker precaches only the shell** — `index.html`, the CSS, the icons and the chunks the first screen
+  needs (about 1.5 MB). Route chunks are cached on first visit, which is why "the pages you opened still work" is the
+  honest promise, not the whole site. The handbook PDF and the admin screens are never precached.
+- **`/api/*` is never cached.** A stale quiz state or balance is worse than an error, so every API call goes to the
+  network and fails normally offline.
+- **Nobody is ever reloaded into a new version mid-game.** The update toast is withheld on `/play`, `/host` and `/cbt`;
+  the worker updates and the page picks it up when the student leaves the game. `AppUpdateNotifier` still watches for a
+  new deploy separately, so there can be two ways of learning about one.
+- **A broken worker is repaired by the student, not by you:** browser settings → clear site data for
+  hub.nammes.dev. Nothing server-side can reach an installed worker.
+- **If a deploy ever ships a worker that breaks the site**, the fastest fix is a revert plus a redeploy; the new worker
+  installs on the next visit. Do not plan on deleting `dist/sw.js` — that leaves old workers in place.
+
 ## Cost and quotas
 
 Every service is on a free tier and **no payment method is on file**. A limit hit degrades a feature; it never produces

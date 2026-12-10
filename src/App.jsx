@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Routes, Route, useLocation } from 'react-router-dom'
 import ErrorBoundary from './components/ErrorBoundary'
 import AppUpdateNotifier from './components/AppUpdateNotifier'
+import ServiceWorkerUpdater from './components/ServiceWorkerUpdater'
 import PageViewTracker from './components/PageViewTracker'
 import { useAuth } from './lib/AuthContext'
 import { useOwnAdminRowQuery } from './data/admins'
@@ -51,6 +52,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <AppUpdateNotifier />
+      <ServiceWorkerUpdater />
       {/* One view per path, for every route. Fire-and-forget: a failed beacon is never a page error. */}
       <PageViewTracker />
       <MaintenanceGate>
