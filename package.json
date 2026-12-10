@@ -10,6 +10,7 @@
     "size": "size-limit",
     "check:public": "node scripts/check-public-size.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
+    "drift": "node scripts/token-drift.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
