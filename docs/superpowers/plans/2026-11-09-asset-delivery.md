@@ -17,6 +17,20 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `scripts/check-public-size.mjs` (+ 6 tests), `npm run check:public`, and the CI step before the build.
+  Every file in `public/` must be under 2 MB and the folder under 25 MB, with `documents/` exempt for now.
+- **Blocked on the owner (Tasks 1–3):** the PDF move needs the public `documents` bucket to exist in both projects and a
+  GitHub Release mirror, neither of which can be created from here. The exemption exists so the gate could land first;
+  **delete `documents/` from `EXEMPT_PREFIXES` in the same commit that moves the PDF**, or the gate is decoration.
+- **Local-only finding:** `public/node_modules` (106 MB, git-ignored) exists in this checkout because an install ran with
+  `public/` as its working directory. Vite copies `public/` wholesale, so local builds ship it into `dist/`; a Vercel
+  build clones without it. The script skips ignored `node_modules` for that reason.
+- **Not done:** the image `loading="lazy"` sweep (Task 4) and the Storage upload.
+
+---
+
 ## Task 1: Stage the move (no deletions yet)
 
 - [ ] Create bucket `documents` (public) in **both** prod and staging Supabase projects.
