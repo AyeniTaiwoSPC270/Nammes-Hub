@@ -19,6 +19,9 @@ jobs:
       - run: node scripts/check-service-role.mjs
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
+      # Every file in public/ ships with the deploy, so a large asset is a bandwidth cost rather than a build error.
+      # documents/ is exempt until the handbook PDF moves to Storage (plan 4.4).
+      - run: npm run check:public
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
