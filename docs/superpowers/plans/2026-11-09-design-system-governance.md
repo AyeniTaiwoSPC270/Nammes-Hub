@@ -18,6 +18,17 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `src/lib/tokens.test.js` (17 tests) — WCAG relative luminance read straight out of `src/index.css`, nine
+  light pairs, six dark pairs, white on the solid fills, and an assertion that the three text tokens really have dark
+  overrides. `scripts/token-drift.mjs` (`npm run drift`) — 93 raw colour uses in 18 files, reported not gated.
+  `docs/design/components.md` (inventory with real usage counts) and `docs/design/DEPRECATED.md` (the format).
+- **Not done:** the CI artifact upload for the drift report, and the `knip` cross-reference for dead CSS (that belongs
+  with plan 6.4, which has not run).
+
+---
+
 ## Task 1: Drift audit script
 
 **Files:** Create `scripts/token-drift.mjs`
