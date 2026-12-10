@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BODIES, TOPPERS, EYES, MOUTHS, ACCESSORIES, PROPS, DEFAULT_MOOD } from '../../../../api/_lib/quizCharacterArt.js'
-import Character from '../../quiz/Character'
-import '../../quiz/characters.css'
+import Character from '../../../features/quiz/components/Character'
+import '../../../features/quiz/components/characters.css'
 import { filterPartNames } from './partsLabUtils.js'
 
 // Every part in the drawer, one category at a time, drawn on one plain body. Nothing here writes: the cast editor is the

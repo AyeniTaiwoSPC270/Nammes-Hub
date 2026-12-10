@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import StudioPreview, { PROJECTOR_SCREENS, PHONE_SCREENS } from './StudioPreview'
 import SchemeColours from './SchemeColours'
 import CharacterGallery from './CharacterGallery'
-import Character from '../../quiz/Character'
-import { CharacterCastContext } from '../../quiz/characterCastContext.js'
+import Character from '../../../features/quiz/components/Character'
+import { CharacterCastContext } from '../../../features/quiz/components/characterCastContext.js'
 import { BackdropPropInspector, BackdropPropLayer } from './BackdropPropEditor'
 import BackdropPresetPicker from './BackdropPresetPicker'
 import { BUILTIN_COUNT } from '../../../../api/_lib/quizCharacterArt.js'
@@ -13,7 +13,7 @@ import { THEME_LOOKS, THEME_PATTERNS, THEME_BACKDROP_MOTION, MOTION_PICTURE_ONLY
 
 const theme = { look: 'royal', accent: '#123456', pattern: 'waves', confetti: 'stars', headline: 'Freshers Night', tagline: 'Phones out' }
 
-const STUDIO = 'src/pages/admin/AdminQuizStudio.jsx'
+const STUDIO = 'src/features/quiz/pages/AdminQuizStudio.jsx'
 const SCHEME_COLOURS = 'src/components/admin/quizStudio/SchemeColours.jsx'
 
 // Source checks read the file with its line comments taken out. Several of the rules below are explained in the comment

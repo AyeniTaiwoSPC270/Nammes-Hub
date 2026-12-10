@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { quizSound, EFFECT_GROUPS } from '../../../lib/quizSound'
-import { quizAudio } from '../../../lib/quizAudioStore'
+import { quizSound, EFFECT_GROUPS } from '../../../features/quiz/lib/quizSound'
+import { quizAudio } from '../../../features/quiz/lib/quizAudioStore'
 import { useAudioLibrary } from '../../../lib/useAudioLibrary'
 import { THEME_MUSIC, MUSIC_NOTES } from '../../../../api/_lib/quizTheme.js'
 import AudioLibrary from './AudioLibrary'

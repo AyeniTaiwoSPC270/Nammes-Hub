@@ -50,7 +50,7 @@ Dark mode is implemented and shipped. This section replaces an earlier claim in 
   `green-900`, `orange-*`, `success*`, `warning*` and `danger*` are deliberately **not** overridden — those are brand fills and status colours that stay the same in both themes, which is why `bg-green-900` stays a dark band with white text in either mode.
 - **Owner** — `src/lib/ThemeContext.jsx`. `localStorage` under `nammes-theme`, falling back to `prefers-color-scheme`, and it keeps following the OS while the reader has made no explicit choice. `useTheme()` returns `{ theme, toggleTheme }` and throws outside a `ThemeProvider`.
 - **Before paint** — `public/theme-init.js` is a blocking script in `index.html` that adds the `dark` class from `localStorage`/`prefers-color-scheme` before first paint. Without it the page renders light and snaps dark, so don't remove it or move it into the bundle.
-- **Exposed** — `Navbar.jsx` (`ThemeToggle`, desktop and mobile) and `src/components/quiz/QuizThemeToggle.jsx` for the quiz screens, which have no site header.
+- **Exposed** — `Navbar.jsx` (`ThemeToggle`, desktop and mobile) and `src/features/quiz/components/QuizThemeToggle.jsx` for the quiz screens, which have no site header.
 
 ## Calendar
 

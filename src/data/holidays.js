@@ -10,7 +10,7 @@ import { supabase } from '../lib/supabaseClient'
 import { sanitizeHolidayTheme, isThemeId } from '../../api/_lib/holidayTheme.js'
 import { sanitizeTheme } from '../../api/_lib/quizTheme.js'
 import { quizImagePath, IMAGE_BUCKET } from '../../api/_lib/quizImage.js'
-import { processQuizImage } from '../lib/quizImage'
+import { processQuizImage } from '../features/quiz/lib/quizImage'
 import { saveQuizLook } from './quiz'
 
 export const HOLIDAY_BUCKET = 'holiday-themes'

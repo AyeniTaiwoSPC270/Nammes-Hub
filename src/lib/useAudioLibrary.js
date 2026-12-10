@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { quizAudio } from './quizAudioStore'
+import { quizAudio } from '../features/quiz/lib/quizAudioStore'
 
 // What this browser has imported, read once on the way in. The counts are worked out from the same walk rather than
 // asked for separately, and an unreachable store is reported rather than thrown, because the quiz works perfectly well

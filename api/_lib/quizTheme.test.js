@@ -254,7 +254,7 @@ describe('the pattern vocabulary', () => {
     const repertoire = new RegExp(`[${Object.values(PATTERN_GLYPHS).flatMap((glyphs) => Object.values(glyphs)).join('').replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}]`)
 
     const topLevel = /^(?:const|let|function|export)\b/gm
-    for (const file of ['src/components/quiz/QuizParts.jsx', 'api/_lib/quizCardRender.js']) {
+    for (const file of ['src/features/quiz/components/QuizParts.jsx', 'api/_lib/quizCardRender.js']) {
       const source = readFileSync(file, 'utf8')
       expect(source, `${file} should read the shared table`).toMatch(/import\s*\{[^}]*PATTERN_GLYPHS/)
       const starts = [...source.matchAll(topLevel)].map((m) => m.index)
@@ -270,7 +270,7 @@ describe('the pattern vocabulary', () => {
       expect(source, `${file} should not declare its own shape path`).not.toMatch(/=\s*'M0 /)
     }
     // The declarations the exemption must not swallow: an answer shape and the confetti colours, neither a backdrop.
-    const parts = readFileSync('src/components/quiz/QuizParts.jsx', 'utf8')
+    const parts = readFileSync('src/features/quiz/components/QuizParts.jsx', 'utf8')
     expect(parts).toContain('const SHAPES = [')
     expect(parts).toContain('const CONFETTI_COLORS = [')
   })
@@ -696,7 +696,7 @@ describe('looks', () => {
     // Checked in the source rather than by import, because CONFETTI_GLYPHS holds emoji and lives in QuizParts.jsx with
     // the renderer that uses it — a pure module here has no business owning it. Same reasoning as the backdrop guard
     // above, which reads the two renderer files for the same reason.
-    const source = readFileSync('src/components/quiz/QuizParts.jsx', 'utf8')
+    const source = readFileSync('src/features/quiz/components/QuizParts.jsx', 'utf8')
     const glyphBlock = source.match(/CONFETTI_GLYPHS\s*=\s*\{([\s\S]*?)\n\}/)
     const glyphKeys = glyphBlock ? [...glyphBlock[1].matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]) : []
     const shaped = source.match(/CONFETTI_SHAPED\s*=\s*new Set\(\[([^\]]*)\]\)/)

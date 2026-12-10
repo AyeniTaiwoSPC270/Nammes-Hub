@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { OPTION_STYLES } from '../../../data/quiz'
 import PreviewViewport from '../PreviewViewport'
-import { QuizThemeScope } from '../../quiz/QuizTheme'
-import { AnswerShape, Avatar, BrandMark, Confetti, CountdownRing, QuizBackdrop, SponsorStrip } from '../../quiz/QuizParts'
+import { QuizThemeScope } from '../../../features/quiz/components/QuizTheme'
+import { AnswerShape, Avatar, BrandMark, Confetti, CountdownRing, QuizBackdrop, SponsorStrip } from '../../../features/quiz/components/QuizParts'
 
 // Mock-ups of the real quiz screens, drawn at their real size and scaled down to fit, so the studio shows what the
 // projector and the phones will look like with the look being designed. Sample names and scores only.

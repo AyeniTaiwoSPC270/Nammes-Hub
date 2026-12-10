@@ -50,9 +50,9 @@ describe('decor placement', () => {
 
   it('decor never renders on the quiz surfaces — they own their own look system', () => {
     const decor = source('src/components/site/HolidayDecor.jsx')
-    // The list itself lives in src/lib/quizSurface.js so HolidayBackground's exclusion cannot drift
+    // The list itself lives in src/features/quiz/lib/quizSurface.js so HolidayBackground's exclusion cannot drift
     // from it; what decor owes is the call.
-    const surface = source('src/lib/quizSurface.js')
+    const surface = source('src/features/quiz/lib/quizSurface.js')
     for (const prefix of ['/host', '/play', '/battle', '/practice']) {
       expect(surface, `quizSurface has no prefix for ${prefix}`).toContain(`'${prefix}'`)
     }
@@ -115,7 +115,7 @@ describe('page background wiring', () => {
     // enforced through the hook the shells also read — a shell drops bg-paper only when the layer
     // will actually render.
     const hook = source('src/lib/useHolidayPageBackground.js')
-    expect(hook).toContain("from './quizSurface'")
+    expect(hook).toContain("from '../features/quiz/lib/quizSurface'")
     expect(hook).toContain('isQuizPath(pathname)')
     expect(bg).toContain('useHolidayPageBackground()')
     expect(source('src/components/Layout.jsx')).toContain('useHolidayPageBackground')

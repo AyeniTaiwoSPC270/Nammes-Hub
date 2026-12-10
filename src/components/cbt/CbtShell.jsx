@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { BrandMark } from '../quiz/QuizParts'
-import QuizThemeToggle from '../quiz/QuizThemeToggle'
+import { BrandMark } from '../../features/quiz/components/QuizParts'
+import QuizThemeToggle from '../../features/quiz/components/QuizThemeToggle'
 
 // The plain frame for every CBT page: a slim header and a calm page. No game styling.
 // `wide` is for the exam screen (question plus navigator side by side).

@@ -5,7 +5,7 @@ import PartsLab from './PartsLab'
 import { filterPartNames } from './partsLabUtils.js'
 import { BODIES, TOPPERS, EYES, MOUTHS, ACCESSORIES, PROPS } from '../../../../api/_lib/quizCharacterArt.js'
 
-const STUDIO = 'src/pages/admin/AdminQuizStudio.jsx'
+const STUDIO = 'src/features/quiz/pages/AdminQuizStudio.jsx'
 
 describe('parts lab', () => {
   it('shows a tab for each drawer category with its current count', () => {

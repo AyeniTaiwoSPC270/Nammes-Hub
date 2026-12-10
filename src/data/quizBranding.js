@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabaseClient'
-import { processQuizImage } from '../lib/quizImage'
+import { processQuizImage } from '../features/quiz/lib/quizImage'
 import { quizImagePath } from '../../api/_lib/quizImage.js'
 import { sanitizeCard, encodeThemePreview } from '../../api/_lib/quizCard.js'
 

@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { BUILTIN_COUNT, avatarInfo } from '../../../../api/_lib/quizCharacterArt.js'
-import Character from '../../quiz/Character'
+import Character from '../../../features/quiz/components/Character'
 // This page exists to show how each character moves, so it needs the moves. The import lives in QuizParts.jsx
 // because the result card renders Character on the server, where Node cannot parse a stylesheet.
-import '../../quiz/characters.css'
+import '../../../features/quiz/components/characters.css'
 
 // All 50 characters in one place, so an admin can see who players can pick and how each one moves.
 

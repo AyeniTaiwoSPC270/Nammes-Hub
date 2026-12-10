@@ -4,9 +4,9 @@ import {
   PROPS, SAD_MOVES, TOPPERS, WIN_MOVES, avatarInfo, deriveColour, nextCastSlot, sameDesign, sanitizeCast,
 } from '../../../../api/_lib/quizCharacterArt.js'
 import { contrastWithWhite } from '../../../../api/_lib/quizTheme.js'
-import Character from '../../quiz/Character'
+import Character from '../../../features/quiz/components/Character'
 import { useCastQuery, useSaveCast } from '../../../data/quiz'
-import '../../quiz/characters.css'
+import '../../../features/quiz/components/characters.css'
 
 const COLOUR_SWATCHES = ['#ff5a1f', '#d97706', '#15803d', '#0e7490', '#2563eb', '#6366f1', '#7c3aed', '#db2777', '#dc2626', '#52525b']
 const PART_SECTIONS = [
