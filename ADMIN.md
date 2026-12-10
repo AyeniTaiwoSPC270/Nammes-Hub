@@ -247,6 +247,19 @@ number that moves unexpectedly has a row explaining it.
   `20261110090000_fk_index_coverage.sql` adds the indexes. Apply that migration to production from the SQL editor — it
   is additive and safe to run twice.
 
+## Site search
+
+Visitors search the public catalogue with **Ctrl/⌘ K** — outlines (by code or title), news, events, resources and
+opportunities — plus four fixed commands. Quiz questions and anything behind a flag are deliberately never in it.
+
+- **It reads as an anonymous visitor does.** The handler uses the anon key, so a drafted or flag-hidden row cannot
+  surface in it; nothing needs switching on.
+- **A term that finds nothing is logged.** In Vercel → the deployment's **Logs**, filter for `[search] no results`.
+  Those lines are the shopping list for what the catalogue is missing. They contain the typed term and nothing else.
+- **It is rate-limited** at 30 requests a minute per address. A 429 there is a held-down key, not an outage.
+- **The indexes are a migration.** `20261210120000_content_search_trgm.sql` adds `pg_trgm` and six GIN indexes; without
+  it search still works but scans the tables. Apply it from the SQL editor like the other additive migrations.
+
 ## Cost and quotas
 
 Every service is on a free tier and **no payment method is on file**. A limit hit degrades a feature; it never produces

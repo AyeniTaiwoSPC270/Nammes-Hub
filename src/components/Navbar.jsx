@@ -15,6 +15,8 @@ import { useBodyScrollLock } from '../lib/useBodyScrollLock'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import UserMenu from './UserMenu'
 import Badge from './ui/Badge'
+import CommandPalette from './search/CommandPalette'
+import { useCommandPalette } from '../lib/useCommandPalette'
 
 // Every entry is a group, so each link in the mobile panel sits under a visible heading.
 // Links used to be a mix of groups and loose links, which left About/Forms/Contact looking
@@ -213,6 +215,7 @@ export default function Navbar() {
   // A holiday theme may swap the whole logo; the site's own mark is the fallback for every state in
   // which no festive one is live.
   const holiday = useHolidayTheme()
+  const palette = useCommandPalette()
   const holidayLogoUrl = holiday?.imagery?.logo ? holidayImageUrl(holiday.imagery.logo) : null
 
   // One map rather than a branch per flag: a new kill-switched link only adds a key here.
@@ -269,6 +272,21 @@ export default function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
+          {/* The shortcut is the point; the button is for whoever does not know it. Hidden below
+              `lg` because a phone has neither a keyboard nor room for the hint. */}
+          <button
+            type="button"
+            onClick={palette.openPalette}
+            aria-label="Search the Hub"
+            className="hidden min-h-10 items-center gap-2 rounded-full border border-hairline bg-surface px-3 py-1.5 text-sm text-ink-muted transition-colors hover:text-ink-900 lg:inline-flex"
+          >
+            <span className="material-symbols-outlined text-lg" aria-hidden="true">
+              search
+            </span>
+            <kbd className="rounded border border-hairline bg-surface-low px-1.5 py-0.5 text-[11px] font-semibold">
+              Ctrl K
+            </kbd>
+          </button>
           {!loading && (
             <div className="hidden lg:flex items-center gap-4">
               {user ? (
@@ -303,6 +321,8 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+
+      <CommandPalette open={palette.open} onClose={palette.closePalette} />
 
       {open && (
         <nav className="absolute inset-x-0 top-full flex max-h-[calc(100dvh-4rem)] flex-col gap-2 overflow-y-auto overscroll-contain border-b border-hairline bg-surface px-3 pt-2 pb-4 shadow-md lg:hidden">
