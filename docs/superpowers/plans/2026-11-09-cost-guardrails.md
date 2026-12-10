@@ -18,6 +18,18 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `api/_lib/emailQuota.js` (+ 8 tests) and the check in `api/_lib/handlers/email-worker.js` **before a batch
+  is claimed** — pausing after claiming would leave rows in `sending` until their lease expired. `docs/ops/cost-inventory.md`,
+  `docs/runbooks/cost-tripwire.md`, the `ADMIN.md` "Cost and quotas" section, and the two env keys in `.env.example`.
+- **Deviation:** the pause is driven by `EMAIL_MONTHLY_CAP` being set, not by a stored flag row, and it logs instead of
+  sending a Telegram message. A flag row needs an `app_config` table this project does not have, and the alert would be
+  the first writer to it; `EMAIL_QUOTA_PAUSED` covers the manual stop today.
+- **Owner steps:** set `EMAIL_MONTHLY_CAP=2800` in Vercel, and turn on the provider usage alerts (Task 2).
+
+---
+
 ## Task 1: The inventory
 
 **Files:** Create `docs/ops/cost-inventory.md`

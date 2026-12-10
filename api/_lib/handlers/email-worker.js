@@ -4,6 +4,7 @@ import { getResendClient, FROM_ADDRESS } from '../resend.js'
 import { chunk } from '../chunk.js'
 import { isWebhookAuthentic } from '../webhookAuth.js'
 import { MAX_ATTEMPTS, nextAttemptAt } from '../emailQueue.js'
+import { quotaState } from '../emailQuota.js'
 
 const CLAIM_LIMIT = 200
 const SEND_BATCH = 100
@@ -31,6 +32,15 @@ export function createEmailWorkerHandler({ getClient = getSupabaseAdmin, getRese
     })
     if (!authentic) {
       res.status(401).json({ error: 'Unauthorized' })
+      return
+    }
+
+    // The cost guardrail runs before a batch is claimed: pausing after claiming would leave rows stuck in `sending`
+    // until their lease expired. Without EMAIL_MONTHLY_CAP this is a no-op except for the manual kill switch.
+    const quota = await quotaState({ supabaseAdmin, now: now() })
+    if (quota.paused) {
+      console.warn(`email-worker: queue paused (${quota.reason}, sent ${quota.sent ?? '?'})`)
+      res.status(200).json({ sent: 0, retried: 0, failed: 0, paused: true, reason: quota.reason })
       return
     }
 
