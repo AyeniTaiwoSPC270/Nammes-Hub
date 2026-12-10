@@ -18,6 +18,16 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `public/robots.txt`; `scripts/generate-sitemap.mjs` (+ 7 tests) covering the 10 static pages, news, events
+  and outlines; `npm run sitemap`; and the generator running first inside `npm run build` so Vercel produces it from the
+  database rather than shipping a stale file. It no-ops without real credentials, and skips a table whose query fails.
+- **Not done:** per-route meta/canonical (Task 3), JSON-LD (Task 4) and Search Console (Task 5). Details and the reason
+  in `docs/seo/sitemap-and-robots-2026-12.md`.
+
+---
+
 ## Task 1: robots.txt
 
 **Files:** Create `public/robots.txt`
