@@ -39,9 +39,13 @@ Partly — 2.2 (workflow, encryption and a rehearsed drill; the production dump 
 nightly release exists yet), 3.1 (module, public handlers, quiz-join and the burst-drill script; the drill has not been
 run against a deployment), 4.1 (cache module and the quiz-open key; the pooler and three of the four cache keys are
 closed as not applicable — `docs/perf/cache-and-pooling-2026-12.md`), 4.2 (a `select('*')` ratchet at 146; the
-per-screen narrowing is deferred — `docs/perf/payload-audit-2026-12.md`). Not started — 4.3–4.7, 5.4–5.6, 6.1–6.5,
-7.1–7.5. Outstanding gates: the staging browser walk-through, the `auth` grant plus one green nightly dump,
-UptimeRobot, and `VERCEL_AUTOMATION_BYPASS_SECRET` (the keepalive works without it).
+per-screen narrowing is deferred — `docs/perf/payload-audit-2026-12.md`), 4.4 (the `public/` size gate; moving the
+handbook PDF needs the Storage bucket), 7.3 (robots.txt, sitemap generator and JSON-LD left for later —
+`docs/seo/sitemap-and-robots-2026-12.md`). Done — 4.3 (entry gzip 158.71 → 101.70 kB, budget in CI), 4.5 (web vitals
+reported as Sentry events with route templates), 4.6 (N+1 audit: 0 true positives, Phase B closed for lack of evidence).
+Not started — 4.7, 5.4–5.6, 6.1–6.5, 7.1, 7.2, 7.4, 7.5. Declined — 1.3; **paused — 6.3 (the TypeScript migration,
+which contradicts the repo's plain-JSX rule)**. Outstanding gates: the staging browser walk-through, the `auth` grant
+plus one green nightly dump, UptimeRobot, and `VERCEL_AUTOMATION_BYPASS_SECRET` (the keepalive works without it).
 
 2.1 status: **schema and fixtures are live** — 108 SQL files applied to project `hsrlqubjycwmyfxchkwv`, 97 public tables, `npm run seed:staging` idempotent, `/api/health` green on the `staging` branch deployment. Every later mention of staging means this project.
 
