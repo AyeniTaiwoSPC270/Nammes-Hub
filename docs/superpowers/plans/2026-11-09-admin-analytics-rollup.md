@@ -18,6 +18,17 @@
 
 ---
 
+## Status (2026-12-09) — closed
+
+- **Audited:** `scripts/find-nplus1.mjs` (+ 6 tests) scanned 579 files and found 14 candidates, **none a true N+1**. The
+  verdicts are in `docs/perf/nplus1-report-2026-12.md`.
+- **The analytics path is already one RPC** (`admin_analytics`); there is no per-row read to batch, so Phase B (the
+  `analytics_daily` rollup) is closed for lack of evidence — which is the plan's own rule.
+- **Nothing was refactored.** The two loops that would matter at scale (team assignment, bot turns) iterate over writes
+  that are individually locked, not reads; batching them would change partial-failure semantics for no measured gain.
+
+---
+
 ## Task 1: Baseline
 
 - [ ] In devtools on staging/prod admin: load Admin Analytics, record windowed p95 and bytes transferred (docs/perf/admin-analytics-baseline-2026-11.md).
