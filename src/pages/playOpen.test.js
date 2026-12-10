@@ -6,14 +6,14 @@ import { readFileSync } from 'node:fs'
 // the page is a poll and a map — and because the regression to catch is somebody folding the list back into the keypad.
 const read = (path) => readFileSync(path, 'utf8')
 
-const app = read('src/App.jsx')
+const routes = read('src/routes/quiz.jsx')
 const page = read('src/pages/PlayOpen.jsx')
 const play = read('src/pages/PlayQuiz.jsx')
 
 describe('/play/open is its own route', () => {
   it('is registered and lazily imported beside the other play routes', () => {
-    expect(app).toContain("const PlayOpen = lazyRetry(() => import('./pages/PlayOpen'))")
-    expect(app).toContain('path="play/open"')
+    expect(routes).toContain("const PlayOpen = lazyRetry(() => import('../pages/PlayOpen'))")
+    expect(routes).toContain("path: 'play/open'")
   })
 
   it('is reached from the join screen rather than rendered inside it', () => {
