@@ -36,15 +36,18 @@ function Stage({ title, chip, footer, children }) {
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-paper text-ink-900">
       <QuizBackdrop surface="projector" />
-      <QuizTopBar title={title}>
+      <QuizTopBar title={title} hideThemeOnPhone>
         {chip}
         <SoundControl />
         <HostMenu />
       </QuizTopBar>
-      <main ref={mainRef} className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-6 px-4 py-6 sm:px-8">{children}</main>
+      <main ref={mainRef} className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-4 px-3 py-4 sm:gap-6 sm:px-8 sm:py-6">{children}</main>
+      {/* The footer is the host's thumb bar on a phone: it stays stuck to the bottom of the screen, stacks its action
+          above the secondary controls, and leaves room for an iPhone's home indicator. On a laptop it is the same
+          single row it has always been. */}
       {footer && (
-        <footer className="sticky bottom-0 z-20 border-t border-hairline bg-paper/90 px-4 py-4 backdrop-blur sm:px-8">
-          <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-between gap-3">{footer}</div>
+        <footer className="sticky bottom-0 z-20 border-t border-hairline bg-paper/90 px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:px-8 sm:py-4">
+          <div className="mx-auto flex w-full max-w-[1400px] flex-col items-stretch gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">{footer}</div>
         </footer>
       )}
     </div>
@@ -55,7 +58,7 @@ function Chip({ children, tone = 'plain' }) {
   return (
     <span
       className={[
-        'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold',
+        'inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold sm:px-4 sm:py-2 sm:text-sm',
         tone === 'accent' ? 'bg-orange-500 text-white' : 'border border-hairline bg-surface text-ink-900',
       ].join(' ')}
     >
@@ -71,7 +74,9 @@ function ActionButton({ children, onClick, disabled, tone = 'accent', icon }) {
       onClick={onClick}
       disabled={disabled}
       className={[
-        'inline-flex items-center justify-center gap-2 rounded-2xl px-8 py-4 text-xl font-bold shadow-md transition-transform',
+        // w-full below sm and the min height are the phone contract: a host at a lectern gets one wide, 56 px-tall target
+        // per screen instead of a row of small ones to hunt for.
+        'inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-lg font-bold shadow-md transition-transform sm:min-h-0 sm:w-auto sm:px-8 sm:py-4 sm:text-xl',
         tone === 'accent' ? 'bg-orange-500 text-white hover:bg-orange-600' : 'border border-hairline bg-surface text-ink-900 hover:bg-surface-low',
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer active:scale-[0.98]',
       ].join(' ')}
@@ -131,7 +136,8 @@ function ControlButton({ icon, label, onClick, disabled, active }) {
       disabled={disabled}
       title={label}
       className={[
-        'inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold',
+        // min-h-11 keeps every host control a 44 px tap target on a phone, which is the size a finger actually hits.
+        'inline-flex min-h-11 items-center gap-2 rounded-full border px-3 py-2 text-sm font-bold sm:px-4',
         active ? 'border-orange-500 bg-orange-500 text-white' : 'border-hairline bg-surface text-ink-900 hover:bg-surface-low',
         disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
       ].join(' ')}
@@ -251,7 +257,9 @@ const MENU_WIDTH_PX = 256
 // Only a fallback for the first measurement; the panel reports its own height as soon as it has rendered.
 const MENU_HEIGHT_PX = 168
 
-function Lobby({ session, title, players, questionCount, onStart, busy, maxPlayers, fullLeft, auto, locked, onToggleLock, onKick, onRename, teams, onAddBots, onRemoveBots, onSetBracket, autopilot, startsIn }) {
+// The five screens are exported so hostMobileLayout.test.jsx can render each one with phone-sized props, no live game
+// and no projector. A source scan cannot see a class that overflows a 320 px column; rendering the markup can.
+export function Lobby({ session, title, players, questionCount, onStart, busy, maxPlayers, fullLeft, auto, locked, onToggleLock, onKick, onRename, teams, onAddBots, onRemoveBots, onSetBracket, autopilot, startsIn }) {
   const [menuFor, setMenuFor] = useState(null)
   // One map of pencil buttons rather than a `useRef` per row: a hook cannot be called from inside the player list,
   // because the list grows and shrinks as people join and React requires the hook order to be identical every render.
@@ -329,7 +337,7 @@ function Lobby({ session, title, players, questionCount, onStart, busy, maxPlaye
       }
     >
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
-        <section className="qz-rise flex flex-col justify-between gap-8 rounded-3xl qz-deep p-8 text-white shadow-xl sm:p-10">
+        <section className="qz-rise flex flex-col justify-between gap-6 rounded-3xl qz-deep p-5 text-white shadow-xl sm:gap-8 sm:p-10">
           <div>
             {theme.headline && <h2 className="mb-4 text-3xl font-bold leading-tight text-white sm:text-5xl">{theme.headline}</h2>}
             <p className="text-lg font-semibold uppercase tracking-[0.14em] text-orange-100/80">Join the game</p>
@@ -344,12 +352,14 @@ function Lobby({ session, title, players, questionCount, onStart, busy, maxPlaye
               Slow connection? <span className="text-orange-100">{window.location.host}/play/low</span>
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3" aria-label={`Game code ${digits.join(' ')}`}>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-3" aria-label={`Game code ${digits.join(' ')}`}>
             {digits.map((d, i) => (
               <span key={i} className="contents">
-                {i === 3 && <span className="mx-1 text-4xl font-bold text-white/40" aria-hidden="true">·</span>}
+                {i === 3 && <span className="mx-0.5 text-2xl font-bold text-white/40 sm:mx-1 sm:text-4xl" aria-hidden="true">·</span>}
+                {/* A phone is 320 px at its narrowest, and six 56 px tiles plus gaps is 400: the code wrapped onto a
+                    second line and read as two numbers. These sizes keep all six on one row down to 320 px. */}
                 <span
-                  className="qz-pop flex h-20 w-14 items-center justify-center rounded-2xl bg-white/12 text-5xl font-bold shadow-inner ring-1 ring-white/20 sm:h-28 sm:w-20 sm:text-7xl"
+                  className="qz-pop flex h-14 w-8 items-center justify-center rounded-xl bg-white/12 text-2xl font-bold shadow-inner ring-1 ring-white/20 sm:h-28 sm:w-20 sm:rounded-2xl sm:text-7xl"
                   style={{ animationDelay: `${i * 70}ms` }}
                 >
                   {d}
@@ -367,11 +377,11 @@ function Lobby({ session, title, players, questionCount, onStart, busy, maxPlaye
           </ol>
         </section>
 
-        <section className="qz-rise flex flex-col items-center justify-center gap-4 rounded-3xl border border-hairline bg-surface p-6 text-center shadow-md">
+        <section className="qz-rise flex flex-col items-center justify-center gap-4 rounded-3xl border border-hairline bg-surface p-5 text-center shadow-md sm:p-6">
           {qr ? (
-            <img src={qr} alt={`QR code to join game ${session.join_code}`} className="h-64 w-64 rounded-2xl bg-white p-3 shadow-sm sm:h-72 sm:w-72" />
+            <img src={qr} alt={`QR code to join game ${session.join_code}`} className="h-48 w-48 rounded-2xl bg-white p-3 shadow-sm sm:h-72 sm:w-72" />
           ) : (
-            <div className="h-64 w-64 animate-pulse rounded-2xl bg-surface-low sm:h-72 sm:w-72" />
+            <div className="h-48 w-48 animate-pulse rounded-2xl bg-surface-low sm:h-72 sm:w-72" />
           )}
           <p className="text-xl font-bold">Scan to join</p>
           <p className="text-sm text-ink-muted">The code is filled in for you.</p>
@@ -381,7 +391,7 @@ function Lobby({ session, title, players, questionCount, onStart, busy, maxPlaye
       {bracketOpen && !teams.length && <BracketPanel session={session} playerCount={players.length} questionCount={questionCount} busy={busy} onChange={onSetBracket} />}
       {botsOpen && <BotPanel botCount={botCount} spotsLeft={Math.max(0, maxPlayers - players.length)} busy={busy} onAdd={onAddBots} onRemove={onRemoveBots} />}
 
-      <section className="rounded-3xl border border-hairline bg-surface p-6 shadow-md sm:p-8">
+      <section className="rounded-3xl border border-hairline bg-surface p-4 shadow-md sm:p-8">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-bold">Players</h2>
           <span className="flex h-9 min-w-9 items-center justify-center rounded-full bg-orange-500 px-3 text-lg font-bold text-white">
@@ -420,9 +430,9 @@ function Lobby({ session, title, players, questionCount, onStart, busy, maxPlaye
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Players">
             {orderedPlayers.map((p) => (
               <li key={p.id} className="qz-pop">
-                <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper py-1 pl-1.5 pr-2 text-lg font-semibold">
-                  <Avatar name={p.nickname} avatarId={p.avatar_id} mood={players.length > 16 ? 'static' : 'idle'} className="h-12 w-12" />
-                  <span className="max-w-40 truncate">{p.nickname}</span>
+                <span className="inline-flex items-center gap-2 rounded-full border border-hairline bg-paper py-1 pl-1.5 pr-2 text-base font-semibold sm:text-lg">
+                  <Avatar name={p.nickname} avatarId={p.avatar_id} mood={players.length > 16 ? 'static' : 'idle'} className="h-10 w-10 sm:h-12 sm:w-12" />
+                  <span className="max-w-28 truncate sm:max-w-40">{p.nickname}</span>
                   {teamById.get(p.team_id) && (
                     <span className={`rounded-full px-2 py-0.5 text-xs font-bold text-white ${teamStyle(teamById.get(p.team_id).color).bg}`}>{teamById.get(p.team_id).name}</span>
                   )}
@@ -476,7 +486,7 @@ function toView(question, optionOrder = null) {
 
 function AnswerTiles({ question, children }) {
   return (
-    <div className="grid flex-1 gap-4 sm:grid-cols-2">
+    <div className="grid flex-1 gap-3 sm:grid-cols-2 sm:gap-4">
       {question.options.map((option, i) => children(option, i))}
     </div>
   )
@@ -506,7 +516,7 @@ function SkipButton({ onSkip, disabled }) {
   )
 }
 
-function QuestionScreen({ title, question, optionOrder, index, total, remaining, answered, playerCount, onEnd, busy, paused, onTogglePause, onExtend, canExtend, onSkip }) {
+export function QuestionScreen({ title, question, optionOrder, index, total, remaining, answered, playerCount, onEnd, busy, paused, onTogglePause, onExtend, canExtend, onSkip }) {
   const share = playerCount > 0 ? Math.round((answered / playerCount) * 100) : 0
   const type = question.type ?? 'multiple'
   return (
@@ -525,11 +535,11 @@ function QuestionScreen({ title, question, optionOrder, index, total, remaining,
         </>
       }
     >
-      <div className="flex items-center gap-6 rounded-3xl border border-hairline bg-surface p-5 shadow-md sm:p-6">
+      <div className="flex items-center gap-3 rounded-3xl border border-hairline bg-surface p-4 shadow-md sm:gap-6 sm:p-6">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between text-lg font-semibold">
+          <div className="flex items-center justify-between gap-2 text-sm font-semibold sm:text-lg">
             <span className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-orange-500" aria-hidden="true">groups</span>
+              <span className="material-symbols-outlined text-base text-orange-500 sm:text-xl" aria-hidden="true">groups</span>
               {answered} of {playerCount} answered
             </span>
             <span className="text-ink-muted">{share}%</span>
@@ -542,7 +552,7 @@ function QuestionScreen({ title, question, optionOrder, index, total, remaining,
       </div>
 
       {paused && (
-        <div role="status" className="qz-pop mx-auto flex items-center gap-3 rounded-2xl bg-orange-500 px-6 py-3 text-xl font-bold text-white shadow-md">
+        <div role="status" className="qz-pop mx-auto flex items-center gap-3 rounded-2xl bg-orange-500 px-4 py-2 text-base font-bold text-white shadow-md sm:px-6 sm:py-3 sm:text-xl">
           <span className="material-symbols-outlined" aria-hidden="true">pause</span>
           Paused. The clock is stopped.
         </div>
@@ -555,13 +565,13 @@ function QuestionScreen({ title, question, optionOrder, index, total, remaining,
           {(option, i) => (
             <div
               key={i}
-              className={`qz-rise flex min-h-[120px] items-center gap-5 rounded-3xl p-6 text-white shadow-lg ${OPTION_STYLES[i].bg}`}
+              className={`qz-rise flex min-h-[96px] items-center gap-3 rounded-2xl p-4 text-white shadow-lg sm:min-h-[120px] sm:gap-5 sm:rounded-3xl sm:p-6 ${OPTION_STYLES[i].bg}`}
               style={{ animationDelay: `${120 + i * 80}ms` }}
             >
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-black/20">
-                <AnswerShape index={i} className="h-9 w-9" />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/20 sm:h-16 sm:w-16 sm:rounded-2xl">
+                <AnswerShape index={i} className="h-6 w-6 sm:h-9 sm:w-9" />
               </span>
-              <span className="text-2xl font-bold leading-snug sm:text-4xl"><MathText>{option}</MathText></span>
+              <span className="text-xl font-bold leading-snug sm:text-4xl"><MathText>{option}</MathText></span>
             </div>
           )}
         </AnswerTiles>
@@ -571,7 +581,7 @@ function QuestionScreen({ title, question, optionOrder, index, total, remaining,
         // marking the answer in front of everyone in the room.
         <div className="mx-auto w-full max-w-4xl">
           <DiagramTap src={toView(question).imageUrl} alt={toView(question).imageAlt} disabled />
-          <p className="mt-3 text-center text-2xl font-bold text-ink-muted">Tap the correct region on your phone</p>
+          <p className="mt-3 text-center text-lg font-bold text-ink-muted sm:text-2xl">Tap the correct region on your phone</p>
         </div>
       ) : type === 'order' ? (
         // Shuffled on the projector too, for the same reason as every other question: the steps are handed to the
@@ -581,22 +591,22 @@ function QuestionScreen({ title, question, optionOrder, index, total, remaining,
           {toView(question, optionOrder).options.map((option, i) => (
             <li
               key={i}
-              className="qz-rise flex min-h-[90px] items-center gap-5 rounded-3xl bg-orange-500 p-6 text-white shadow-lg"
+              className="qz-rise flex min-h-[72px] items-center gap-3 rounded-2xl bg-orange-500 p-4 text-white shadow-lg sm:min-h-[90px] sm:gap-5 sm:rounded-3xl sm:p-6"
               style={{ animationDelay: `${120 + i * 80}ms` }}
             >
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-black/20 text-3xl font-bold">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/20 text-xl font-bold sm:h-14 sm:w-14 sm:rounded-2xl sm:text-3xl">
                 {i + 1}
               </span>
-              <span className="text-2xl font-bold leading-snug sm:text-4xl"><MathText>{option}</MathText></span>
+              <span className="text-xl font-bold leading-snug sm:text-4xl"><MathText>{option}</MathText></span>
             </li>
           ))}
         </ol>
       ) : (
-        <div className="qz-rise mx-auto flex w-full max-w-3xl items-center gap-5 rounded-3xl border-2 border-dashed border-orange-500 bg-surface p-8 shadow-md">
-          <span className="material-symbols-outlined text-6xl text-orange-500" aria-hidden="true">text_fields</span>
+        <div className="qz-rise mx-auto flex w-full max-w-3xl items-center gap-4 rounded-3xl border-2 border-dashed border-orange-500 bg-surface p-5 shadow-md sm:gap-5 sm:p-8">
+          <span className="material-symbols-outlined text-4xl text-orange-500 sm:text-6xl" aria-hidden="true">text_fields</span>
           <div>
-            <p className="text-3xl font-bold">Type your answer on your phone</p>
-            <p className="mt-1 text-xl text-ink-muted">{type === 'numeric' ? 'Numbers only. No units.' : 'Spelling counts, capital letters do not.'}</p>
+            <p className="text-xl font-bold sm:text-3xl">Type your answer on your phone</p>
+            <p className="mt-1 text-base text-ink-muted sm:text-xl">{type === 'numeric' ? 'Numbers only. No units.' : 'Spelling counts, capital letters do not.'}</p>
           </div>
         </div>
       )}
@@ -669,7 +679,13 @@ export function RevealScreen({ title, question, index, total, counts, answers, p
   return (
     <Stage
       title={title}
-      chip={<Chip>Question {index + 1} of {total} · {scored ? "Time's up" : 'Poll results'}</Chip>}
+      chip={
+        <Chip>
+          {/* A phone's top bar has the counter, sound, the menu and nothing else to spare; the projector has room. */}
+          <span className="sm:hidden">Q{index + 1}/{total}</span>
+          <span className="hidden sm:inline">Question {index + 1} of {total} · {scored ? "Time's up" : 'Poll results'}</span>
+        </Chip>
+      }
       footer={
         <>
           <AutoAdvance auto={auto} />
@@ -688,19 +704,19 @@ export function RevealScreen({ title, question, index, total, counts, answers, p
               <div
                 key={i}
                 className={[
-                  'flex flex-col justify-between gap-4 rounded-3xl p-6 text-white shadow-lg transition-all',
+                  'flex flex-col justify-between gap-3 rounded-2xl p-4 text-white shadow-lg transition-all sm:gap-4 sm:rounded-3xl sm:p-6',
                   OPTION_STYLES[i].bg,
                   correct || popular ? 'qz-pop scale-[1.02] ring-8 ring-ink-900' : scored && revealed ? 'opacity-40' : '',
                 ].join(' ')}
               >
-                <div className="flex items-center justify-between gap-4">
-                  <span className="flex items-center gap-4 text-2xl font-bold sm:text-3xl">
-                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-black/20">
-                      {correct ? <span className="material-symbols-outlined text-4xl" aria-hidden="true">check</span> : <AnswerShape index={i} className="h-8 w-8" />}
+                <div className="flex items-center justify-between gap-3 sm:gap-4">
+                  <span className="flex items-center gap-2 text-xl font-bold sm:gap-4 sm:text-3xl">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-black/20 sm:h-14 sm:w-14 sm:rounded-2xl">
+                      {correct ? <span className="material-symbols-outlined text-3xl sm:text-4xl" aria-hidden="true">check</span> : <AnswerShape index={i} className="h-6 w-6 sm:h-8 sm:w-8" />}
                     </span>
                     <MathText>{option}</MathText>
                   </span>
-                  <span className="rounded-full bg-black/25 px-4 py-1 text-2xl font-bold">{revealed ? counts[i] ?? 0 : '?'}</span>
+                  <span className="rounded-full bg-black/25 px-3 py-1 text-lg font-bold sm:px-4 sm:text-2xl">{revealed ? counts[i] ?? 0 : '?'}</span>
                 </div>
                 {/* The counts and the bars are the answer on a lopsided question, so they are held back with
                     everything else and grow on the beat of the drum roll instead. */}
@@ -734,23 +750,23 @@ export function RevealScreen({ title, question, index, total, counts, answers, p
           {(question.options ?? []).map((step, i) => (
             <li
               key={i}
-              className={`qz-rise flex min-h-16 items-center gap-5 rounded-3xl p-5 shadow-lg ${revealed ? 'bg-green-700 text-white' : 'bg-surface text-ink-900'}`}
+              className={`qz-rise flex min-h-14 items-center gap-3 rounded-2xl p-4 shadow-lg sm:min-h-16 sm:gap-5 sm:rounded-3xl sm:p-5 ${revealed ? 'bg-green-700 text-white' : 'bg-surface text-ink-900'}`}
               style={{ animationDelay: `${120 + i * 80}ms` }}
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-black/20 text-2xl font-bold">{i + 1}</span>
-              <span className="text-xl font-bold leading-snug sm:text-3xl"><MathText>{step}</MathText></span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-black/20 text-xl font-bold sm:h-12 sm:w-12 sm:rounded-2xl sm:text-2xl">{i + 1}</span>
+              <span className="text-lg font-bold leading-snug sm:text-3xl"><MathText>{step}</MathText></span>
             </li>
           ))}
         </ol>
       ) : (
         <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-2">
           {revealed ? (
-            <div className="qz-pop flex flex-col justify-center gap-2 rounded-3xl bg-green-700 p-8 text-white shadow-lg">
+            <div className="qz-pop flex flex-col justify-center gap-2 rounded-3xl bg-green-700 p-5 text-white shadow-lg sm:p-8">
               <p className="flex items-center gap-2 text-lg font-bold uppercase tracking-[0.12em] text-white/80">
                 <span className="material-symbols-outlined" aria-hidden="true">check</span>
                 Correct answer
               </p>
-              <p className="break-words text-5xl font-bold sm:text-6xl">{shownAnswer}</p>
+              <p className="break-words text-4xl font-bold sm:text-6xl">{shownAnswer}</p>
               {type === 'numeric' && Number(question.numeric_tolerance) > 0 && <p className="text-lg text-white/80">Anything within ±{Number(question.numeric_tolerance)} counted.</p>}
             {type === 'text' && (question.accepted_answers ?? []).length > 1 && (
               <p className="text-lg text-white/80">Also accepted: {(question.accepted_answers ?? []).slice(1).join(', ')}</p>
@@ -758,7 +774,7 @@ export function RevealScreen({ title, question, index, total, counts, answers, p
             </div>
           ) : null}
 
-          <div className="rounded-3xl border border-hairline bg-surface p-6 shadow-md">
+          <div className="rounded-3xl border border-hairline bg-surface p-4 shadow-md sm:p-6">
             <p className="mb-3 text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">What people typed</p>
             {groups.length === 0 ? (
               <p className="text-lg text-ink-muted">Nobody answered.</p>
@@ -781,9 +797,9 @@ export function RevealScreen({ title, question, index, total, counts, answers, p
           early: it explains the right answer, so putting it on screen while the drum roll is still spinning would give
           the room the reasoning before it has the question's verdict. */}
       {explanation && (
-        <div className="mx-auto w-full max-w-4xl rounded-3xl border border-hairline bg-surface p-6 shadow-md">
+        <div className="mx-auto w-full max-w-4xl rounded-3xl border border-hairline bg-surface p-4 shadow-md sm:p-6">
           <p className="mb-2 text-sm font-bold uppercase tracking-[0.1em] text-ink-muted">Why</p>
-          <p className={`break-words text-2xl leading-snug text-ink-900 ${revealed ? '' : 'opacity-40'}`}>
+          <p className={`break-words text-lg leading-snug text-ink-900 sm:text-2xl ${revealed ? '' : 'opacity-40'}`}>
             <MathText>{explanation}</MathText>
           </p>
         </div>
@@ -906,14 +922,14 @@ const AnimatedBoard = memo(function AnimatedBoard({ players, gains, effectsOn })
           >
             <div
               className={[
-                'qz-rise flex h-full items-center gap-3 rounded-2xl border px-4 shadow-sm transition-colors duration-500 sm:gap-4 sm:px-5',
+                'qz-rise flex h-full items-center gap-2 rounded-2xl border px-2 shadow-sm transition-colors duration-500 sm:gap-4 sm:px-5',
                 rank === 1 ? 'border-orange-500 bg-orange-500/10' : rising ? 'border-green-600 bg-green-600/10' : falling ? 'border-red-600/60 bg-surface' : 'border-hairline bg-surface',
               ].join(' ')}
               style={{ animationDelay: `${Math.min(p.beforeIndex, SHOWN) * 70}ms` }}
             >
-              <span className="w-12 shrink-0 text-center text-3xl font-bold" aria-label={`Rank ${rank}`}>{MEDALS[rank - 1] ?? rank}</span>
-              <Avatar name={p.nickname} avatarId={p.avatar_id} mood={mood} className="h-14 w-14 shrink-0" />
-              <span className="min-w-0 flex-1 truncate text-2xl font-bold sm:text-3xl">{p.nickname}</span>
+              <span className="w-8 shrink-0 text-center text-2xl font-bold sm:w-12 sm:text-3xl" aria-label={`Rank ${rank}`}>{MEDALS[rank - 1] ?? rank}</span>
+              <Avatar name={p.nickname} avatarId={p.avatar_id} mood={mood} className="h-11 w-11 shrink-0 sm:h-14 sm:w-14" />
+              <span className="min-w-0 flex-1 truncate text-xl font-bold sm:text-3xl">{p.nickname}</span>
               {(streaks.get(p.id) ?? 0) >= 3 && (
                 <span className="qz-pop hidden items-center gap-1 rounded-full bg-orange-500/15 px-3 py-1 text-lg font-bold text-orange-500 sm:flex" aria-label={`${streaks.get(p.id)} in a row`}>
                   <span aria-hidden="true">🔥</span>
@@ -930,11 +946,11 @@ const AnimatedBoard = memo(function AnimatedBoard({ players, gains, effectsOn })
                 </span>
               )}
               {p.gain > 0 && (
-                <span className="qz-pop rounded-full bg-green-600/15 px-3 py-1 text-lg font-bold text-green-600" style={{ animationDelay: `${COUNT_DELAY_MS - 150}ms` }}>
+                <span className="qz-pop rounded-full bg-green-600/15 px-2 py-1 text-sm font-bold text-green-600 sm:px-3 sm:text-lg" style={{ animationDelay: `${COUNT_DELAY_MS - 150}ms` }}>
                   +{formatScore(p.gain)}
                 </span>
               )}
-              <ScoreCounter from={p.total_score - p.gain} to={p.total_score} className="w-28 shrink-0 text-right text-3xl font-bold tabular-nums sm:w-36 sm:text-4xl" />
+              <ScoreCounter from={p.total_score - p.gain} to={p.total_score} className="w-20 shrink-0 text-right text-2xl font-bold tabular-nums sm:w-36 sm:text-4xl" />
             </div>
           </li>
         )
@@ -976,7 +992,7 @@ function TeamStandings({ teams, players, scoring, big = false }) {
   )
 }
 
-function LeaderboardScreen({ title, index, total, players, gains, question, onNext, busy, isLast, auto, teams, scoring, bracket, effectsOn }) {
+export function LeaderboardScreen({ title, index, total, players, gains, question, onNext, busy, isLast, auto, teams, scoring, bracket, effectsOn }) {
   // If the round's points arrive a moment after the screen opens (for example after a page reload), start the replay again.
   const replayKey = [...gains.values()].join(',')
   const type = question?.type ?? 'multiple'
@@ -991,7 +1007,12 @@ function LeaderboardScreen({ title, index, total, players, gains, question, onNe
   return (
     <Stage
       title={title}
-      chip={<Chip>After question {index + 1} of {total}</Chip>}
+      chip={
+        <Chip>
+          <span className="sm:hidden">After Q{index + 1}</span>
+          <span className="hidden sm:inline">After question {index + 1} of {total}</span>
+        </Chip>
+      }
       footer={
         <>
           <AutoAdvance auto={auto} />
@@ -999,7 +1020,7 @@ function LeaderboardScreen({ title, index, total, players, gains, question, onNe
         </>
       }
     >
-      <h1 className="text-center text-4xl font-bold sm:text-5xl">Leaderboard</h1>
+      <h1 className="text-center text-3xl font-bold sm:text-5xl">Leaderboard</h1>
       {bracket && bracket.matches.length > 0 && (
         isRoundEnd(index, bracket.length)
           ? <BracketBoard matches={bracket.matches} round={roundOfQuestion(index, bracket.length)} rounds={bracket.rounds} length={bracket.length} />
@@ -1034,7 +1055,7 @@ const PODIUM = [
   { place: 3, height: 'h-32 sm:h-40', block: 'border border-hairline bg-surface text-ink-900', delay: 200 },
 ]
 
-function FinishedScreen({ title, sessionId, players, teams, scoring, bracket }) {
+export function FinishedScreen({ title, sessionId, players, teams, scoring, bracket }) {
   const ranked = useMemo(() => rankPlayers(players), [players])
   const byPlace = (place) => ranked[place - 1]
   const [cardOpen, setCardOpen] = useState(false)
@@ -1057,12 +1078,12 @@ function FinishedScreen({ title, sessionId, players, teams, scoring, bracket }) 
       }
     >
       {ranked.length > 0 && <Confetti />}
-      <h1 className="text-center text-4xl font-bold sm:text-5xl">Final results</h1>
+      <h1 className="text-center text-3xl font-bold sm:text-5xl">Final results</h1>
       <p className="text-center text-lg text-ink-muted">{ranked.length} player{ranked.length === 1 ? '' : 's'} took part</p>
       {teams.length > 0 && <TeamStandings teams={teams} players={players} scoring={scoring} big />}
       {bracket?.champion && <BracketPodium matches={bracket.matches} championId={bracket.champion} players={players} />}
 
-      <div className="mx-auto flex w-full max-w-3xl items-end justify-center gap-3 sm:gap-5">
+      <div className="mx-auto flex w-full max-w-3xl items-end justify-center gap-2 sm:gap-5">
         {PODIUM.map(({ place, height, block, delay }) => {
           const p = byPlace(place)
           return (
@@ -1073,8 +1094,8 @@ function FinishedScreen({ title, sessionId, players, teams, scoring, bracket }) 
               {p && (
                 <div className="qz-rise mb-3 flex w-full min-w-0 flex-col items-center gap-2 text-center" style={{ animationDelay: `${delay + 500}ms` }}>
                   {place === 1 && <span className="qz-float text-5xl" aria-hidden="true">👑</span>}
-                  <Avatar name={p.nickname} avatarId={p.avatar_id} mood={place === 1 ? 'dance' : 'happy'} className={place === 1 ? 'h-28 w-28' : 'h-20 w-20'} />
-                  <span className={`w-full truncate font-bold ${place === 1 ? 'text-3xl' : 'text-xl'}`}>{p.nickname}</span>
+                  <Avatar name={p.nickname} avatarId={p.avatar_id} mood={place === 1 ? 'dance' : 'happy'} className={place === 1 ? 'h-20 w-20 sm:h-28 sm:w-28' : 'h-14 w-14 sm:h-20 sm:w-20'} />
+                  <span className={`w-full truncate font-bold ${place === 1 ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl'}`}>{p.nickname}</span>
                 </div>
               )}
               <div

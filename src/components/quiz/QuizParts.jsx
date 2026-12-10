@@ -453,14 +453,17 @@ export function SoundControl() {
   const prefs = useSyncExternalStore(quizSound.subscribe, quizSound.getSnapshot)
   if (!quizSound.isSupported()) return null
   if (!prefs.unlocked) {
+    // Icon-only on a phone: the label was the last ~90 px the host bar did not have at 360 px, and the speaker glyph
+    // says the same thing. From sm up it is the labelled pill it has always been.
     return (
       <button
         type="button"
         onClick={() => quizSound.unlock()}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-hairline bg-surface px-4 py-2 text-sm font-bold text-ink-900 hover:bg-surface-low"
+        aria-label="Turn on sound"
+        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-hairline bg-surface text-sm font-bold text-ink-900 hover:bg-surface-low sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2"
       >
         <span className="material-symbols-outlined" aria-hidden="true">volume_up</span>
-        Turn on sound
+        <span className="hidden sm:inline">Turn on sound</span>
       </button>
     )
   }
@@ -471,7 +474,7 @@ export function SoundControl() {
         onClick={() => quizSound.setMuted(!prefs.muted)}
         aria-label={prefs.muted ? 'Unmute' : 'Mute'}
         aria-pressed={prefs.muted}
-        className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-ink-900 hover:bg-surface-low"
+        className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-ink-900 hover:bg-surface-low"
       >
         <span className="material-symbols-outlined" aria-hidden="true">{prefs.muted ? 'volume_off' : 'volume_up'}</span>
       </button>
@@ -490,19 +493,27 @@ export function SoundControl() {
 }
 
 // Slim top bar for both screens. The theme switch lives here so it never covers anything.
-export function QuizTopBar({ title, children, compact = false }) {
+//
+// `hideThemeOnPhone` exists for the host screens: on a 320 px phone the bar has to hold the game counter, sound, the game
+// menu and this switch in one row, and the menu cannot be the one that goes. A host's light/dark choice is made before
+// the game, on the site itself; the phone client keeps its switch and passes nothing.
+export function QuizTopBar({ title, children, compact = false, hideThemeOnPhone = false }) {
   return (
-    <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-hairline bg-paper/85 px-4 py-3 backdrop-blur sm:px-8">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-20 flex items-center justify-between gap-2 border-b border-hairline bg-paper/85 px-3 py-2 backdrop-blur sm:gap-3 sm:px-8 sm:py-3">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
         <BrandMark />
-        <div className={`min-w-0 leading-tight ${compact ? 'hidden' : ''}`}>
+        {/* The wordmark is ~150 px of the bar. On a phone that is the space the game code, the sound button, the theme
+            switch and the menu all need, so below md the host bar is the crest and the controls only. */}
+        <div className={`min-w-0 leading-tight ${compact ? 'hidden' : 'hidden md:block'}`}>
           <div className="text-sm font-bold uppercase tracking-[0.12em] text-ink-900">NAMMES Live Quiz</div>
           {title && <div className="truncate text-xs text-ink-muted">{title}</div>}
         </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         {children}
-        <QuizThemeToggle />
+        <span className={hideThemeOnPhone ? 'hidden sm:inline-flex' : 'contents'}>
+          <QuizThemeToggle />
+        </span>
       </div>
     </header>
   )

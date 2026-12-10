@@ -36,7 +36,8 @@ Do the **setup checklist first** — nothing in Phase 3+ works without the accou
 **Program status, 2026-12-10:** done — 1.1, 1.2, 2.1 (schema+fixtures), 3.2, 3.3, 3.4, 3.5 (health contract, Telegram
 sender, `alert-test`, SLO docs), 3.6, 3.7 (FK indexes + retention), 4.3 (entry gzip 158.71 → 101.70 kB, budget in CI),
 4.5 (web vitals reported as Sentry events with route templates), 4.6 (N+1 audit: 0 true positives, Phase B closed for
-lack of evidence), 5.1, 5.2, 5.3, 5.4 (service worker, shell precache and the held-back update prompt), 5.6 (public
+lack of evidence), 5.1, 5.2, 5.3, 5.4 (service worker, shell precache and the held-back update prompt), 5.5 (host and
+battle phone layout; rendered at 390 px and 320 px in Chrome, **not on a physical handset**), 5.6 (public
 ⌘K palette over five tables, anon-key reads, `search` rate-limit bucket), 6.1 (route table in `src/routes/` with a
 113-entry baseline test), 6.5 (token tests, drift script, component inventory — `docs/design/`), 7.1 (seven-event
 funnel, North Star card, variant assignment; migration unapplied), 7.2 (privacy page and NDPR inventory; the export
@@ -49,8 +50,7 @@ run against a deployment), 4.1 (cache module and the quiz-open key; the pooler a
 closed as not applicable — `docs/perf/cache-and-pooling-2026-12.md`), 4.2 (a `select('*')` ratchet at 146; the
 per-screen narrowing is deferred — `docs/perf/payload-audit-2026-12.md`), 4.4 (the `public/` size gate; moving the
 handbook PDF needs the Storage bucket).
-Not started — 4.7, 5.5 (needs a device: the host screens are projector-tuned and the change cannot be verified from
-here), 6.2, 6.4, 7.5. Declined — 1.3; **paused — 6.3 (the TypeScript migration, which contradicts the repo's
+Not started — 4.7, 6.2, 6.4, 7.5. Declined — 1.3; **paused — 6.3 (the TypeScript migration, which contradicts the repo's
 plain-JSX rule)**. Outstanding gates: the staging browser walk-through, the `auth` grant
 plus one green nightly dump, UptimeRobot, and `VERCEL_AUTOMATION_BYPASS_SECRET` (the keepalive works without it).
 
