@@ -18,6 +18,8 @@ import { saveBlob } from '../lib/downloadImage'
 import { useEventsQuery, getEventById, groupEventsByTime } from '../data/events'
 import { useEventPhotosQuery } from '../data/eventPhotos'
 import { usePageLook } from '../data/contentLooks'
+import { SITE, metaDescription, useDocumentMeta } from '../lib/useDocumentMeta'
+import JsonLd from '../components/seo/JsonLd'
 
 export default function EventDetail() {
   const { id } = useParams()
@@ -81,6 +83,7 @@ export default function EventDetail() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-8 sm:px-6">
       <ContentLook theme={theme}>
+        <EventMeta event={event} />
         <ArticleHero
           back={{ to: '/events', label: 'Back to events' }}
           eyebrow="Event"
@@ -192,5 +195,26 @@ export default function EventDetail() {
         )}
       </ContentLook>
     </div>
+  )
+}
+
+// Same shape as ArticleMeta on the news page, and for the same reason: EventDetail has early returns before the event is
+// resolved, so the meta lives in a child that only mounts once there is something to describe.
+function EventMeta({ event }) {
+  const path = `/events/${event.id}`
+  useDocumentMeta({ title: event.title, description: event.description, path })
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'Event',
+        name: event.title,
+        startDate: event.date ?? undefined,
+        description: metaDescription(event.description) || undefined,
+        url: `${SITE}${path}`,
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        organizer: { '@type': 'Organization', name: 'NAMMES Hub', url: SITE },
+      }}
+    />
   )
 }

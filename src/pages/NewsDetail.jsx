@@ -9,6 +9,8 @@ import { ContentGrid, ContentLook, NewsCard } from '../components/content/Conten
 import ArticleHero from '../components/content/ArticleHero'
 import RichBody from '../components/content/RichBody'
 import { editorOf, readingMinutes, summaryOf } from '../lib/richText'
+import { SITE, useDocumentMeta } from '../lib/useDocumentMeta'
+import JsonLd from '../components/seo/JsonLd'
 import { useNewsQuery, getNewsByKey, resolveNewsVideo, useNewsVideoFlag, useNewsShareFlag } from '../data/news'
 import { shareArticle, copyLink, whatsappUrl, xUrl } from '../lib/share'
 import { WhatsAppIcon, XIcon } from '../components/SocialIcons'
@@ -244,6 +246,7 @@ export default function NewsDetail() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-8 sm:px-6">
       <ContentLook theme={theme}>
+        <ArticleMeta post={post} />
         <ArticleHero
           back={{ to: '/news', label: 'Back to News' }}
           eyebrow={post.category}
@@ -326,5 +329,25 @@ export default function NewsDetail() {
         )}
       </ContentLook>
     </div>
+  )
+}
+
+// A child component, not a hook inside NewsDetail: the page returns early while the list is loading and again when the
+// key matches nothing, and a hook after those returns would run on some renders and not others.
+function ArticleMeta({ post }) {
+  const path = `/news/${post.slug ?? post.id}`
+  useDocumentMeta({ title: post.title, description: summaryOf(post.body), path, image: post.image_url })
+  return (
+    <JsonLd
+      data={{
+        '@context': 'https://schema.org',
+        '@type': 'NewsArticle',
+        headline: post.title,
+        datePublished: post.date ?? undefined,
+        image: post.image_url ? [post.image_url] : undefined,
+        mainEntityOfPage: `${SITE}${path}`,
+        publisher: { '@type': 'Organization', name: 'NAMMES Hub', url: SITE },
+      }}
+    />
   )
 }
