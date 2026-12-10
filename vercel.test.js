@@ -42,3 +42,20 @@ describe('the production CSP lets a news video play', () => {
     expect(sourcesOf('img-src')).toContain('https://i.ytimg.com')
   })
 })
+
+// The fonts are the fourth symptom, and the one that looked like a layout bug: Workbox's runtime route re-fetches the
+// stylesheet inside the service-worker context, and that fetch is judged by `connect-src`, not by the `style-src` that
+// let the page's own <link> through. Three hosts have to agree, and the two Google ones are easy to leave out because
+// the page loads fine on a first visit with no worker yet to intercept it.
+describe('the service worker can refetch the fonts it caches', () => {
+  it('allows the icon and text stylesheets the workbox route intercepts', () => {
+    const connect = sourcesOf('connect-src')
+    expect(connect).toContain('https://fonts.googleapis.com')
+    expect(connect).toContain('https://fonts.gstatic.com')
+  })
+
+  it('still lets the page itself load those fonts', () => {
+    expect(sourcesOf('style-src')).toContain('https://fonts.googleapis.com')
+    expect(sourcesOf('font-src')).toContain('https://fonts.gstatic.com')
+  })
+})
