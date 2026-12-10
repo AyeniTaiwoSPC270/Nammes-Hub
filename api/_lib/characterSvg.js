@@ -6,7 +6,7 @@ import { characterSvgMarkup, characterSpec } from './quizCharacterArt.js'
 // (qz-i-*, qz-w-*, qz-h-*) are stripped here: they mean nothing without characters.css attached, which is exactly right
 // for a still card.
 //
-// The drawing comes from api/_lib/quizCharacterArt.js, which src/components/quiz/Character.jsx draws from too, so the
+// The drawing comes from api/_lib/quizCharacterArt.js, which src/features/quiz/components/Character.jsx draws from too, so the
 // browser and the card cannot disagree about what a character looks like. `cast` is optional: without it an id is one
 // of the 50 built-ins, which is every card drawn before a quiz had a cast of its own.
 export function characterSvg(id, { mood = 'happy', size = 100, cast } = {}) {

@@ -3,16 +3,16 @@ import AdminRoute from '../components/AdminRoute'
 import FeatureGate from '../components/FeatureGate'
 import { page } from './page'
 
-const HostQuiz = lazyRetry(() => import('../pages/HostQuiz'))
-const PlayQuiz = lazyRetry(() => import('../pages/PlayQuiz'))
-const PlayLow = lazyRetry(() => import('../pages/PlayLow'))
-const PlayHistory = lazyRetry(() => import('../pages/PlayHistory'))
-const PlayOpen = lazyRetry(() => import('../pages/PlayOpen'))
-const PlayPractice = lazyRetry(() => import('../pages/PlayPractice'))
-const PlayBattle = lazyRetry(() => import('../pages/PlayBattle'))
-const PracticeList = lazyRetry(() => import('../pages/PracticeList'))
-const MakeQuiz = lazyRetry(() => import('../pages/MakeQuiz'))
-const CustomSet = lazyRetry(() => import('../pages/CustomSet'))
+const HostQuiz = lazyRetry(() => import('../features/quiz/pages/HostQuiz'))
+const PlayQuiz = lazyRetry(() => import('../features/quiz/pages/PlayQuiz'))
+const PlayLow = lazyRetry(() => import('../features/quiz/pages/PlayLow'))
+const PlayHistory = lazyRetry(() => import('../features/quiz/pages/PlayHistory'))
+const PlayOpen = lazyRetry(() => import('../features/quiz/pages/PlayOpen'))
+const PlayPractice = lazyRetry(() => import('../features/quiz/pages/PlayPractice'))
+const PlayBattle = lazyRetry(() => import('../features/quiz/pages/PlayBattle'))
+const PracticeList = lazyRetry(() => import('../features/quiz/pages/PracticeList'))
+const MakeQuiz = lazyRetry(() => import('../features/quiz/pages/MakeQuiz'))
+const CustomSet = lazyRetry(() => import('../features/quiz/pages/CustomSet'))
 
 // Full-screen quiz pages: no site header or footer, so they suit a projector and a phone.
 export const quizRoutes = [

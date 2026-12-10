@@ -11,10 +11,10 @@ import { QUESTION_TYPES, TYPE_INFO, isChoiceTypeSource } from './quizTypes.js'
 // that needs its own branch.
 
 const RENDERERS = [
-  'src/pages/PlayQuiz.jsx',
-  'src/pages/HostQuiz.jsx',
-  'src/pages/PlayPractice.jsx',
-  'src/pages/PlayBattle.jsx',
+  'src/features/quiz/pages/PlayQuiz.jsx',
+  'src/features/quiz/pages/HostQuiz.jsx',
+  'src/features/quiz/pages/PlayPractice.jsx',
+  'src/features/quiz/pages/PlayBattle.jsx',
 ]
 
 const source = (file) => readFileSync(file, 'utf8')
@@ -62,7 +62,7 @@ describe('every question type reaches the screens that draw it', () => {
   })
 
   it('the live phone sends an ordering answer as a permutation and a diagram answer as a normalised point', () => {
-    const text = source('src/pages/PlayQuiz.jsx')
+    const text = source('src/features/quiz/pages/PlayQuiz.jsx')
     expect(text).toContain('order: orderDraft')
     expect(text).toContain('tap: diagramDraft')
   })

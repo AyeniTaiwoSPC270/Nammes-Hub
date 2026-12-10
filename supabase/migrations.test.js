@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { QUESTION_TYPES } from '../api/_lib/quizTypes.js'
 import { THEME_MUSIC } from '../api/_lib/quizTheme.js'
-import { hasMusicStyle } from '../src/lib/quizSound.js'
+import { hasMusicStyle } from '../src/features/quiz/lib/quizSound.js'
 
 // Postgres checks every constraint on a row, not just the newest one. `quiz_questions` carries two: a column-level
 // `check (type in (...))` added inline when the column was introduced, and the row-level `quiz_questions_shape` that

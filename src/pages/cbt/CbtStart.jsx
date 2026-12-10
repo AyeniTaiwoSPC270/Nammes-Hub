@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { callQuiz } from '../../data/quiz'
-import { mySetByCode, forgetMySet, saveMySet } from '../customSets'
+import { mySetByCode, forgetMySet, saveMySet } from '../../features/quiz/pages/customSets'
 import { callCbt, saveActive, loadActive, clearActive, historyFor, formatDuration, LEVEL_LABEL } from '../../data/cbt'
 import CbtShell from '../../components/cbt/CbtShell'
 

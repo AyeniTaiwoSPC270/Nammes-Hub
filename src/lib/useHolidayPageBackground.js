@@ -1,6 +1,6 @@
 import { useLocation } from 'react-router-dom'
 import { useHolidayTheme } from './HolidayThemeProvider'
-import { isQuizPath } from './quizSurface'
+import { isQuizPath } from '../features/quiz/lib/quizSurface'
 
 /**
  * The live holiday theme when its page background should paint on this route, else null. The two

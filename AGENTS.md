@@ -23,9 +23,10 @@ dependency cache is stale, not a code bug. Fix with
 
 | Path | What lives there |
 |---|---|
+| `src/features/<domain>` | A domain that has been through the 6.2 migration: its pages, components and lib in one folder. **Quiz only, so far** (`src/features/quiz/{pages,components,lib}`); every other domain still lives in the three folders below. |
 | `src/pages` | Route components. `admin/` subfolder is the admin area. |
 | `src/components` | Shared UI, grouped by feature. `ui/` holds primitives (Button, FormField, ErrorState…), `calendar/` the `/calendar` components plus `CalendarDesignControls.jsx` for the studio. |
-| `src/lib` | Framework-free helpers and hooks (`quizSound.js`, `supabaseClient.js`, `useCountUp`…). |
+| `src/lib` | Framework-free helpers and hooks (`supabaseClient.js`, `useCountUp`…). |
 | `src/data` | Supabase reads/writes and react-query hooks (`quiz.js`, `admins.js`…). |
 | `api/_lib/handlers` | Vercel serverless request handlers, one per action. |
 | `api/_lib/*.js` | **Pure, dependency-free logic shared by the server and the browser.** |
@@ -66,7 +67,7 @@ directly are the four `calendar*.js` modules, `quizTheme.js`, `calendarMerge.js`
 - **Icons** are Material Symbols. Any name used in a `material-symbols-outlined` span **must** be in
   the `icon_names=` list in `index.html`, in alphabetical order. `src/lib/iconFont.test.js` fails the
   build otherwise, and an unloaded icon renders as literal text on the page.
-- **Tests** are colocated next to the thing they cover (`src/lib/quizSound.test.js`,
+- **Tests** are colocated next to the thing they cover (`src/features/quiz/lib/quizSound.test.js`,
   `api/_lib/quizBracket.test.js`). Test pure functions and rules directly; anything touching
   `AudioContext`, `localStorage` or `supabase` needs a guard or a fake.
 - **Comments** explain *why*, not *what*. The codebase is comment-heavy on non-obvious intent
@@ -421,7 +422,7 @@ Both predate the calendar, are out of scope, and are still open:
 
 ## Domain notes
 
-- **The live quiz is all synthesised.** `src/lib/quizSound.js` generates every music loop and sound
+- **The live quiz is all synthesised.** `src/features/quiz/lib/quizSound.js` generates every music loop and sound
   effect with the Web Audio API. There are no audio files in `public/` and nothing to license. If you
   add a loop or a sound, it goes in that module and must be registered in **both** `STYLES`/`EFFECTS`
   and the display lists (`THEME_MUSIC` in `api/_lib/quizTheme.js`, `EFFECT_GROUPS` in `quizSound.js`).
@@ -483,7 +484,7 @@ Both predate the calendar, are out of scope, and are still open:
   a ping-pong reversal reads as smooth, and whether fifty animated phones hold a battery all need a
   Supabase login and a real room. See `docs/superpowers/specs/2026-10-13-quiz-backdrop-motion-design.md`.
 - **Phones get effects only, never music**, and each player opts in on their own device. Do not read
-  `theme.sound.music` from `src/pages/PlayQuiz.jsx`.
+  `theme.sound.music` from `src/features/quiz/pages/PlayQuiz.jsx`.
 
 ## Before you say you are done
 

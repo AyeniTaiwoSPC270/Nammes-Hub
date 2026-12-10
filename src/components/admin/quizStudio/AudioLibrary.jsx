@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { quizAudio, limitSummary, formatSeconds, formatBytes, REFUSALS, LIMITS } from '../../../lib/quizAudioStore'
-import { quizSound } from '../../../lib/quizSound'
+import { quizAudio, limitSummary, formatSeconds, formatBytes, REFUSALS, LIMITS } from '../../../features/quiz/lib/quizAudioStore'
+import { quizSound } from '../../../features/quiz/lib/quizSound'
 import Button from '../../ui/Button'
 
 // The clips an admin has imported on this computer: import them, hear them, and throw them away again. Nothing here is

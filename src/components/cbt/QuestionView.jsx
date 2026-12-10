@@ -1,5 +1,5 @@
-import MathText from '../quiz/MathText'
-import { OrderPick } from '../quiz/PickAnswer'
+import MathText from '../../features/quiz/components/MathText'
+import { OrderPick } from '../../features/quiz/components/PickAnswer'
 
 // One question on the exam screen: the text, then either answer buttons or a box to type in.
 // `feedback` (study mode only) marks the right and wrong answers once the student has checked.

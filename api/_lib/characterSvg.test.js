@@ -93,7 +93,7 @@ describe('the characters stylesheet', () => {
   }
 
   it('is not imported by Character.jsx, which has to load on a server', () => {
-    expect(importsStylesheet(source('src/components/quiz/Character.jsx'))).toBe(false)
+    expect(importsStylesheet(source('src/features/quiz/components/Character.jsx'))).toBe(false)
   })
 
   it('is imported by every file that renders a Character', () => {
