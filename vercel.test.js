@@ -26,12 +26,20 @@ describe('the production CSP lets a news video play', () => {
     expect(policy).toContain('default-src')
   })
 
-  it('allows media from this project\'s own storage host', () => {
+  it('allows media and images from every Supabase project the app is built against', () => {
     // Taken from connect-src rather than hardcoded, so a project move updates this test and the
     // policy together instead of leaving an old host asserted here.
-    const storageHost = sourcesOf('connect-src').find((src) => src.startsWith('https://') && src.endsWith('.supabase.co'))
-    expect(storageHost, 'connect-src should name the Supabase project').toBeTruthy()
-    expect(sourcesOf('media-src')).toContain(storageHost)
+    //
+    // Every host, not the first one: `vercel.json` is shared by production and the staging
+    // deployment, and a policy that only names production blocks staging's own data calls and
+    // uploaded pictures with a CSP error that looks like a broken page.
+    const storageHosts = sourcesOf('connect-src').filter((src) => src.startsWith('https://') && src.endsWith('.supabase.co'))
+    expect(storageHosts.length, 'connect-src should name the Supabase project').toBeGreaterThan(0)
+    for (const host of storageHosts) {
+      expect(sourcesOf('media-src'), `media-src should allow ${host}`).toContain(host)
+      expect(sourcesOf('img-src'), `img-src should allow ${host}`).toContain(host)
+      expect(sourcesOf('connect-src'), `connect-src should allow realtime websockets on ${host}`).toContain(`wss://${host.slice('https://'.length)}`)
+    }
   })
 
   it('allows the click-to-load YouTube player', () => {
