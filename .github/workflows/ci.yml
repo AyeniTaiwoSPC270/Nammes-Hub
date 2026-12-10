@@ -23,6 +23,9 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://example.supabase.co
           VITE_SUPABASE_ANON_KEY: ci-placeholder
+      # The budget is a gate, not a report: a dependency that quietly lands in the entry chunk fails the build here
+      # rather than being discovered on a student's phone. See docs/perf/bundle-baseline-2026-12.md.
+      - run: npm run size
   pr-title:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest

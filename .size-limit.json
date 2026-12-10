@@ -1,0 +1,20 @@
+[
+  {
+    "name": "entry",
+    "path": "dist/assets/index-*.js",
+    "limit": "250 KB",
+    "gzip": true
+  },
+  {
+    "name": "vendor-react",
+    "path": "dist/assets/react-*.js",
+    "limit": "160 KB",
+    "gzip": true
+  },
+  {
+    "name": "vendor-supabase",
+    "path": "dist/assets/supabase-*.js",
+    "limit": "120 KB",
+    "gzip": true
+  }
+]
