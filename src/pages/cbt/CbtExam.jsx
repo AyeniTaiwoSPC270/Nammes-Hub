@@ -6,6 +6,7 @@ import ExamClock from '../../components/cbt/ExamClock'
 import Navigator from '../../components/cbt/Navigator'
 import QuestionView from '../../components/cbt/QuestionView'
 import ResultView from '../../components/cbt/ResultView'
+import { trackFunnel } from '../../lib/funnelTracker'
 
 // /cbt/:code/exam: the exam itself. The paper, the answer order and the deadline all come from the server; this page
 // shows them, saves answers as they are given (so a refresh or a dropped connection loses nothing) and submits.
@@ -177,7 +178,9 @@ export default function CbtExam() {
     try {
       const body = { token: token.current, flagged: latest.current.flagged }
       if (view?.mode === 'exam') body.answers = latest.current.answers
-      showResult(await callCbt('submit', body))
+      const result = await callCbt('submit', body)
+      trackFunnel('cbt_submit')
+      showResult(result)
     } catch (e) {
       if (e.status === 401 || e.status === 410) {
         fail(e)

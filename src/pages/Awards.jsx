@@ -8,6 +8,7 @@ import { useLatestSeasonQuery } from '../data/awardSeasons'
 import { useMyNominationsQuery, upsertNomination } from '../data/awardNominations'
 import { useNomineesQuery } from '../data/awardNominees'
 import { useMyVotesQuery, useSeasonTallyQuery, useBallotCountQuery, submitBallot } from '../data/awardVotes'
+import { trackFunnel } from '../lib/funnelTracker'
 import Button from '../components/ui/Button'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
@@ -120,6 +121,7 @@ function AwardsBody() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['award_votes', 'mine', season.id, user.id] })
+      trackFunnel('award_vote')
       toast.success('Your vote has been recorded — thank you!')
     },
     onError: (error) => toast.error(error.message),

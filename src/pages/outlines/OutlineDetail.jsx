@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useParams, Navigate, useNavigate, Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useParams, Navigate, useNavigate, useLocation, Link } from 'react-router-dom'
 import Breadcrumbs from '../../components/Breadcrumbs'
 import Button from '../../components/ui/Button'
 import Card from '../../components/ui/Card'
@@ -14,16 +14,25 @@ import ContributeForm from '../../components/outlines/ContributeForm'
 import RecommendedTextItem from '../../components/outlines/RecommendedTextItem'
 import { downloadCourseOutlinePdf } from '../../lib/outlinePdf'
 import { linkifyText } from '../../lib/linkify'
+import { trackFunnel } from '../../lib/funnelTracker'
 
 export default function OutlineDetail() {
   const { level, semester, code } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [contributing, setContributing] = useState(false)
   const { data, isLoading, isError, refetch } = useOutlinesQuery()
   const course = getCourse(data ?? [], level, semester, code)
   const submissionsQuery = useApprovedSubmissionsQuery(course?.id)
   const groups = groupSubmissionsByType(submissionsQuery.data ?? [])
+
+  // Keyed on the course, not on mount: the outline pages share one component, so navigating from
+  // CSC301 to CSC302 must count as a second open. Only a course that resolved counts -- a 404 is not
+  // an outline anybody read.
+  useEffect(() => {
+    if (course?.code) trackFunnel('outlines_open', { page: location.pathname })
+  }, [course?.code, location.pathname])
 
   if (!LEVELS.includes(level) || !SEMESTER_LABELS[semester]) return <Navigate to="/outlines" replace />
 
