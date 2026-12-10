@@ -33,6 +33,18 @@ export function reportError(error, context) {
   loading.then((Sentry) => Sentry.captureException(error, context ? { extra: context } : undefined)).catch(() => {})
 }
 
+/**
+ * Send one informational event — currently only web vitals.
+ *
+ * Not `captureMessage`: a message would land in the issue stream as something that needs fixing. An event with
+ * measurements and tags is what a metric alert can be built on, and Sentry keeps it out of the error count.
+ */
+export function reportEvent(event) {
+  const loading = loadSentry()
+  if (!loading) return
+  loading.then((Sentry) => Sentry.captureEvent(event)).catch(() => {})
+}
+
 // Used by the System page's test button. Resolves { sent, eventId? , reason? } and never throws.
 export async function sendTestError() {
   if (!enabled) {

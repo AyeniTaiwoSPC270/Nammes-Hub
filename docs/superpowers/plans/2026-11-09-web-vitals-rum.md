@@ -18,6 +18,19 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `src/lib/vitals.js` (PROD-only, dynamic import), `src/lib/vitalsRoutes.js` + 7 tests (UUID / numeric /
+  merch-code / query-string normalisation), `reportEvent()` on the existing Sentry loader, and the wiring in `main.jsx`.
+  `web-vitals` builds into its own 3.33 kB gzip chunk.
+- **Deviations:** vitals are reported as events with measurements, not as messages (a message would land in the issue
+  stream as something to fix); `tracesSampleRate` stays 0 — the plan's 0.1 buys spans the metrics do not need, and that
+  is a separate cost decision. Details in `docs/perf/web-vitals-2026-12.md`.
+- **Not done:** the Sentry metric alert and the one-week baseline table — both need production events, and the exact
+  metric name has to be read off the first real ones rather than guessed.
+
+---
+
 ## Task 1: Locate the Sentry init
 
 - [ ] `grep -rn "Sentry.init\|browserTracingIntegration\|@sentry/react" src index.html vite.config.js` — find where Sentry initializes (if it doesn't yet exist in-browser — only DSN in env — add it).

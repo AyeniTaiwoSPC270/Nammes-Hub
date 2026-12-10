@@ -226,6 +226,9 @@ server believes about itself.
   actually working. This is the sibling of the `system-test` button.
 - **Exam windows halve the threshold.** During a CBT window, treat a 15-minute dip as a failure worth waking up for
   (see the Exam Week protocol below); outside it, wait for a confirmed burn across two probes.
+- **Real-user speed** arrives in the same Sentry project as `web-vital` events (LCP, INP, CLS, TTFB) tagged by route
+  template, never by URL. They are informational, not errors: they do not count towards the issue stream. Production
+  only — a developer's laptop is not a student's phone. See `docs/perf/web-vitals-2026-12.md`.
 - **Review on the first Monday of the month:** UptimeRobot's percentage, Sentry's event count against the 5,000 free
   events, and Upstash's command count. A number that moved needs an explanation, not a shrug.
 
