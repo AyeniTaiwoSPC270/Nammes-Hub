@@ -70,8 +70,8 @@ describe('the light client stays light', () => {
   })
 
   it('is registered at /play/low and not as a mode of /play', () => {
-    const app = readFileSync('src/App.jsx', 'utf8')
-    expect(app).toContain('path="play/low"')
-    expect(app).toContain("./pages/PlayLow'")
+    const routes = readFileSync('src/routes/quiz.jsx', 'utf8')
+    expect(routes).toContain("path: 'play/low'")
+    expect(routes).toContain("../pages/PlayLow'")
   })
 })

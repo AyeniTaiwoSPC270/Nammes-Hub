@@ -63,15 +63,15 @@ describe('summariseSeat', () => {
 
 // Source scans, in the style of playSeatResume.test.js: the wiring is the part a pure test cannot prove.
 const read = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n')
-const app = read('src/App.jsx')
+const routes = read('src/routes/quiz.jsx')
 const page = read('src/pages/PlayHistory.jsx')
 const play = read('src/pages/PlayQuiz.jsx')
 const low = read('src/pages/PlayLow.jsx')
 
 describe('/play/history is wired to the seats the device holds', () => {
   it('is a lazily loaded route', () => {
-    expect(app).toContain("const PlayHistory = lazyRetry(() => import('./pages/PlayHistory'))")
-    expect(app).toContain('path="play/history"')
+    expect(routes).toContain("const PlayHistory = lazyRetry(() => import('../pages/PlayHistory'))")
+    expect(routes).toContain("path: 'play/history'")
   })
 
   it('asks for finished seats and reads each one with low: 1', () => {
