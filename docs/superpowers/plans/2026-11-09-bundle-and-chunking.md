@@ -18,6 +18,20 @@
 
 ---
 
+## Status (2026-12-09)
+
+- **Landed:** `advancedChunks` vendor groups (react / router / supabase), `npm run build:analyze` (a cross-platform
+  wrapper, because `ANALYZE=1 vite build` is bash-only), `.size-limit.json` with a 250 kB entry budget, and `npm run
+  size` wired into CI after the build. Entry gzip **158.71 → 101.70 kB**; numbers in
+  `docs/perf/bundle-baseline-2026-12.md`.
+- **Deviation:** `manualChunks` does not work on Vite 8 — Rolldown rejects the object form with `manualChunks is not a
+  function`. The plan's snippet would have failed the first build; `advancedChunks.groups` is the replacement.
+- **Not done:** navbar hover prefetch (Task 4) — the route map still lives in `App.jsx`, so duplicating the import paths
+  would create a second source that drifts; plan 6.1 is the right home. Throttled Lighthouse (Task 5) needs a deployed
+  preview.
+
+---
+
 ## Task 1: Analyzer first (see the truth)
 
 - [ ] `npm install -D rollup-plugin-visualizer size-limit @size-limit/file`
