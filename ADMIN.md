@@ -149,16 +149,23 @@ recovered. Export the Orders CSVs first if the records matter.
 A second, free Supabase project (`Nammes-hub staging`, ref `hsrlqubjycwmyfxchkwv`) mirrors the schema so
 a migration, a backup drill or a risky change is rehearsed before it reaches production.
 
+- **Where it lives:** `https://nammes-hub-staging.vercel.app`, a preview deployment of the `staging`
+  branch, which is kept fast-forwarded to `master`. Pushing to `staging` builds a new deployment, but
+  Vercel gives it a fresh per-deployment hostname, so **re-point the stable alias** after a push:
+  `npx vercel alias set <new deployment url> nammes-hub-staging.vercel.app`. The keepalive workflow
+  reads the alias from the `STAGING_URL` repository variable, so it does not need touching.
 - **Keys** live in `.env.staging` (gitignored; `.env.staging.example` shows the shape) and in Vercel's
-  **Preview** environment variables. Production values must never appear in either place. Preview
-  deployments therefore read staging data. To exercise them, push any branch and open its preview URL,
-  or use the `staging` branch alias.
+  **Preview** environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
+  `SUPABASE_SERVICE_ROLE_KEY` and `VITE_APP_ENV=staging`. Production values must never appear in either
+  place. Preview deployments therefore read staging data. `npm run seed:staging` fills it.
 - **The schema is built from the repository, not the dashboard.** Apply `supabase/history/*.sql` in
   numeric order, then every `supabase/migrations/*.sql` in filename order. The staging project stands at
   108 files and 97 public tables. If the direct database host is unreachable (it is IPv6-only on some
   networks), run the same files through the Management API with `SUPABASE_ACCESS_TOKEN` set.
-- **Preview deployments sit behind Vercel Authentication.** Open one in a browser while signed in to Vercel, or bypass it from a terminal with `vercel curl <url>`. The weekly keepalive job needs the
-  `VERCEL_AUTOMATION_BYPASS_SECRET` repository secret (Project Settings → Deployment Protection); without it the job fails loudly instead of pinging nothing.
+- **Preview deployments sit behind Vercel Authentication.** Open one in a browser while signed in to Vercel, or bypass it from a terminal with `vercel curl <url>`. The weekly keepalive job pings the
+  Supabase project first — that ping is what stops a free project pausing — and treats a 401 from the
+  protected deployment as the expected answer. Add the `VERCEL_AUTOMATION_BYPASS_SECRET` repository
+  secret (Project Settings → Deployment Protection) to have it read `/api/health` as well.
 - **Fixtures are the default test data.** `npm run seed:staging` upserts fixed ids, so running it twice
   changes nothing. It seeds one owner, eighteen students, a live quiz, a CBT course and exam, an event,
   a form with two responses and a few page views. Anything created by hand in staging is disposable —
