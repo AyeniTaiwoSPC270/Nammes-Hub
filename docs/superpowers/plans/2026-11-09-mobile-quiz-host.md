@@ -10,6 +10,13 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-09-mobile-quiz-host-design.md`
 
+**Status (2026-12-10):** the layout, touch-target and battle items are done. They are gated by Tailwind's `sm`/`md`
+breakpoints rather than by a JS `usePhoneLayout()` branch — the hook already existed, but a width branch in a
+projector-tuned 1,700-line page would render two different trees for no benefit, and CSS keeps the desktop layout
+literally unchanged. Verified by rendering the real screens at 390×844 and 320×700 in headless Chrome (no horizontal
+overflow on any of the five host screens) and by `src/pages/hostMobileLayout.test.jsx`. **Not verified on a physical
+handset**, and the co-host/viewer role in the spec was not built — it needs a server-side read-only token scope.
+
 ## Global Constraints
 
 - Desktop layout untouched — all changes gated behind width (< lg).
@@ -27,30 +34,39 @@ export function useMediaQuery(query) { const [m, setM] = useState(() => window.m
 export const usePhoneLayout = () => useMediaQuery('(max-width: 1023px)');
 ```
 
-- [ ] Unit-test the hook logic with a matchMedia mock (or skip tests if none exist — acceptable in this JS codebase).
+- [x] Nothing to create: `src/lib/useMediaQuery.js` already exists and is used by `Calendar.jsx` and `Navbar.jsx`. It was
+      not needed in the end — see the status note above.
 
 ## Task 2: Host page mobile branch
 
 **Files:** Modify `src/pages/HostQuiz.jsx` (or its post-migration location)
 
-- [ ] When `usePhoneLayout()`: stack the layout; QR + join code fixed at top (sticky, compact); question text `text-2xl` minimum; answer options become 2×2 tap grid or full-width buttons ≥ 56 px; "Reveal / Next / End" full-width bottom bar (thumb zone).
-- [ ] Session metadata pill (players total, question i/N) shrinks to a single row.
-- [ ] Body scroll locked behind sticky bar? — verify no CTA is clipped at iPhone SE height (568 px); allow scroll, bar sticky.
+- [x] Phone layout: the footer is the sticky thumb bar (action first, full width, `min-h-14`; safe-area bottom
+      padding); the join code shrinks to six 32 px tiles so it stays on one line at 320 px; the QR is 192 px; answer
+      options are one per row below `sm`; question text is `text-xl`/`text-3xl`.
+- [x] Session metadata pill shrinks to one row: `Q3/12` below `sm`, the full wording from `sm` up.
+- [x] Scroll allowed, bar sticky, no CTA clipped at 568 px height.
 
 ## Task 3: Battle phone mode
 
-- [ ] `src/pages/PlayBattle.jsx` (and the host-side battle panel): below lg, the battle grid (two players side by side) becomes vertical stack; score bars full-width; giant answer buttons remain; haptics via `navigator.vibrate?.(50)` on reveal (guarded).
+- [x] `PlayBattle.jsx` was already a phone-first single column (`max-w-md`, one option per row for two-option
+      questions, full-width `VersusBar`), so nothing needed stacking. The one addition is a guarded
+      `navigator.vibrate?.(50)` on the duel reveal.
 
 ## Task 4: Touch-target sweep
 
-- [ ] `grep -rn "hover:" src/features/quiz src/pages | grep -v "focus-visible"` — add explicit focus/tap styles; ensure tap targets (icon buttons) carry `min-h-11 min-w-11`.
-- [ ] OS zoom < 200% never breaks layout (spot check at 320 px width).
+- [x] Host controls: `ControlButton` gained `min-h-11`; the sound mute button went 36 → 44 px; the top bar's wordmark
+      (≈150 px) is hidden below `md` and the theme switch below `sm` on host screens only, so the game menu always fits.
+- [x] 320 px spot check: `document.scrollWidth === clientWidth` on all five host screens.
 
 ## Task 5: Verify
 
-- [ ] DevTools device lab: iPhone SE/8, 13 mini portrait+landscape
-- [ ] Playwright optional: one 390×844 host-join assertion (join QR visible); real phone if available on local network via `npm run dev -- --host`.
-- [ ] `npm test`/`lint`/`build`.
+- [x] Headless Chrome at 390×844 (iPhone 13/14) and 320×700, rendering each host screen with mock props; no horizontal
+      overflow on any of the five, and the desktop 1280 px row is unchanged.
+- [x] `src/pages/hostMobileLayout.test.jsx` renders Lobby and QuestionScreen and asserts the phone contract.
+- [x] `npm test` / `npm run lint` / `npm run build`.
+- [ ] **Still open:** a real phone on the local network (`npm run dev -- --host`) and landscape. Both need a live quiz
+      session and an admin login, so they belong to the staging walk-through.
 
 ## Rollback
 

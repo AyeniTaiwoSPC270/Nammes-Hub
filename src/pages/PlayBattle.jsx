@@ -547,6 +547,23 @@ export default function PlayBattle() {
     nowMs: clock,
   })
 
+  // A duel's verdict is the one thing a player reads without being told to look. One short buzz at the reveal is the
+  // whole feedback a phone in a pocket gets, and it is deliberately the only vibration in the flow: buzzing every
+  // question turns into noise nobody notices. Guarded, because the API is missing on iOS Safari.
+  const buzzedFor = useRef(null)
+  useEffect(() => {
+    if (!isDuel || state !== 'reveal') return
+    // The code is in the key so a rematch's first reveal buzzes too; it is a new battle at index 0.
+    const key = `${view?.code ?? ''}:${view?.index ?? ''}`
+    if (buzzedFor.current === key) return
+    buzzedFor.current = key
+    try {
+      navigator.vibrate?.(50)
+    } catch {
+      // unsupported or blocked: no haptics is not a failed answer
+    }
+  }, [isDuel, state, view?.index, view?.code])
+
   // A challenge question that ran out of time: ask the server, which records a miss and sends the result.
   useEffect(() => {
     if (isDuel || remaining !== 0 || canAnswer || !token || timedOutFor.current === view?.index) return undefined
