@@ -18,6 +18,7 @@ import { DiagramTap } from '../components/quiz/DiagramTap'
 import { teamStyle } from '../data/quizTeams'
 import { storeKey, readStore, writeStore, forgetSession, forgetSeat, finishSeat, rememberNickname, knownNicknames, rememberedSeats, stampSeat } from '../lib/quizPlayerStorage'
 import { useLowData, setLowData, playerPollMs } from '../data/lowData'
+import { trackFunnel } from '../lib/funnelTracker'
 import MathText from '../components/quiz/MathText'
 import ResultCardModal from '../components/quiz/ResultCardModal'
 import { personalCardUrl, cardFilename } from '../lib/quizCard'
@@ -168,6 +169,7 @@ function JoinForm({ onJoined, notice }) {
       // 409 from the nickname index -- so it is the difference between a seat and an apology.
       const saved = readStore(storeKey(code))
       const joined = await callQuiz('join', { code, nickname, avatarId, token: saved?.token, ...(teamId ? { teamId } : {}) })
+      trackFunnel('quiz_join')
       onJoined({ ...joined, code })
     } catch (e) {
       if (e.data?.needsTeam) setTeams(e.data.teams)
@@ -463,6 +465,9 @@ function PlayQuizGame({ onTheme }) {
       if (data.session.state === 'finished' && seatCode && finishedSeat.current !== seatCode) {
         finishedSeat.current = seatCode
         finishSeat(seatCode)
+        // Counted here rather than on the finished screen so one game cannot count twice: the ref
+        // above is what makes this branch run once per seat, and a reload keeps the ref.
+        trackFunnel('quiz_complete')
       }
       inGame.current = true
       failures.current = 0

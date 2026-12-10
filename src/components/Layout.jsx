@@ -11,12 +11,18 @@ import WelcomeCarousel from './tour/WelcomeCarousel'
 import SpotlightOverlay from './tour/SpotlightOverlay'
 import { useChrome, isAuthPath, isChromeFreePath, resolveChrome } from '../lib/ChromeContext'
 import { AuthRouteSkeleton, FormRouteSkeleton, RouteSkeleton } from './ui/RouteSkeletons'
+import { trackFunnel } from '../lib/funnelTracker'
 
 export default function Layout() {
   const location = useLocation()
   const reducedMotion = useReducedMotion()
   const outlet = useOutlet()
   const { decision } = useChrome()
+
+  // Once per session: the tracker itself holds the gate, so a Layout remount is not a new visit.
+  useEffect(() => {
+    trackFunnel('hub_view')
+  }, [])
   const chromeFree = isChromeFreePath(location.pathname)
   // When a live holiday paints the page background, the layer fills the role this wrapper's bg-paper
   // holds — the wrapper drops it or the layer behind it could never show.

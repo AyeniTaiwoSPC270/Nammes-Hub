@@ -37,6 +37,15 @@ vi.mock('../../data/analytics', async () => {
 })
 
 vi.mock('../../data/admins', () => ({ useOwnAdminRowQuery: () => ({ data: { is_owner: true } }) }))
+// The funnel card is its own seven-day query, so it needs its own stub: without one the card asks for
+// a QueryClient this string-render test does not provide.
+vi.mock('../../data/funnel', () => ({
+  useFunnelSummaryQuery: () => ({
+    data: { events: { hub_view: 12, outlines_open: 5 }, actives: 8, engaged: 3 },
+    isLoading: false,
+    isError: false,
+  }),
+}))
 vi.mock('../../lib/AuthContext', () => ({ useAuth: () => ({ user: { id: 'user-1' } }) }))
 vi.mock('../../lib/ToastContext', () => ({ useToast: () => ({ error: () => {}, success: () => {} }) }))
 

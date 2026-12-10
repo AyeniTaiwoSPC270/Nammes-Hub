@@ -14,6 +14,7 @@ PII class: **direct** (names a person), **indirect** (a row that only becomes pe
 | `cbt_attempts` | direct — student id | Practice results, exam integrity | Legitimate interests | Kept for audit; unlinked on erasure |
 | `hod_potm_ballots`, `hod_potm_votes`, `award votes` | indirect — hashed device | One vote per device, aggregate results | Consent | Aggregate kept |
 | `page_views`, `page_views_daily`, `follow_scans`, `follow_link_clicks` | indirect — session, no identity | What is being used | Legitimate interests | Raw rows pruned; rollups kept |
+| `funnel_events` | indirect — session visitor id, or a user id when signed in; one optional `page` label | Seven product moments (visit, outline, CGPA, quiz join/finish, CBT submit, award vote) so the team knows which step loses students | Legitimate interests | 13 months, pruned by `run_retention_sweep()` |
 | `hub_feedback`, `contact` submissions | direct — whatever was typed | Answering the person | Consent | Until answered, then 12 months |
 | `email_outbox` | direct — recipient address | Delivering mail already requested | Contract | Sent rows pruned |
 | `audit_log` | direct — actor id | Accountability for admin actions | Legitimate interests | 12 months |

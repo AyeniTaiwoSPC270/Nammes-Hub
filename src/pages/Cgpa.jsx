@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { trackFunnel } from '../lib/funnelTracker'
 import { useAuth } from '../lib/AuthContext'
 import {
   fetchSemesters,
@@ -81,6 +82,8 @@ export default function Cgpa() {
     [semesters]
   )
 
+  const whatIfTracked = useRef(false)
+
   const whatIf = useMemo(() => {
     const target = Number(targetCgpa)
     const remaining = Number(remainingUnits)
@@ -96,6 +99,14 @@ export default function Cgpa() {
       remainingUnits: remaining,
     })
   }, [targetCgpa, remainingUnits, stats.overallUnits, stats.overallPoints])
+
+  // The calculator has no "calculate" button: it answers as you type. One event per visit, fired the
+  // first time there is an answer, is what "used the calculator" means here.
+  useEffect(() => {
+    if (!whatIf || whatIfTracked.current) return
+    whatIfTracked.current = true
+    trackFunnel('cgpa_calculate')
+  }, [whatIf])
 
   function draftFor(semesterId) {
     return courseDrafts[semesterId] || { code: '', title: '', units: '3', grade: 'A', courseType: 'compulsory' }

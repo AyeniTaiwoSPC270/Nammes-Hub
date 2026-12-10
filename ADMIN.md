@@ -277,6 +277,22 @@ The Hub installs as an app and keeps working without signal for the pages a stud
 - **If a deploy ever ships a worker that breaks the site**, the fastest fix is a revert plus a redeploy; the new worker
   installs on the next visit. Do not plan on deleting `dist/sw.js` — that leaves old workers in place.
 
+## Funnel and experiments
+
+Analytics → **Weekly engaged students** counts the seven product moments (`hub_view`, `outlines_open`,
+`cgpa_calculate`, `quiz_join`, `quiz_complete`, `cbt_submit`, `award_vote`). The card is empty until
+`20261210130000_funnel_events.sql` is applied.
+
+- **Engaged means three or more of those in seven days.** It is the North Star, and it is the only number on the card
+  that is not a raw count.
+- **No personal data is stored**: no IP, no user agent, no email. A signed-in student's row carries their user id;
+  an anonymous one carries a per-session visitor id. The only property kept is an optional page path.
+- **Retention is 13 months**, pruned by the same sweep as page views.
+- **A/B testing is a two-line recipe, not a service.** `assignVariant(userId, flagKey)` in `src/lib/abAssignment.js`
+  returns `'control'` or `'treatment'`, stable per person and flag, computed in the browser. To run one: gate the new
+  thing on `assignVariant(user.id, 'my-flag') === 'treatment'`, and count the funnel events each group produces. Do not
+  add a third variant without changing that function in one place.
+
 ## Cost and quotas
 
 Every service is on a free tier and **no payment method is on file**. A limit hit degrades a feature; it never produces
