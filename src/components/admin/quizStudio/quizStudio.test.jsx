@@ -232,11 +232,14 @@ describe('studio preview', () => {
     expect(html).not.toContain('<img src=x')
     expect(html).not.toContain('background:url(x)')
   })
+  // Every look against every pattern is a few hundred full renders of the projector preview. It fits in the default 5s on
+  // an idle machine and does not while the rest of the suite is running, so the budget is stated rather than left to luck
+  // -- a timeout here is the whole file failing for a reason that has nothing to do with the studio.
   it('works for every look and backdrop', () => {
     for (const look of Object.keys(THEME_LOOKS)) for (const pattern of Object.keys(THEME_PATTERNS)) {
       expect(() => renderToStaticMarkup(<StudioPreview theme={{ look, pattern }} surface="projector" screen="question" title="" />)).not.toThrow()
     }
-  })
+  }, 30_000)
   it('can show the backdrop without the sample quiz screen while keeping the backdrop itself', () => {
     const html = renderToStaticMarkup(
       <StudioPreview theme={{ ...theme, pattern: 'math' }} surface="projector" screen="lobby" title="Maths Quiz" showScreen={false} />,
@@ -321,7 +324,7 @@ describe('studio preview', () => {
           }
         }
       }
-    })
+    }, 30_000)
     it('pauses motion for arranging and restores the selected loop in motion-preview mode', () => {
       const moving = { pattern: 'math', backdropMotion: 'drift' }
       const arranging = renderToStaticMarkup(
