@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+# Nothing behind the admin gate or the API is content; a crawler that indexes either is a support ticket.
+Disallow: /admin
+Disallow: /api/
+# A quiz join link is a room, not a page: `?code=` would let a crawler walk into a lobby, and `?state=` is a token.
+Disallow: /play
+Disallow: /*?state=
+
+Sitemap: https://www.nammeshub.com.ng/sitemap.xml
