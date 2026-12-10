@@ -158,6 +158,15 @@ export default function Signup() {
 
           <TurnstileWidget onToken={captcha.setToken} resetKey={captcha.resetKey} />
 
+          {/* One calm line, at the moment of joining, pointing at the notice — rather than a checkbox nobody reads. */}
+          <p className="mt-4 text-xs text-ink-muted">
+            By creating an account you agree to the{' '}
+            <Link to="/privacy" className="font-semibold text-brand no-underline hover:underline">
+              privacy notice
+            </Link>
+            : what we store, for how long, and how to have it removed.
+          </p>
+
           <AuthSubmit type="submit" loading={busy} disabled={!canSubmitWithCaptcha(captcha)}>
             Create account
           </AuthSubmit>
