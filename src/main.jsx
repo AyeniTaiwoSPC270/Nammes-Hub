@@ -16,6 +16,10 @@ import { initErrorTracking } from './lib/errorTracking.js'
 
 initErrorTracking()
 
+// Dynamically imported so `web-vitals` stays out of the main chunk, and guarded here as well as inside the module so a
+// development build never even fetches it.
+if (import.meta.env.PROD) import('./lib/vitals.js').then(({ startVitals }) => startVitals())
+
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault()
   notifyIfNewDeploy()
