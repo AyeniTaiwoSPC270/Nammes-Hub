@@ -56,12 +56,14 @@ export default defineConfig({
           },
           {
             // The icon-font stylesheet and the files it points at. Google's own URLs, so a cache name of our own.
-            urlPattern: /^https:\/\/fonts\.googleapis\.com/,
+            // Anchored on the trailing slash, not just the hostname: an unanchored host pattern matches
+            // fonts.googleapis.com.example.net too, which is the whole point of not trusting one.
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
             handler: 'StaleWhileRevalidate',
             options: { cacheName: 'gfonts-css', expiration: { maxEntries: 8, maxAgeSeconds: 2592000 } },
           },
           {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com/,
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
             handler: 'CacheFirst',
             options: { cacheName: 'gfonts-files', expiration: { maxEntries: 16, maxAgeSeconds: 31536000 } },
           },
