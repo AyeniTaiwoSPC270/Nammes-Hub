@@ -58,11 +58,12 @@ jobs:
             200)
               grep -q '"ok":true' health.json
               ;;
-            # Vercel Authentication answers 401 on every preview deployment. That
-            # is the expected, healthy answer from a job with no bypass secret —
-            # the same shape as the 401 the Supabase ping above accepts — so it
-            # is a notice rather than a failed night.
-            401|403)
+            # Vercel Authentication answers every preview deployment: a 302 to
+            # its SSO page, or a 401/403 depending on how the request is made.
+            # All three are the expected, healthy answer from a job with no
+            # bypass secret — the same shape as the 401 the Supabase ping above
+            # accepts — so they are a notice rather than a failed night.
+            3*|401|403)
               echo "::notice::Deployment is protected (HTTP $code); add VERCEL_AUTOMATION_BYPASS_SECRET to read /api/health."
               ;;
             *)
