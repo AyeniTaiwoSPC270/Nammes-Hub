@@ -33,17 +33,20 @@ Do the **setup checklist first** — nothing in Phase 3+ works without the accou
 | 2.1 | `2026-11-09-staging-environment.md` | every subsequent DB-bearing plan and every drill runs against staging |
 | 2.2 | `2026-11-09-backup-and-restore-drill.md` | backup exists before prod schema changes; restore is rehearsed before we need it |
 
-**Program status, 2026-12-09:** done — 1.1, 1.2, 2.1 (schema+fixtures), 3.2, 3.3, 3.4, 3.5 (health contract, Telegram
-sender, `alert-test`, SLO docs), 3.6, 3.7 (FK indexes + retention), 5.1, 5.2, 5.3. Declined — 1.3 (no force-push).
+**Program status, 2026-12-10:** done — 1.1, 1.2, 2.1 (schema+fixtures), 3.2, 3.3, 3.4, 3.5 (health contract, Telegram
+sender, `alert-test`, SLO docs), 3.6, 3.7 (FK indexes + retention), 4.3 (entry gzip 158.71 → 101.70 kB, budget in CI),
+4.5 (web vitals reported as Sentry events with route templates), 4.6 (N+1 audit: 0 true positives, Phase B closed for
+lack of evidence), 5.1, 5.2, 5.3, 6.5 (token tests, drift script, component inventory — `docs/design/`), 7.2 (privacy
+page and NDPR inventory; the export endpoint and retention enforcement are deliberately deferred —
+`docs/privacy/inventory.md`), 7.3 (robots.txt, sitemap generator and per-page meta/JSON-LD), 7.4 (email quota cap
+behind `EMAIL_MONTHLY_CAP` — `docs/ops/cost-inventory.md`). Declined — 1.3 (no force-push).
 Partly — 2.2 (workflow, encryption and a rehearsed drill; the production dump still fails on the `auth` grant, so no
 nightly release exists yet), 3.1 (module, public handlers, quiz-join and the burst-drill script; the drill has not been
 run against a deployment), 4.1 (cache module and the quiz-open key; the pooler and three of the four cache keys are
 closed as not applicable — `docs/perf/cache-and-pooling-2026-12.md`), 4.2 (a `select('*')` ratchet at 146; the
 per-screen narrowing is deferred — `docs/perf/payload-audit-2026-12.md`), 4.4 (the `public/` size gate; moving the
-handbook PDF needs the Storage bucket), 7.3 (robots.txt, sitemap generator and JSON-LD left for later —
-`docs/seo/sitemap-and-robots-2026-12.md`). Done — 4.3 (entry gzip 158.71 → 101.70 kB, budget in CI), 4.5 (web vitals
-reported as Sentry events with route templates), 4.6 (N+1 audit: 0 true positives, Phase B closed for lack of evidence).
-Not started — 4.7, 5.4–5.6, 6.1–6.5, 7.1, 7.2, 7.4, 7.5. Declined — 1.3; **paused — 6.3 (the TypeScript migration,
+handbook PDF needs the Storage bucket).
+Not started — 4.7, 5.4, 5.5, 5.6, 6.1, 6.2, 6.4, 7.1, 7.5. Declined — 1.3; **paused — 6.3 (the TypeScript migration,
 which contradicts the repo's plain-JSX rule)**. Outstanding gates: the staging browser walk-through, the `auth` grant
 plus one green nightly dump, UptimeRobot, and `VERCEL_AUTOMATION_BYPASS_SECRET` (the keepalive works without it).
 

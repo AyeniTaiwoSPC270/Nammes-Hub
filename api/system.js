@@ -16,6 +16,7 @@ import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
 import merchPurge from './_lib/handlers/merch-purge.js'
 import adminSearch from './_lib/handlers/admin-search.js'
+import search from './_lib/handlers/search.js'
 import alertTest from './_lib/handlers/alert-test.js'
 
 // One function for the System page routes, the email worker, the calendar reminder worker, the handbook PDF
@@ -27,6 +28,9 @@ import alertTest from './_lib/handlers/alert-test.js'
 const ACTIONS = {
   'admin-issues': adminIssues,
   'admin-search': adminSearch,
+  // The public palette. Same function: the twelve-slot budget again, and the two searches never run
+  // together from one screen.
+  search,
   'system-test': systemTest,
   'alert-test': alertTest,
   'email-worker': emailWorker,
