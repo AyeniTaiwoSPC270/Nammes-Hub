@@ -247,6 +247,24 @@ number that moves unexpectedly has a row explaining it.
   `20261110090000_fk_index_coverage.sql` adds the indexes. Apply that migration to production from the SQL editor — it
   is additive and safe to run twice.
 
+## Cost and quotas
+
+Every service is on a free tier and **no payment method is on file**. A limit hit degrades a feature; it never produces
+an invoice. `docs/ops/cost-inventory.md` lists every cap and what happens at it, and `docs/runbooks/cost-tripwire.md` is
+the at-90% procedure.
+
+- **Email pauses itself.** With `EMAIL_MONTHLY_CAP=2800` set in Vercel, the worker stops claiming emails once the
+  month-to-date `sent_at` count reaches it, so a broadcast cannot die halfway through. `EMAIL_QUOTA_PAUSED=true` is the
+  manual stop. Month-to-date by hand:
+
+  ```sql
+  select count(*) from public.email_outbox where sent_at >= date_trunc('month', now() at time zone 'utc');
+  ```
+
+- **The other caps are watched, not enforced.** Resend, Sentry, Upstash, Supabase and Vercel each send their own usage
+  mail; the monthly review below reads them.
+- **Monthly cost note** — one line per month, in this file: `YYYY-MM — highest usage = <item> at <n>% — action: none`.
+
 ## Key rotation
 
 Rotate `SUPABASE_SERVICE_ROLE_KEY`, `TURNSTILE_SECRET`, `RESEND_API_KEY`, `UPSTASH_*` and `WEBHOOK_SECRET`
