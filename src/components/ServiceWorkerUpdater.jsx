@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useToast } from '../lib/ToastContext'
 import { shouldDeferReload } from '../lib/swUpdate'
 import { setServiceWorkerUpdate } from '../lib/appUpdate'
@@ -15,9 +15,15 @@ import { setServiceWorkerUpdate } from '../lib/appUpdate'
  */
 export default function ServiceWorkerUpdater() {
   const toast = useToast()
+  // Registering twice is harmless to the browser but not to this prompt: every registerSW() call
+  // reports the waiting worker as "needs refresh" again, so a re-run of the effect would stack
+  // duplicate sticky toasts. One registration and one prompt per page load, whatever React does.
+  const registeredRef = useRef(false)
+  const notifiedRef = useRef(false)
 
   useEffect(() => {
-    if (!import.meta.env.PROD) return undefined
+    if (!import.meta.env.PROD || registeredRef.current) return undefined
+    registeredRef.current = true
 
     let cancelled = false
     let updateSW = null
@@ -29,6 +35,8 @@ export default function ServiceWorkerUpdater() {
           immediate: true,
           onNeedRefresh() {
             if (shouldDeferReload(window.location.pathname)) return
+            if (notifiedRef.current) return
+            notifiedRef.current = true
             toast.info('A new version of NAMMES Hub is ready.', {
               sticky: true,
               actionLabel: 'Reload',

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import Toast from '../components/ui/Toast'
 import { registerErrorReporter } from './friendlyError'
 
@@ -29,11 +29,17 @@ export function ToastProvider({ children }) {
   }, [dismiss])
 
   const error = useCallback((message) => push('danger', message), [push])
-  const value = {
-    success: (message) => push('success', message),
-    error,
-    info: (message, options) => push('info', message, options),
-  }
+  // Memoised because consumers put the whole api in an effect's dependency list. A fresh object on
+  // every render re-ran ServiceWorkerUpdater's effect, which re-registered the service worker, which
+  // fired onNeedRefresh again -- one more sticky toast per render, until the screen was covered.
+  const value = useMemo(
+    () => ({
+      success: (message) => push('success', message),
+      error,
+      info: (message, options) => push('info', message, options),
+    }),
+    [push, error],
+  )
 
   // queryClient lives outside React, so it reports failures through this registration. Cleared on
   // unmount so a stale closure cannot toast into an unmounted tree.
