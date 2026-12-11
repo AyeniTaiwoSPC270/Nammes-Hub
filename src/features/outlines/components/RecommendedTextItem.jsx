@@ -1,6 +1,6 @@
-import { isBareUrl, linkifyText } from '../../lib/linkify'
-import { isGoogleDriveUrl } from '../../lib/googleDrive'
-import { useDriveFileName } from '../../lib/useDriveFileName'
+import { isBareUrl, linkifyText } from '../../../lib/linkify'
+import { isGoogleDriveUrl } from '../../../lib/googleDrive'
+import { useDriveFileName } from '../../../lib/useDriveFileName'
 
 function DriveTextLink({ url }) {
   const { data: name, isLoading } = useDriveFileName(url)

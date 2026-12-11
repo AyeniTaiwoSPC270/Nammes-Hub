@@ -1,10 +1,10 @@
 import { lazyRetry } from '../lib/lazyRetry'
 
-const Outlines = lazyRetry(() => import('../pages/Outlines'))
+const Outlines = lazyRetry(() => import('../features/outlines/pages/Outlines'))
 const Curriculum = lazyRetry(() => import('../pages/Curriculum'))
-const OutlineLevel = lazyRetry(() => import('../pages/outlines/OutlineLevel'))
-const OutlineCourses = lazyRetry(() => import('../pages/outlines/OutlineCourses'))
-const OutlineDetail = lazyRetry(() => import('../pages/outlines/OutlineDetail'))
+const OutlineLevel = lazyRetry(() => import('../features/outlines/pages/OutlineLevel'))
+const OutlineCourses = lazyRetry(() => import('../features/outlines/pages/OutlineCourses'))
+const OutlineDetail = lazyRetry(() => import('../features/outlines/pages/OutlineDetail'))
 const Timetable = lazyRetry(() => import('../pages/Timetable'))
 const TimetableLevel = lazyRetry(() => import('../pages/timetable/TimetableLevel'))
 const Cgpa = lazyRetry(() => import('../pages/Cgpa'))

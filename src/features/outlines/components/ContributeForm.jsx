@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { supabase } from '../../lib/supabaseClient'
-import { useAuth } from '../../lib/AuthContext'
-import { useToast } from '../../lib/ToastContext'
-import { SUBMISSION_TYPES, validateSubmissionDraft } from '../../data/outlineSubmissions'
-import Button from '../ui/Button'
-import FormField from '../ui/FormField'
+import { supabase } from '../../../lib/supabaseClient'
+import { useAuth } from '../../../lib/AuthContext'
+import { useToast } from '../../../lib/ToastContext'
+import { SUBMISSION_TYPES, validateSubmissionDraft } from '../../../data/outlineSubmissions'
+import Button from '../../../components/ui/Button'
+import FormField from '../../../components/ui/FormField'
 
 const ACCEPTED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 
