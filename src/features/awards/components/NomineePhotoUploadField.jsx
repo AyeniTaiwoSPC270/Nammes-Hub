@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabaseClient'
-import { useAuth } from '../../lib/AuthContext'
-import { ownFolderPath } from '../../lib/uploadPath'
-import { useRevertableUrl, ClearImageButton, RevertImageButton } from '../admin/ImageFieldControls'
+import { supabase } from '../../../lib/supabaseClient'
+import { useAuth } from '../../../lib/AuthContext'
+import { ownFolderPath } from '../../../lib/uploadPath'
+import { useRevertableUrl, ClearImageButton, RevertImageButton } from '../../../components/admin/ImageFieldControls'
 
 export default function NomineePhotoUploadField({ label, url, onChange, required = false }) {
   const { user } = useAuth()

@@ -1,5 +1,5 @@
-import { buildTallyFromCounts } from '../../data/awardVotes'
-import { shareOrDownloadCard } from '../../lib/shareCard'
+import { buildTallyFromCounts } from '../../../data/awardVotes'
+import { shareOrDownloadCard } from '../../../lib/shareCard'
 
 async function handleDownloadWinnerCard(categoryId, winnerName) {
   try {
