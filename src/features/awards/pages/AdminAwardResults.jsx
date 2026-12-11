@@ -1,11 +1,11 @@
 import { useParams } from 'react-router-dom'
-import { useSeasonQuery } from '../../data/awardSeasons'
-import { useNomineesQuery } from '../../data/awardNominees'
-import { useSeasonTallyQuery, sumVotes } from '../../data/awardVotes'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import ErrorState from '../../components/ui/ErrorState'
-import { PageSkeleton } from '../../components/ui/RouteSkeletons'
-import ResultsSummary from '../../components/awards/ResultsSummary'
+import { useSeasonQuery } from '../../../data/awardSeasons'
+import { useNomineesQuery } from '../../../data/awardNominees'
+import { useSeasonTallyQuery, sumVotes } from '../../../data/awardVotes'
+import Breadcrumbs from '../../../components/Breadcrumbs'
+import ErrorState from '../../../components/ui/ErrorState'
+import { PageSkeleton } from '../../../components/ui/RouteSkeletons'
+import ResultsSummary from '../components/ResultsSummary'
 
 export default function AdminAwardResults() {
   const { seasonId } = useParams()

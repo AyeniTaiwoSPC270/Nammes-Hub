@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '../../lib/AuthContext'
-import { useToast } from '../../lib/ToastContext'
-import { supabase } from '../../lib/supabaseClient'
+import { useAuth } from '../../../lib/AuthContext'
+import { useToast } from '../../../lib/ToastContext'
+import { supabase } from '../../../lib/supabaseClient'
 import {
   useSeasonQuery,
   createSeason,
@@ -12,15 +12,15 @@ import {
   nextPhase,
   phaseAdvanceLabel,
   submitSeasonChange,
-} from '../../data/awardSeasons'
-import { useOwnAdminRowQuery } from '../../data/admins'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import Button from '../../components/ui/Button'
-import FormField from '../../components/ui/FormField'
-import Badge from '../../components/ui/Badge'
-import { PageSkeleton } from '../../components/ui/RouteSkeletons'
-import ErrorState from '../../components/ui/ErrorState'
-import CategoryEditorCard from '../../components/admin/awards/CategoryEditorCard'
+} from '../../../data/awardSeasons'
+import { useOwnAdminRowQuery } from '../../../data/admins'
+import Breadcrumbs from '../../../components/Breadcrumbs'
+import Button from '../../../components/ui/Button'
+import FormField from '../../../components/ui/FormField'
+import Badge from '../../../components/ui/Badge'
+import { PageSkeleton } from '../../../components/ui/RouteSkeletons'
+import ErrorState from '../../../components/ui/ErrorState'
+import CategoryEditorCard from '../../../components/admin/awards/CategoryEditorCard'
 
 function newCategory() {
   return { id: crypto.randomUUID(), title: '', description: '' }
