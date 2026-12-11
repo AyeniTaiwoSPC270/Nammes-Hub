@@ -6,6 +6,7 @@ const Calendar = lazyRetry(() => import('../pages/Calendar'))
 const News = lazyRetry(() => import('../pages/News'))
 const NewsDetail = lazyRetry(() => import('../pages/NewsDetail'))
 const Opportunities = lazyRetry(() => import('../pages/Opportunities'))
+const OpportunityDetail = lazyRetry(() => import('../pages/OpportunityDetail'))
 const Awards = lazyRetry(() => import('../pages/Awards'))
 const HodGames = lazyRetry(() => import('../pages/HodGames'))
 const HodVote = lazyRetry(() => import('../pages/HodVote'))
@@ -44,5 +45,6 @@ export const communityRoutes = [
   { path: 'news', element: <News /> },
   { path: 'news/:key', element: <NewsDetail /> },
   { path: 'opportunities', element: <Opportunities /> },
+  { path: 'opportunities/:id', element: <OpportunityDetail /> },
   { path: 'awards', element: <Awards /> },
 ]

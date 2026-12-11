@@ -3,7 +3,7 @@ import { supabase } from '../../lib/supabaseClient'
 import { clampImageWidth } from '../../lib/adminFields'
 import { useRevertableUrl, ClearImageButton, RevertImageButton } from './ImageFieldControls'
 
-export default function ImageUploadField({ label, url, widthPct, onChange }) {
+export default function ImageUploadField({ label, url, widthPct, onChange, resizable = true }) {
   const { original, markTouched } = useRevertableUrl(url)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState('')
@@ -72,17 +72,21 @@ export default function ImageUploadField({ label, url, widthPct, onChange }) {
       {url && (
         <div ref={previewRef} className="relative mt-2 max-w-[400px] rounded-md bg-surface-low p-2">
           <img src={url} alt="" style={{ width: `${widthPct || 100}%` }} className="rounded-sm" />
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            className={[
-              'absolute bottom-2 right-2 h-6 w-6 touch-none cursor-nwse-resize rounded-sm bg-green-900 transition-transform duration-150',
-              dragging ? 'scale-125 ring-2 ring-orange-500' : '',
-            ].join(' ')}
-            title="Drag to resize"
-          />
-          <span className="mt-1 block text-xs text-ink-muted">{widthPct || 100}% width</span>
+          {resizable && (
+            <>
+              <div
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                className={[
+                  'absolute bottom-2 right-2 h-6 w-6 touch-none cursor-nwse-resize rounded-sm bg-green-900 transition-transform duration-150',
+                  dragging ? 'scale-125 ring-2 ring-orange-500' : '',
+                ].join(' ')}
+                title="Drag to resize"
+              />
+              <span className="mt-1 block text-xs text-ink-muted">{widthPct || 100}% width</span>
+            </>
+          )}
           <ClearImageButton onClick={() => { markTouched(); onChange({ url: '', widthPct: 100 }) }} />
         </div>
       )}

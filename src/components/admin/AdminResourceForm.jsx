@@ -58,10 +58,11 @@ export default function AdminResourceForm({ config, record, onSubmit, onCancel, 
           key={f.field}
           label={f.label}
           url={values[f.field]}
-          widthPct={values[f.widthField]}
+          widthPct={f.widthField ? values[f.widthField] : 100}
+          resizable={Boolean(f.widthField)}
           onChange={({ url, widthPct }) => {
             setField(f.field, url)
-            setField(f.widthField, widthPct)
+            if (f.widthField) setField(f.widthField, widthPct)
           }}
         />
       )
@@ -145,7 +146,8 @@ export default function AdminResourceForm({ config, record, onSubmit, onCancel, 
         onChange={(e) => setField(f.field, e.target.value)}
         options={f.options}
         required={!f.optional}
-        helper={f.type === 'list' ? 'One item per line' : undefined}
+        rows={f.rows}
+        helper={f.helper ?? (f.type === 'list' ? 'One item per line' : undefined)}
       />
     )
   }

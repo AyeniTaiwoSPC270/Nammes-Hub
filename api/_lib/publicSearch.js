@@ -1,4 +1,5 @@
 import { searchPattern } from './adminSearch.js'
+import { isOpen, opportunityPath, todayKey } from './opportunityDeadline.js'
 
 // The public catalogue: the five things a visitor can actually open. Quiz questions are never
 // searchable, and neither is anything an admin curates behind a flag.
@@ -136,13 +137,17 @@ export const PUBLIC_SEARCH_SOURCES = [
         columns: 'id, title, org, type, deadline',
         match: { columns: ['title'], term },
       })
-      return rows.map((row) => ({
-        id: `opportunity:${row.id}`,
-        title: text(row.title),
-        subtitle: [row.org, row.type, row.deadline].filter(Boolean).join(' · '),
-        // The listing page filters in place; there is no per-opportunity route.
-        href: '/opportunities',
-      }))
+      // Search is a live index, not an archive: offering a closed listing is the same dead end the
+      // main list avoids. The date is read in Lagos time, exactly as the list page reads it.
+      const today = todayKey()
+      return rows
+        .filter((row) => isOpen(row.deadline, today))
+        .map((row) => ({
+          id: `opportunity:${row.id}`,
+          title: text(row.title),
+          subtitle: [row.org, row.type, row.deadline].filter(Boolean).join(' · '),
+          href: opportunityPath(row.id),
+        }))
     },
   },
 ]

@@ -57,6 +57,10 @@
       "destination": "/api/system?action=news-image"
     },
     {
+      "source": "/api/opportunity-image",
+      "destination": "/api/system?action=opportunity-image"
+    },
+    {
       "source": "/api/merch-notify",
       "destination": "/api/system?action=merch-notify"
     },
@@ -83,6 +87,10 @@
     {
       "source": "/news/(.*)",
       "destination": "/api/system?action=news-preview&key=$1"
+    },
+    {
+      "source": "/opportunities/(.+)",
+      "destination": "/api/system?action=opportunity-preview&key=$1"
     },
     {
       "source": "/((?!api/).*)",

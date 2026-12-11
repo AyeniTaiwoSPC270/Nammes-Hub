@@ -167,7 +167,7 @@ describe('webhook-new-content and webhook-welcome queue their emails', () => {
     expect(queued[0].subject).toBe('News update: Big news')
   })
 
-  it('opportunities: links the apply button and states the deadline', async () => {
+  it('opportunities: the button opens the listing page and states the deadline', async () => {
     const queued = []
     const enqueue = async (_c, rows) => { queued.push(...rows); return { queued: rows.length, error: null } }
     const handler = createWebhookNewContentHandler({ getClient: () => okClient(), enqueue })
@@ -192,12 +192,15 @@ describe('webhook-new-content and webhook-welcome queue their emails', () => {
     )
     expect(res.statusCode).toBe(200)
     expect(queued[0].subject).toBe('New opportunity: Chevron Internship')
-    expect(queued[0].html).toContain('href="https://apply.example/chevron"')
+    expect(queued[0].html).toContain('href="https://www.nammeshub.com.ng/opportunities/chevron-internship"')
+    expect(queued[0].html).toContain('View opportunity')
     expect(queued[0].html).toContain('Deadline')
     expect(queued[0].html).toContain('20 January 2027')
+    // The external apply link stays on the listing page, where the eligibility and the Apply button are.
+    expect(queued[0].html).not.toContain('https://apply.example/chevron')
   })
 
-  it('opportunities: an unusable apply link falls back to the opportunities page', async () => {
+  it('opportunities: an admin-authored apply link never becomes the email button', async () => {
     const queued = []
     const enqueue = async (_c, rows) => { queued.push(...rows); return { queued: rows.length, error: null } }
     const handler = createWebhookNewContentHandler({ getClient: () => okClient(), enqueue })
@@ -211,7 +214,7 @@ describe('webhook-new-content and webhook-welcome queue their emails', () => {
       res,
     )
     expect(res.statusCode).toBe(200)
-    expect(queued[0].html).toContain('https://www.nammeshub.com.ng/opportunities')
+    expect(queued[0].html).toContain('href="https://www.nammeshub.com.ng/opportunities/o1"')
     expect(queued[0].html).not.toContain('javascript:')
   })
 

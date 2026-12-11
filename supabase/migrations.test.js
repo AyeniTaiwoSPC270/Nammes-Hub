@@ -317,6 +317,49 @@ describe('news slugs', () => {
   })
 })
 
+describe('opportunity listings', () => {
+  const listingFile = '20261211120000_opportunity_listings.sql'
+
+  it('adds the four optional columns and leaves them nullable', () => {
+    const source = readSql(listingFile)
+    for (const column of ['description', 'eligibility', 'documents', 'image_url']) {
+      expect(source, `${column} is missing from the migration`).toMatch(
+        new RegExp(`add column if not exists ${column} text`),
+      )
+    }
+    expect(source).not.toMatch(/\bdescription text (not null|default)/)
+  })
+
+  it('seeds the opportunities_share flag off', () => {
+    expect(readSql(listingFile)).toMatch(
+      /insert into public\.feature_flags \(key, enabled\) values \('opportunities_share', false\)/,
+    )
+  })
+
+  it('has a rollback that drops the columns and the flag', () => {
+    const rollback = readFileSync(
+      'supabase/rollbacks/20261211120000_opportunity_listings.rollback.sql',
+      'utf8',
+    ).replace(/--[^\n]*/g, '')
+    for (const column of ['description', 'eligibility', 'documents', 'image_url']) {
+      expect(rollback).toMatch(new RegExp(`drop column if exists ${column}`))
+    }
+    expect(rollback).toMatch(/delete from public\.feature_flags where key = 'opportunities_share'/)
+  })
+
+  it('rewrites /opportunities/ before the SPA catch-all', () => {
+    const config = JSON.parse(readFileSync('vercel.json', 'utf8'))
+    const sources = config.rewrites.map((r) => r.source)
+    const listingIndex = sources.findIndex((s) => s.startsWith('/opportunities/'))
+    const catchAllIndex = sources.findIndex((s) => s.includes('((?!api/)'))
+    expect(listingIndex, 'no /opportunities/ rewrite').toBeGreaterThan(-1)
+    expect(catchAllIndex, 'no SPA catch-all rewrite').toBeGreaterThan(-1)
+    expect(listingIndex).toBeLessThan(catchAllIndex)
+    // `/opportunities` itself must keep reaching the list page, so the rewrite may not match it.
+    expect(sources[listingIndex]).not.toBe('/opportunities/(.*)')
+  })
+})
+
 describe('rate the hub', () => {
   const feedbackFile = '20261031120000_hub_feedback.sql'
   const rollupFile = '20261031130000_inbox_and_analytics_rollup.sql'
