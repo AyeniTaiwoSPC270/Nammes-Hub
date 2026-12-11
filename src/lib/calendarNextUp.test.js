@@ -34,13 +34,13 @@ describe('selectNextUp', () => {
 // page, and a missing one is exactly the failure mode: a strip that ignores the kill switch, or a request nobody
 // opted into.
 const home = readFileSync('src/pages/Home.jsx', 'utf8').replace(/\r\n/g, '\n')
-const calendar = readFileSync('src/pages/Calendar.jsx', 'utf8').replace(/\r\n/g, '\n')
-const studio = readFileSync('src/pages/admin/AdminCalendarDesign.jsx', 'utf8').replace(/\r\n/g, '\n')
+const calendar = readFileSync('src/features/calendar/pages/Calendar.jsx', 'utf8').replace(/\r\n/g, '\n')
+const studio = readFileSync('src/features/calendar/pages/AdminCalendarDesign.jsx', 'utf8').replace(/\r\n/g, '\n')
 const calendarData = readFileSync('src/data/calendar.js', 'utf8').replace(/\r\n/g, '\n')
 
 describe('Home renders the calendar strip through the shared components', () => {
   it('imports NextUpStrip and mergeCalendarSources rather than copying either', () => {
-    expect(home).toContain("from '../components/calendar/NextUpStrip'")
+    expect(home).toContain("from '../features/calendar/components/NextUpStrip'")
     expect(home).toContain("from '../../api/_lib/calendarMerge.js'")
     // A second card renderer is the regression the content studio already paid for once.
     expect(home).not.toContain('--cal-')

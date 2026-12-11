@@ -16,10 +16,10 @@ import {
   SOURCE_ORDER,
   SWATCHES,
   sanitizeTheme,
-} from '../../../api/_lib/calendarTheme.js'
-import Toggle from '../ui/Toggle'
-import FormField from '../ui/FormField'
-import { ColorField, ControlSection, Segmented, Slider, ToggleIcon } from '../admin/forms/DesignControls'
+} from '../../../../api/_lib/calendarTheme.js'
+import Toggle from '../../../components/ui/Toggle'
+import FormField from '../../../components/ui/FormField'
+import { ColorField, ControlSection, Segmented, Slider, ToggleIcon } from '../../../components/admin/forms/DesignControls'
 
 const TABS = [
   { id: 'accents', label: 'Accents', icon: 'brush' },

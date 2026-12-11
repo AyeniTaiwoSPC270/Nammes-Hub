@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs'
 // same reason playSeatResume.test.js is: there is no browser here, but there is a page that must keep importing the
 // control and a control that must keep pointing at the one URL.
 
-const calendar = readFileSync('src/pages/Calendar.jsx', 'utf8').replace(/\r\n/g, '\n')
-const subscribe = readFileSync('src/components/calendar/CalendarSubscribe.jsx', 'utf8').replace(/\r\n/g, '\n')
+const calendar = readFileSync('src/features/calendar/pages/Calendar.jsx', 'utf8').replace(/\r\n/g, '\n')
+const subscribe = readFileSync('src/features/calendar/components/CalendarSubscribe.jsx', 'utf8').replace(/\r\n/g, '\n')
 
 describe('/calendar offers the subscribe feed', () => {
   it('renders the control and points it at the feed endpoint', () => {
-    expect(calendar).toContain("import CalendarSubscribe from '../components/calendar/CalendarSubscribe'")
+    expect(calendar).toContain("import CalendarSubscribe from '../components/CalendarSubscribe'")
     expect(calendar).toContain('<CalendarSubscribe />')
     expect(subscribe).toContain("CALENDAR_FEED_PATH = '/api/calendar-ics'")
   })

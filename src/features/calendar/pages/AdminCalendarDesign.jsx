@@ -5,10 +5,10 @@
 // cleans a design itself: `sanitizeTheme` (api/_lib/calendarTheme.js) is the only judge, on the way into the editor,
 // into the preview and into the row, which is what keeps the studio and the public calendar from disagreeing.
 import { useEffect, useMemo, useState } from 'react'
-import { fromDayKey, toDayKey } from '../../../api/_lib/calendarDates.js'
-import { mergeCalendarSources } from '../../../api/_lib/calendarMerge.js'
-import { DEFAULT_THEME, sanitizeTheme, themeVars } from '../../../api/_lib/calendarTheme.js'
-import { selectNextUp } from '../../lib/calendarNextUp.js'
+import { fromDayKey, toDayKey } from '../../../../api/_lib/calendarDates.js'
+import { mergeCalendarSources } from '../../../../api/_lib/calendarMerge.js'
+import { DEFAULT_THEME, sanitizeTheme, themeVars } from '../../../../api/_lib/calendarTheme.js'
+import { selectNextUp } from '../../../lib/calendarNextUp.js'
 import {
   useAcademicCalendarQuery,
   useCalendarLooksQuery,
@@ -16,25 +16,25 @@ import {
   useDeleteCalendarLookMutation,
   useSaveCalendarLookMutation,
   useUpdateCalendarSettingsMutation,
-} from '../../data/calendar'
-import { useEventsQuery } from '../../data/events'
-import { useOwnAdminRowQuery } from '../../data/admins'
-import { generateId } from '../../lib/adminFields'
-import { useAuth } from '../../lib/AuthContext'
-import { useTheme } from '../../lib/ThemeContext'
-import { useToast } from '../../lib/ToastContext'
-import { runUndoable } from '../../lib/undoable'
-import Badge from '../../components/ui/Badge'
-import Button from '../../components/ui/Button'
-import ErrorState from '../../components/ui/ErrorState'
-import { SkeletonText } from '../../components/ui/Skeleton'
-import Toggle from '../../components/ui/Toggle'
-import PreviewViewport from '../../components/admin/PreviewViewport'
-import CalendarDesignControls from '../../components/calendar/CalendarDesignControls'
-import CalendarLegend from '../../components/calendar/CalendarLegend'
-import MonthGrid from '../../components/calendar/MonthGrid'
-import NextUpStrip from '../../components/calendar/NextUpStrip'
-import TbaPanel from '../../components/calendar/TbaPanel'
+} from '../../../data/calendar'
+import { useEventsQuery } from '../../../data/events'
+import { useOwnAdminRowQuery } from '../../../data/admins'
+import { generateId } from '../../../lib/adminFields'
+import { useAuth } from '../../../lib/AuthContext'
+import { useTheme } from '../../../lib/ThemeContext'
+import { useToast } from '../../../lib/ToastContext'
+import { runUndoable } from '../../../lib/undoable'
+import Badge from '../../../components/ui/Badge'
+import Button from '../../../components/ui/Button'
+import ErrorState from '../../../components/ui/ErrorState'
+import { SkeletonText } from '../../../components/ui/Skeleton'
+import Toggle from '../../../components/ui/Toggle'
+import PreviewViewport from '../../../components/admin/PreviewViewport'
+import CalendarDesignControls from '../components/CalendarDesignControls'
+import CalendarLegend from '../components/CalendarLegend'
+import MonthGrid from '../components/MonthGrid'
+import NextUpStrip from '../components/NextUpStrip'
+import TbaPanel from '../components/TbaPanel'
 
 // The same four the public page shows above the grid (Calendar.jsx:36). Restated rather than exported because
 // NextUpStrip is not the only thing that would have to change with it, and a preview that quietly drifted from the

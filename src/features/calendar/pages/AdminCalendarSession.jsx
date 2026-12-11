@@ -4,15 +4,15 @@ import {
   useAcademicCalendarQuery,
   useCalendarSettingsQuery,
   useUpdateCalendarSettingsMutation,
-} from '../../data/calendar'
-import { useAuth } from '../../lib/AuthContext'
-import { useOwnAdminRowQuery } from '../../data/admins'
-import Button from '../../components/ui/Button'
-import Badge from '../../components/ui/Badge'
-import ErrorState from '../../components/ui/ErrorState'
-import FormField from '../../components/ui/FormField'
-import { SkeletonText } from '../../components/ui/Skeleton'
-import { useToast } from '../../lib/ToastContext'
+} from '../../../data/calendar'
+import { useAuth } from '../../../lib/AuthContext'
+import { useOwnAdminRowQuery } from '../../../data/admins'
+import Button from '../../../components/ui/Button'
+import Badge from '../../../components/ui/Badge'
+import ErrorState from '../../../components/ui/ErrorState'
+import FormField from '../../../components/ui/FormField'
+import { SkeletonText } from '../../../components/ui/Skeleton'
+import { useToast } from '../../../lib/ToastContext'
 
 // The seeded session writes its label with a slash ("2026/2027", 20261009090000_calendar.sql:77). `session`
 // is unconstrained free text in the database, so this only normalises the shape the admin is nudged into

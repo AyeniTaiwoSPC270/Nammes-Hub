@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
-import { KIND_ORDER, DEFAULT_THEME } from '../../../api/_lib/calendarTheme.js'
+import { KIND_ORDER, DEFAULT_THEME } from '../../../../api/_lib/calendarTheme.js'
 
 // `sanitizeTheme` will accept any lowercase word as a kind's icon, and a Material Symbols name the font was never
 // asked to load renders as that word in text on the calendar — on the legend, on every spanning bar and on the day
