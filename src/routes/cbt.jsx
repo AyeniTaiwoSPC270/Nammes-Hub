@@ -2,10 +2,10 @@ import { lazyRetry } from '../lib/lazyRetry'
 import FeatureGate from '../components/FeatureGate'
 import { page } from './page'
 
-const CbtHome = lazyRetry(() => import('../pages/cbt/CbtHome'))
-const CbtStart = lazyRetry(() => import('../pages/cbt/CbtStart'))
-const CbtExam = lazyRetry(() => import('../pages/cbt/CbtExam'))
-const CbtMake = lazyRetry(() => import('../pages/cbt/CbtMake'))
+const CbtHome = lazyRetry(() => import('../features/cbt/pages/CbtHome'))
+const CbtStart = lazyRetry(() => import('../features/cbt/pages/CbtStart'))
+const CbtExam = lazyRetry(() => import('../features/cbt/pages/CbtExam'))
+const CbtMake = lazyRetry(() => import('../features/cbt/pages/CbtMake'))
 
 // Full-screen: an exam has no site chrome to distract from the clock.
 export const cbtRoutes = [

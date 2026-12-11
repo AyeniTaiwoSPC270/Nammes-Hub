@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { callQuiz } from '../../data/quiz'
-import { mySetByCode, forgetMySet, saveMySet } from '../../features/quiz/pages/customSets'
-import { callCbt, saveActive, loadActive, clearActive, historyFor, formatDuration, LEVEL_LABEL } from '../../data/cbt'
-import CbtShell from '../../components/cbt/CbtShell'
+import { callQuiz } from '../../../data/quiz'
+import { mySetByCode, forgetMySet, saveMySet } from '../../quiz/pages/customSets'
+import { callCbt, saveActive, loadActive, clearActive, historyFor, formatDuration, LEVEL_LABEL } from '../../../data/cbt'
+import CbtShell from '../components/CbtShell'
 
 // /cbt/:code: one exam's start page. Shows what to expect, any attempts already made on this device, and the way in.
 

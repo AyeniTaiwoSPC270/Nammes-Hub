@@ -31,7 +31,7 @@ describe('every question type reaches the screens that draw it', () => {
     for (const type of NEEDS_OWN_BRANCH) {
       it(`${file} draws ${type} on its own`, () => {
         // order and diagram are not in the exam engine, and the exam view is checked separately below.
-        if (type === 'diagram' && file === 'src/components/cbt/QuestionView.jsx') return
+        if (type === 'diagram' && file === 'src/features/cbt/components/QuestionView.jsx') return
         const text = source(file)
         const named = text.includes(`'${type}'`) || text.includes(`"${type}"`) || text.includes(`${type}Pick`) || text.includes(`${type}Draft`)
         expect(named, `${file} has no branch for ${type}`).toBe(true)
@@ -41,7 +41,7 @@ describe('every question type reaches the screens that draw it', () => {
 
   it('the exam view draws ordering and units, and does not draw a diagram', () => {
     // Mirrors cbt.js:52 and quiz-cbt.js:57. If a diagram ever appears here, the image pipeline has to come with it.
-    const text = source('src/components/cbt/QuestionView.jsx')
+    const text = source('src/features/cbt/components/QuestionView.jsx')
     expect(text).toContain("'order'")
     expect(text).toContain('question.unit')
     expect(text).not.toContain("'diagram'")

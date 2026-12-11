@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatDuration, shareText } from '../../data/cbt'
+import { formatDuration, shareText } from '../../../data/cbt'
 import ReviewList from './ReviewList'
 
 // The result screen: score, pass or fail, time used and the review.

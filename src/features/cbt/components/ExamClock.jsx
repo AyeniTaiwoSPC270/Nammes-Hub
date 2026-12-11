@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { msLeft, formatClock, clockTone } from '../../data/cbt'
+import { msLeft, formatClock, clockTone } from '../../../data/cbt'
 
 // The countdown for the whole paper. The server owns the deadline; this only shows it (corrected by `offset`, the gap
 // between the server's clock and this phone's). `onExpire` fires once when it reaches zero.
