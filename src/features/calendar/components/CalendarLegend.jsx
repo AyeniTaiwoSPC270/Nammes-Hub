@@ -1,4 +1,4 @@
-import { KIND_ORDER } from '../../../api/_lib/calendarTheme.js'
+import { KIND_ORDER } from '../../../../api/_lib/calendarTheme.js'
 
 // One row per kind, in the order the studio lists them, so the key reads the same on every page and an
 // admin who reorders nothing still recognises it. Driven by KIND_ORDER rather than by the kinds present

@@ -25,7 +25,7 @@ const AdminEmailTemplates = lazyRetry(() => import('../pages/admin/AdminEmailTem
 const AdminOutlines = lazyRetry(() => import('../features/outlines/pages/AdminOutlines'))
 const AdminSubmissions = lazyRetry(() => import('../pages/admin/AdminSubmissions'))
 const AdminTimetables = lazyRetry(() => import('../pages/admin/AdminTimetables'))
-const AdminCalendar = lazyRetry(() => import('../pages/admin/AdminCalendar'))
+const AdminCalendar = lazyRetry(() => import('../features/calendar/pages/AdminCalendar'))
 const AdminMerch = lazyRetry(() => import('../pages/admin/AdminMerch'))
 const AdminHodGames = lazyRetry(() => import('../pages/admin/AdminHodGames'))
 const AdminHolidays = lazyRetry(() => import('../pages/admin/AdminHolidays'))

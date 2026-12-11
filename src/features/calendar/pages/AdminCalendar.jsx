@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import AdminResourceManager from '../../components/admin/AdminResourceManager'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import { CALENDAR_TABS, normalizeCalendarTab } from '../../lib/adminCalendarTabs'
-import { academicCalendarConfig } from './config/academicCalendarConfig'
+import AdminResourceManager from '../../../components/admin/AdminResourceManager'
+import Breadcrumbs from '../../../components/Breadcrumbs'
+import { CALENDAR_TABS, normalizeCalendarTab } from '../../../lib/adminCalendarTabs'
+import { academicCalendarConfig } from '../lib/academicCalendarConfig'
 
 // Split by tab rather than imported together: the design studio pulls the whole control
 // set plus a live MonthGrid, and an admin who only ever edits dates should not pay for it.

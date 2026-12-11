@@ -2,7 +2,7 @@ import { lazyRetry } from '../lib/lazyRetry'
 
 const Events = lazyRetry(() => import('../pages/Events'))
 const EventDetail = lazyRetry(() => import('../pages/EventDetail'))
-const Calendar = lazyRetry(() => import('../pages/Calendar'))
+const Calendar = lazyRetry(() => import('../features/calendar/pages/Calendar'))
 const News = lazyRetry(() => import('../pages/News'))
 const NewsDetail = lazyRetry(() => import('../pages/NewsDetail'))
 const Opportunities = lazyRetry(() => import('../pages/Opportunities'))

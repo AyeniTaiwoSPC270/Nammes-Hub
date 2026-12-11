@@ -1,4 +1,4 @@
-import { SOURCE_ORDER } from '../../../api/_lib/calendarTheme.js'
+import { SOURCE_ORDER } from '../../../../api/_lib/calendarTheme.js'
 
 // The two tables the calendar merges, as pills. Both are switchable, including down to none: the page
 // answers an empty selection with a way back rather than a blank grid, because a filter that refuses to

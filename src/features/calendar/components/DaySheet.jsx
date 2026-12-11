@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { useBodyScrollLock } from '../../lib/useBodyScrollLock'
+import { useBodyScrollLock } from '../../../lib/useBodyScrollLock'
 import { dayMonthLabel, fullDayLabel } from './calendarFormat.js'
-import { useDialogFocus } from '../../lib/useDialogFocus'
+import { useDialogFocus } from '../../../lib/useDialogFocus'
 
 // Everything that touches a given day, including the bars that started weeks earlier and the entries that
 // have not started yet. On a phone the grid cell is the only way in, so this is the view a student actually

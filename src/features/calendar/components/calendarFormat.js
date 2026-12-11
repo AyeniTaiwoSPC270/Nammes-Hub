@@ -1,4 +1,4 @@
-import { fromDayKey } from '../../../api/_lib/calendarDates.js'
+import { fromDayKey } from '../../../../api/_lib/calendarDates.js'
 
 // Date formatting shared by the calendar components.
 //

@@ -98,7 +98,7 @@ export default function SavedLooks({ quizId, draft, dirty, onApply }) {
     event.preventDefault()
     const trimmed = name.trim()
     if (!trimmed) return
-    // Client-minted id, the same rule as a calendar look (src/pages/admin/AdminCalendarDesign.jsx:125): the table has
+    // Client-minted id, the same rule as a calendar look (src/features/calendar/pages/AdminCalendarDesign.jsx:125): the table has
     // no sequence to draw from. The design is the draft rather than the saved row, so "save what I am looking at now" is
     // what gets kept even when nothing has been changed since the last save.
     saveMutation.mutate(

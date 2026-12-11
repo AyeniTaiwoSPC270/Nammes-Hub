@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import Button from '../ui/Button'
+import Button from '../../../components/ui/Button'
 
 // The one stable URL the feed lives at. Every action below derives from it, so a download cannot drift onto a
 // second endpoint that serves a different calendar.

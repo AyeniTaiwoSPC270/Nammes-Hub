@@ -81,7 +81,7 @@ export default function SavedFormLooks({ theme, onChange }) {
   function handleSaveAsNew() {
     const trimmed = name.trim()
     if (!trimmed) return
-    // Client-minted id, the same rule as a calendar look (src/pages/admin/AdminCalendarDesign.jsx:125): the table has
+    // Client-minted id, the same rule as a calendar look (src/features/calendar/pages/AdminCalendarDesign.jsx:125): the table has
     // no sequence to draw from. The design is the theme as it stands, not the saved row, so "keep this" saves what is
     // on screen right now -- which is the modal's DEFAULT_THEME when the form has none yet, and that is worth keeping
     // too, so there is no guard on an empty theme here.
