@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useNavigate, useParams, Navigate } from 'react-router-dom'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import Button from '../../components/ui/Button'
-import EmptyState from '../../components/ui/EmptyState'
-import ErrorState from '../../components/ui/ErrorState'
-import Reveal from '../../components/ui/Reveal'
-import { SkeletonTable } from '../../components/ui/Skeleton'
-import { LEVELS, SEMESTER_LABELS, useOutlinesQuery, getCourses, filterCourses } from '../../data/outlines'
-import { downloadCourseOutlinesPdf } from '../../lib/outlinePdf'
+import Breadcrumbs from '../../../components/Breadcrumbs'
+import Button from '../../../components/ui/Button'
+import EmptyState from '../../../components/ui/EmptyState'
+import ErrorState from '../../../components/ui/ErrorState'
+import Reveal from '../../../components/ui/Reveal'
+import { SkeletonTable } from '../../../components/ui/Skeleton'
+import { LEVELS, SEMESTER_LABELS, useOutlinesQuery, getCourses, filterCourses } from '../../../data/outlines'
+import { downloadCourseOutlinesPdf } from '../../../lib/outlinePdf'
 
 export default function OutlineCourses() {
   const { level, semester } = useParams()

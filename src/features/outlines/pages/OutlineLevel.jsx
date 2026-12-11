@@ -1,9 +1,9 @@
 import { useNavigate, useParams, Navigate } from 'react-router-dom'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import ErrorState from '../../components/ui/ErrorState'
-import Reveal from '../../components/ui/Reveal'
-import { SkeletonText } from '../../components/ui/Skeleton'
-import { LEVELS, SEMESTER_LABELS, useOutlinesQuery, getCourses } from '../../data/outlines'
+import Breadcrumbs from '../../../components/Breadcrumbs'
+import ErrorState from '../../../components/ui/ErrorState'
+import Reveal from '../../../components/ui/Reveal'
+import { SkeletonText } from '../../../components/ui/Skeleton'
+import { LEVELS, SEMESTER_LABELS, useOutlinesQuery, getCourses } from '../../../data/outlines'
 
 const CARD_STAGGER = 0.06
 const MAX_STAGGER_DELAY = 0.3

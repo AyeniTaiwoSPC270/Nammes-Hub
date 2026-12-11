@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { LEVELS } from '../data/outlines'
-import PageBanner from '../components/PageBanner'
-import Reveal from '../components/ui/Reveal'
-import { usePageBanner } from '../data/pageBanners'
+import { LEVELS } from '../../../data/outlines'
+import PageBanner from '../../../components/PageBanner'
+import Reveal from '../../../components/ui/Reveal'
+import { usePageBanner } from '../../../data/pageBanners'
 
 const CARD_STAGGER = 0.06
 const MAX_STAGGER_DELAY = 0.3
