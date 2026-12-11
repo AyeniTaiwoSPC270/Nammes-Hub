@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { callCbt, loadHistory, progressSummary, LEVEL_LABEL } from '../../data/cbt'
-import CbtShell from '../../components/cbt/CbtShell'
+import { callCbt, loadHistory, progressSummary, LEVEL_LABEL } from '../../../data/cbt'
+import CbtShell from '../components/CbtShell'
 
 // /cbt: pick a course exam (by level, or search by course code), open an exam by code, or see your own progress.
 

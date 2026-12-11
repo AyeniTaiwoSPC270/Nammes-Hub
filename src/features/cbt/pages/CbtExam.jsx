@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { callCbt, clockOffset, answeredCount, saveActive, loadActive, saveHistory } from '../../data/cbt'
-import CbtShell from '../../components/cbt/CbtShell'
-import ExamClock from '../../components/cbt/ExamClock'
-import Navigator from '../../components/cbt/Navigator'
-import QuestionView from '../../components/cbt/QuestionView'
-import ResultView from '../../components/cbt/ResultView'
-import { trackFunnel } from '../../lib/funnelTracker'
+import { callCbt, clockOffset, answeredCount, saveActive, loadActive, saveHistory } from '../../../data/cbt'
+import CbtShell from '../components/CbtShell'
+import ExamClock from '../components/ExamClock'
+import Navigator from '../components/Navigator'
+import QuestionView from '../components/QuestionView'
+import ResultView from '../components/ResultView'
+import { trackFunnel } from '../../../lib/funnelTracker'
 
 // /cbt/:code/exam: the exam itself. The paper, the answer order and the deadline all come from the server; this page
 // shows them, saves answers as they are given (so a refresh or a dropped connection loses nothing) and submits.

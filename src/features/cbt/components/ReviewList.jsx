@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import MathText from '../../features/quiz/components/MathText'
+import MathText from '../../quiz/components/MathText'
 
 // After submitting: every question with the student's answer next to the right one. Filter by what you want to revisit.
 const FILTERS = [

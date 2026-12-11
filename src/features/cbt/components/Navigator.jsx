@@ -1,4 +1,4 @@
-import { questionState } from '../../data/cbt'
+import { questionState } from '../../../data/cbt'
 
 // The question grid: tap a number to jump there. Answered, flagged and current questions look different (and are not
 // told apart by colour alone: flagged ones carry a small flag mark).

@@ -8,7 +8,7 @@ import { sanitizeCustomQuestions, cleanTitle, CUSTOM_MAX_QUESTIONS, CUSTOM_DAYS,
 import { BrandMark, QuizBackdrop, QuizTopBar } from '../components/QuizParts'
 import { QuizThemeScope } from '../components/QuizTheme'
 import MathText from '../components/MathText'
-import CbtShell from '../../../components/cbt/CbtShell'
+import CbtShell from '../../cbt/components/CbtShell'
 import { loadMySets, saveMySet } from './customSets'
 
 // /make: bring your own questions. Paste them from a spreadsheet (or upload a CSV), check the preview, and get a private
