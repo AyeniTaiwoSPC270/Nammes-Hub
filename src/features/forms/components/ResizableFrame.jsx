@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { CARD_MAX_HEIGHT, CARD_MIN_WIDTH_PCT, computeResize } from '../../lib/formTheme'
+import { CARD_MAX_HEIGHT, CARD_MIN_WIDTH_PCT, computeResize } from '../../../lib/formTheme'
 
 const HANDLES = {
   e: { cursor: 'ew-resize', style: { right: -8, top: '50%', marginTop: -8 }, label: 'Resize width from the right edge' },

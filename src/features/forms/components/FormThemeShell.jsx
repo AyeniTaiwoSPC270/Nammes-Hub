@@ -11,8 +11,8 @@ import {
   cardLayoutStyle,
   textStyle,
   safeImageUrl,
-} from '../../lib/formTheme'
-import { linkifyText } from '../../lib/linkify'
+} from '../../../lib/formTheme'
+import { linkifyText } from '../../../lib/linkify'
 import AdjustableImage from './AdjustableImage'
 import ResizableFrame from './ResizableFrame'
 

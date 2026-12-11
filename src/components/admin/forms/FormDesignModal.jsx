@@ -17,10 +17,10 @@ import {
   normalizeTheme,
   pageBackground,
 } from '../../../lib/formTheme'
-import FormThemeShell, { FormHeaderCard } from '../../forms/FormThemeShell'
-import AdjustableImage from '../../forms/AdjustableImage'
-import QuestionField from '../../forms/QuestionField'
-import ResizableFrame from '../../forms/ResizableFrame'
+import FormThemeShell, { FormHeaderCard } from '../../../features/forms/components/FormThemeShell'
+import AdjustableImage from '../../../features/forms/components/AdjustableImage'
+import QuestionField from '../../../features/forms/components/QuestionField'
+import ResizableFrame from '../../../features/forms/components/ResizableFrame'
 import Toggle from '../../ui/Toggle'
 import { ColorField, ControlSection, FontSelect, Segmented, Slider, TextStyleControls, ToggleIcon } from './DesignControls'
 import ImageAdjuster from './ImageAdjuster'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabaseClient'
-import { hasTheme, questionLabelStyle } from '../../lib/formTheme'
+import { supabase } from '../../../lib/supabaseClient'
+import { hasTheme, questionLabelStyle } from '../../../lib/formTheme'
 import AdjustableImage from './AdjustableImage'
 
 const ACCEPTED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
