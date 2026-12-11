@@ -123,6 +123,16 @@ describe('the sources', () => {
     expect(new Set(tables)).toEqual(new Set(['outlines', 'news', 'events', 'resources', 'opportunities']))
   })
 
+  it('links each opportunity to its listing and drops the closed ones', async () => {
+    const source = PUBLIC_SEARCH_SOURCES.find((entry) => entry.id === 'opportunities')
+    const { db } = fakeDb('opportunities', [
+      { id: 'open-one', title: 'Open role', deadline: '2999-01-01' },
+      { id: 'closed-one', title: 'Closed role', deadline: '2000-01-01' },
+    ])
+    const shaped = await source.run(db, 'role')
+    expect(shaped.map((item) => item.href)).toEqual(['/opportunities/open-one'])
+  })
+
   it('links news by slug and falls back to the legacy id', async () => {
     const source = PUBLIC_SEARCH_SOURCES.find((entry) => entry.id === 'news')
     const { db } = fakeDb('news', [

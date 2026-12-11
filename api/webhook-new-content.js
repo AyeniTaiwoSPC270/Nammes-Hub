@@ -2,7 +2,7 @@ import { getSupabaseAdmin } from './_lib/supabaseAdmin.js'
 import { logError } from './_lib/logError.js'
 import { enqueueEmails } from './_lib/emailQueue.js'
 import { renderNewContentEmail, loadEmailDesign, SITE_URL } from './_lib/emailTemplates.js'
-import { safeLink } from './_lib/emailDesign.js'
+import { opportunityPath } from './_lib/opportunityDeadline.js'
 import { isSafeRecordKey, isWebhookAuthentic } from './_lib/webhookAuth.js'
 import { boundedString } from './_lib/validate.js'
 
@@ -21,13 +21,6 @@ function formatDay(value) {
   if (!match) return ''
   const month = MONTHS[Number(match[2]) - 1]
   return month ? `${Number(match[3])} ${month} ${match[1]}` : ''
-}
-
-// The apply link is the one thing a member actually needs from an opportunity email, but it is
-// admin-authored, so it goes through the same allow-list every other email link does.
-function applyUrl(link) {
-  const safe = safeLink(link)
-  return safe.startsWith('https://') || safe.startsWith('mailto:') ? safe : ''
 }
 
 function opportunityDetails(record) {
@@ -71,13 +64,13 @@ export function createWebhookNewContentHandler({ getClient = getSupabaseAdmin, e
       return
     }
 
-    // Opportunities have no detail route, so the button lands on the list; a known apply link takes it
-    // instead, because one click to the application beats two clicks through the hub.
-    const pageUrl = table === 'opportunities' ? `${SITE_URL}/opportunities` : `${SITE_URL}/${table}/${record.id}`
-    const apply = table === 'opportunities' ? applyUrl(record.link) : ''
-    const url = apply || pageUrl
+    // Every new-content email opens its page. For an opportunity that is the listing, which carries
+    // the eligibility, the documents and the Apply button -- sending the email straight to the
+    // external site skipped all of that, and a closed listing is still worth reading.
+    const path = table === 'opportunities' ? opportunityPath(record.id) : `/${table}/${record.id}`
+    const url = `${SITE_URL}${path}`
     const details = table === 'opportunities' ? opportunityDetails(record) : []
-    const buttonText = apply ? 'Apply now →' : 'Read more →'
+    const buttonText = table === 'opportunities' ? 'View opportunity →' : 'Read more →'
     const design = await loadEmailDesign(supabaseAdmin, 'new_content')
     const html = renderNewContentEmail(
       { eyebrow: meta.eyebrow, title: record.title, url, imageUrl: record.image_url, details, buttonText },

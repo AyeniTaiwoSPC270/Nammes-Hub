@@ -12,6 +12,38 @@ export const opportunitiesAdminConfig = {
     { field: 'type', label: 'Type', type: 'select', options: ['Scholarship', 'Internship'] },
     { field: 'deadline', label: 'Deadline', type: 'date' },
     { field: 'link', label: 'Apply link', type: 'url' },
+    // Everything below is optional: a listing with only the fields above is still worth publishing,
+    // and an empty one leaves its heading out of the page rather than printing a blank section.
+    {
+      field: 'description',
+      label: 'Short description',
+      type: 'textarea',
+      rows: 4,
+      optional: true,
+      helper: 'A sentence or two. Line breaks are kept on the listing page.',
+    },
+    {
+      field: 'eligibility',
+      label: 'Who can apply',
+      type: 'textarea',
+      rows: 3,
+      optional: true,
+      helper: 'Shown on the listing page and as a line on the list.',
+    },
+    {
+      field: 'documents',
+      label: 'Documents needed',
+      type: 'textarea',
+      rows: 3,
+      optional: true,
+      helper: 'One document per line reads best.',
+    },
+    {
+      field: 'image_url',
+      label: 'Flyer or image',
+      type: 'image',
+      optional: true,
+    },
     {
       field: 'email_members',
       label: 'Email members about this',

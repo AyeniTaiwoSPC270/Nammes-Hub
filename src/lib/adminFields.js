@@ -34,7 +34,9 @@ export function buildFormState(fields, record) {
     if (f.type === 'list') state[f.field] = formatListField(record?.[f.field])
     else if (f.type === 'image') {
       state[f.field] = record?.[f.field] ?? ''
-      state[f.widthField] = record?.[f.widthField] ?? 100
+      // A width is optional: an admin who only needs a flyer says so by omitting `widthField`, and
+      // the uploader then hides its drag handle rather than writing a percentage nowhere reads.
+      if (f.widthField) state[f.widthField] = record?.[f.widthField] ?? 100
     } else if (f.type === 'video') {
       // One field type owns five columns, the same way `image` owns its width. Preview and position are
       // seeded rather than blank for a NEW post, because those two carry a `default` in the database and
@@ -65,7 +67,7 @@ export function buildPayload(fields, values) {
     if (f.type === 'list') payload[f.field] = parseListField(values[f.field])
     else if (f.type === 'image') {
       payload[f.field] = values[f.field] || null
-      payload[f.widthField] = values[f.widthField] ? Number(values[f.widthField]) : null
+      if (f.widthField) payload[f.widthField] = values[f.widthField] ? Number(values[f.widthField]) : null
     } else if (f.type === 'video') {
       // No URL means no video, so every companion column is nulled too -- a leftover `video_kind` with an
       // empty url would read as a broken player. The five columns move as a group rather than keeping

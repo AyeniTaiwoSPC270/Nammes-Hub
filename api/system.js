@@ -9,6 +9,10 @@ import hodNotify from './_lib/handlers/hod-notify.js'
 // would fire the handler with no request.
 import { createOgHandler } from './_lib/handlers/og.js'
 import { createNewsPreviewHandler, createNewsImageHandler } from './_lib/handlers/newsPreview.js'
+import {
+  createOpportunityPreviewHandler,
+  createOpportunityImageHandler,
+} from './_lib/handlers/opportunityPreview.js'
 // Named exports for the same reason og.js's are: the default is an already-built handler.
 import { createMerchShareHandler, createMerchCardHandler } from './_lib/handlers/merchShare.js'
 import merchNotify from './_lib/handlers/merch-notify.js'
@@ -41,6 +45,9 @@ const ACTIONS = {
   og: createOgHandler(),
   'news-preview': createNewsPreviewHandler(),
   'news-image': createNewsImageHandler(),
+  // Opportunities ride along for the same twelve-slot reason as news and merch.
+  'opportunity-preview': createOpportunityPreviewHandler(),
+  'opportunity-image': createOpportunityImageHandler(),
   // Merch shares this function for the same reason the calendar does: a signed cron call and two
   // admin-only calls, none of which justifies one of the twelve slots.
   'merch-notify': merchNotify,

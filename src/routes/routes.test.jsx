@@ -67,6 +67,7 @@ const BASELINE = [
   'news',
   'news/:key',
   'opportunities',
+  'opportunities/:id',
   'awards',
   '<GuestRoute>',
   'login',

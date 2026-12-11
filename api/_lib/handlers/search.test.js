@@ -30,7 +30,21 @@ function fakeDb({ broken = [] } = {}) {
         limit: async () =>
           broken.includes(table)
             ? { data: null, error: { message: 'table unavailable' } }
-            : { data: [{ id: 1, title: `${table} hit`, code: 'CSC301', level: 3, semester: 1 }], error: null },
+            : {
+                // Opportunities are only searchable while open, so the shared fixture needs a
+                // deadline that will not expire out from under the test.
+                data: [
+                  {
+                    id: 1,
+                    title: `${table} hit`,
+                    code: 'CSC301',
+                    level: 3,
+                    semester: 1,
+                    deadline: '2999-01-01',
+                  },
+                ],
+                error: null,
+              },
       }
       return query
     },
