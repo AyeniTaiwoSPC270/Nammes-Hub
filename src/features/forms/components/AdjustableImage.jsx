@@ -1,4 +1,4 @@
-import { normalizeImage, aspectRatioOf, imageFilter } from '../../lib/formTheme'
+import { normalizeImage, aspectRatioOf, imageFilter } from '../../../lib/formTheme'
 
 const ALIGN_MARGIN = { left: '0 auto 0 0', center: '0 auto', right: '0 0 0 auto' }
 

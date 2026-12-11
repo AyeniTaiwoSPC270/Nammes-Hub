@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { DEFAULT_ADJUST, EMAIL_IMAGE_ASPECTS, normalizeAdjust } from '../../../../api/_lib/emailDesign.js'
 import { aspectRatio, uploadOriginal } from '../../../lib/emailImage'
-import AdjustableImage from '../../forms/AdjustableImage'
+import AdjustableImage from '../../../features/forms/components/AdjustableImage'
 import { ControlSection, Segmented, Slider } from '../forms/DesignControls'
 
 const MAX_BYTES = 5 * 1024 * 1024

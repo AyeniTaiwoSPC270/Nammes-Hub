@@ -1,22 +1,22 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { supabase } from '../../lib/supabaseClient'
-import { useAllFormsQuery, isFormOpen, fetchFormWithQuestions } from '../../data/forms'
+import { supabase } from '../../../lib/supabaseClient'
+import { useAllFormsQuery, isFormOpen, fetchFormWithQuestions } from '../../../data/forms'
 import {
   useResponseCountsQuery,
   fetchFormResponses,
   collectFileUploadUrls,
   storagePathFromUrl,
-} from '../../data/formResponses'
-import Breadcrumbs from '../../components/Breadcrumbs'
-import Button from '../../components/ui/Button'
-import Badge from '../../components/ui/Badge'
-import EmptyState from '../../components/ui/EmptyState'
-import ErrorState from '../../components/ui/ErrorState'
-import { SkeletonTable } from '../../components/ui/Skeleton'
-import ShareFormModal from '../../components/admin/ShareFormModal'
-import { useToast } from '../../lib/ToastContext'
+} from '../../../data/formResponses'
+import Breadcrumbs from '../../../components/Breadcrumbs'
+import Button from '../../../components/ui/Button'
+import Badge from '../../../components/ui/Badge'
+import EmptyState from '../../../components/ui/EmptyState'
+import ErrorState from '../../../components/ui/ErrorState'
+import { SkeletonTable } from '../../../components/ui/Skeleton'
+import ShareFormModal from '../../../components/admin/ShareFormModal'
+import { useToast } from '../../../lib/ToastContext'
 
 function assertRowsChanged(rows) {
   if (!rows || rows.length === 0) {

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { supabase } from '../../../lib/supabaseClient'
 import { safeFileName } from '../../../lib/uploadPath'
 import { DEFAULT_IMAGE, IMAGE_ASPECTS, normalizeImage } from '../../../lib/formTheme'
-import AdjustableImage from '../../forms/AdjustableImage'
+import AdjustableImage from '../../../features/forms/components/AdjustableImage'
 import { ControlSection, Segmented, Slider } from './DesignControls'
 
 const BUCKET = 'news-images'
