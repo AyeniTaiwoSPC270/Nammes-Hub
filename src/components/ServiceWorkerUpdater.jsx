@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useToast } from '../lib/ToastContext'
 import { shouldDeferReload } from '../lib/swUpdate'
+import { setServiceWorkerUpdate } from '../lib/appUpdate'
 
 /**
  * Registers the service worker and offers the new version as a toast.
@@ -35,6 +36,10 @@ export default function ServiceWorkerUpdater() {
             })
           },
         })
+        // A stale-build recovery has to activate the waiting worker, or the old precache serves the
+        // same dead chunk again. `true` is "skip waiting and reload" -- the user is not mid-game when
+        // this is called, because recoverFromStaleBuild defers on the live routes.
+        setServiceWorkerUpdate(() => updateSW?.(true))
       })
       // A blocked or unsupported registration is not a page error: the site works uncached.
       .catch(() => {})

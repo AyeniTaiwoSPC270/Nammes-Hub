@@ -3,6 +3,7 @@ import ErrorState from './ui/ErrorState'
 import Offline from '../pages/Offline'
 import { reportError } from '../lib/errorTracking'
 import { useOnlineStatus } from '../lib/useOnlineStatus'
+import { isStaleChunkError, recoverFromStaleBuild } from '../lib/appUpdate'
 
 // A page that failed to load while offline can only be fixed by loading it again, so once the link is back
 // the app reloads itself. The cooldown stops a page that keeps failing from reloading in a loop.
@@ -24,10 +25,10 @@ function reloadOnce() {
 }
 
 class Boundary extends Component {
-  state = { hasError: false, sawOutage: false, errorMessage: '', copied: false }
+  state = { hasError: false, sawOutage: false, errorMessage: '', copied: false, recovering: false }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true, errorMessage: error?.message || String(error ?? '') }
+    return { hasError: true, errorMessage: error?.message || String(error ?? ''), recovering: false }
   }
 
   // The digest is whatever a maintainer needs to find the failure — never a stack trace on screen.
@@ -47,6 +48,12 @@ class Boundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('Unhandled render error:', error, info)
+    // A chunk from an older build can also reach this boundary -- a plain `lazy()` in an admin screen,
+    // not every import goes through lazyRetry. Recover the same way rather than blaming the page.
+    if (isStaleChunkError(error) && recoverFromStaleBuild()) {
+      this.setState({ recovering: true })
+      return
+    }
     reportError(error, { componentStack: info?.componentStack })
   }
 
@@ -62,8 +69,20 @@ class Boundary extends Component {
   }
 
   render() {
-    const { hasError, sawOutage } = this.state
+    const { hasError, sawOutage, recovering } = this.state
     const { status, retry } = this.props
+
+    // The reload is already on its way, and it can take a moment while a waiting service worker
+    // activates. "Couldn't load this" for those two seconds is exactly the screen this avoids.
+    if (hasError && recovering) {
+      return (
+        <div className="mx-auto max-w-[880px] px-5 py-12 sm:px-6">
+          <div className="rounded-lg border border-hairline bg-surface p-10 text-center shadow-md">
+            <p className="text-ink-muted">Loading the latest version of NAMMES Hub…</p>
+          </div>
+        </div>
+      )
+    }
 
     if (hasError) {
       // Once an outage has been seen, the offline screen stays up through recovery. Its 'online' state is
