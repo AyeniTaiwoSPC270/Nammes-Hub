@@ -63,10 +63,12 @@ export default function Excos() {
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 md:grid-cols-4">
             {rows.map((x, i) => (
               <Reveal key={x.id} delay={Math.min(i * CARD_STAGGER, MAX_STAGGER_DELAY)}>
+              {/* `h-full` fills the `Reveal` wrapper, which the grid already stretches to the row
+                  height, so a member with no email or phone still ends level with the rest. */}
               <article
-                className="flex flex-col overflow-hidden rounded-lg border border-hairline bg-surface shadow-md transition-shadow hover:shadow-lg"
+                className="flex h-full flex-col overflow-hidden rounded-lg border border-hairline bg-surface shadow-md transition-shadow hover:shadow-lg"
               >
-                <div className="flex w-full aspect-[4/5] items-center justify-center bg-surface-low font-display text-3xl text-brand">
+                <div className="flex aspect-[4/5] w-full shrink-0 items-center justify-center overflow-hidden bg-surface-low font-display text-3xl text-brand">
                   {x.photo_url ? (
                     <ImageReveal src={x.photo_url} alt="" className="h-full w-full object-cover object-top" />
                   ) : (
