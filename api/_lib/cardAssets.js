@@ -20,10 +20,16 @@ export async function fetchImageBytes(url, timeoutMs = 3000) {
   }
 }
 
-/** public/logo.png, or null when the deploy is missing it. */
-export function readPublicLogo() {
+/**
+ * The Hub mark as bytes, or null when the deploy is missing it.
+ *
+ * The mark rather than the departmental crest: this is drawn in the corner of a share card at 64px, where the
+ * crest is an indistinct square. The 512 export rather than the SVG, so the canvas never has to parse a
+ * gradient-heavy vector file inside a serverless invocation.
+ */
+export function readHubMark() {
   try {
-    return readFileSync(path.join(process.cwd(), 'public', 'logo.png'))
+    return readFileSync(path.join(process.cwd(), 'public', 'mark', 'nammes-hub-mark-512.png'))
   } catch {
     return null
   }

@@ -1,7 +1,7 @@
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { renderPage, looksLikeBrowser, siteOrigin } from './og.js'
 import { renderOpportunityCard, opportunityCardMeta, OG_WIDTH, OG_HEIGHT } from '../opportunityCardRender.js'
-import { fetchImageBytes, readPublicLogo } from '../cardAssets.js'
+import { fetchImageBytes, readHubMark } from '../cardAssets.js'
 import { opportunityPath } from '../opportunityDeadline.js'
 // The shell reader is the same file read the news preview does; one copy means a deploy that
 // forgets dist/index.html fails both previews the same way instead of one of them quietly.
@@ -106,7 +106,7 @@ export function createOpportunityPreviewHandler({ getClient = getSupabaseAdmin, 
 export function createOpportunityImageHandler({
   getClient = getSupabaseAdmin,
   fetchImage = fetchImageBytes,
-  logo = readPublicLogo,
+  logo = readHubMark,
 } = {}) {
   return async function handler(req, res) {
     const key = keyOf(req)

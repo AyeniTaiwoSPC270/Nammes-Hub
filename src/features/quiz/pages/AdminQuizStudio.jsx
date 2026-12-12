@@ -872,7 +872,7 @@ export default function AdminQuizStudio() {
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="flex h-16 w-16 items-center justify-center rounded-xl border border-hairline bg-white p-1">
-                    <img src={theme.logo ? brandingUrl(theme.logo) : '/logo-small.png'} alt="" className="max-h-full max-w-full object-contain" />
+                    <img src={theme.logo ? brandingUrl(theme.logo) : '/nammes-hub-mark.svg'} alt="" className="max-h-full max-w-full object-contain" />
                   </span>
                   <label className="cursor-pointer rounded-md bg-surface-low px-4 py-2.5 text-sm font-bold text-brand hover:bg-hairline/40">
                     {theme.logo ? 'Replace logo' : 'Upload event logo'}

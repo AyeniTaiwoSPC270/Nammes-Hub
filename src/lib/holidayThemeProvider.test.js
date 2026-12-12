@@ -67,7 +67,7 @@ describe('decor placement', () => {
 
   it('the navbar logo swap falls back to the site\'s own mark', () => {
     const navbar = source('src/components/Navbar.jsx')
-    expect(navbar).toContain("holidayLogoUrl ?? '/logo-small.png'")
+    expect(navbar).toContain("holidayLogoUrl ?? '/nammes-hub-mark.svg'")
   })
 })
 

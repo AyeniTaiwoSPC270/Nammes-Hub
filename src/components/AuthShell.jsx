@@ -24,8 +24,8 @@ function Lockup({ compact = false }) {
     >
       <span className={compact ? 'flex h-11 w-11 items-center justify-center rounded-[10px] bg-white' : 'flex h-14 w-14 items-center justify-center rounded-xl bg-white'}>
         <img
-          src="/logo.png"
-          alt="NAMMES crest"
+          src="/nammes-hub-mark.svg"
+          alt="NAMMES Hub"
           className={compact ? 'h-9 w-9 object-contain' : 'h-11 w-11 object-contain'}
         />
       </span>

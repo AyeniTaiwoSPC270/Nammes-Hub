@@ -76,7 +76,9 @@ export async function renderFollowCard(url) {
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('This browser could not draw the card.')
 
-  const [qr, logo] = await Promise.all([qrPngDataUrl(url, 1000), loadImage('/logo-small.png')])
+  // The avatar export, not the raw mark: this is drawn inside a circular clip, and the badge's teeth reach its
+  // own corners — the avatar is the copy already inset on its plate for exactly that crop.
+  const [qr, logo] = await Promise.all([qrPngDataUrl(url, 1000), loadImage('/mark/nammes-hub-avatar-180.png')])
   const qrImage = await loadImage(qr)
 
   ctx.fillStyle = GREEN_900
