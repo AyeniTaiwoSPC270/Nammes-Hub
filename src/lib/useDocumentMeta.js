@@ -1,11 +1,10 @@
 import { useEffect } from 'react'
-import { ogCardPath, ogPage } from '../../api/_lib/ogPages.js'
+import { ogCardPath, ogPage, withSiteName } from '../../api/_lib/ogPages.js'
 
 // Per-page meta, set at runtime because this is a single-page app: the router decides what the page is after the shell
 // has already served one `<title>` from index.html. That fallback stays — a crawler that does not run JavaScript, and a
 // reader on a slow connection, both see it first.
 export const SITE = 'https://www.nammeshub.com.ng'
-const SUFFIX = ' · NAMMES Hub'
 
 // An og:image has to be absolute. Every scraper that matters drops a relative one, and a dropped image is a link
 // that previews as a line of text — which is what the whole site did while index.html shipped `/logo.png`.
@@ -59,8 +58,9 @@ export function useDocumentMeta({ page, title, description, path, image, type = 
     const finalPath = path ?? preset?.path ?? (typeof window === 'undefined' ? null : window.location.pathname)
     const card = image ?? (preset ? ogCardPath(preset.slug) : null)
 
-    // Home's title is the site's own name, and "NAMMES Hub · NAMMES Hub" is not a title.
-    const fullTitle = finalTitle ? (finalTitle.includes('NAMMES Hub') ? finalTitle : `${finalTitle}${SUFFIX}`) : null
+    // The same suffix rule the server-rendered tags use, so a crawler that does not run this hook and the browser
+    // that does agree on the title.
+    const fullTitle = withSiteName(finalTitle)
     if (fullTitle) document.title = fullTitle
     setMeta('name', 'description', metaDescription(finalDescription))
     setMeta('property', 'og:title', fullTitle)

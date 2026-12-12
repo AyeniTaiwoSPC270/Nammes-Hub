@@ -123,6 +123,20 @@ export const OG_PAGES = [
   },
 ]
 
+// Home's title is the site's own name, and "NAMMES Hub · NAMMES Hub" is not a title. Both the browser hook and the
+// server-rendered tags for a crawler read this, so the two cannot disagree about what a route is called.
+export const SITE_TITLE_SUFFIX = ' · NAMMES Hub'
+
+export function withSiteName(title) {
+  if (!title) return null
+  return title.includes('NAMMES Hub') ? title : `${title}${SITE_TITLE_SUFFIX}`
+}
+
+/** The `<title>`/og:title a registry row is shared as. */
+export function ogPageTitle(page) {
+  return withSiteName(page?.title)
+}
+
 /** The registry row for a route, or null. A page that names a slug that is not here is a bug, not a fallback. */
 export function ogPage(slug) {
   return OG_PAGES.find((page) => page.slug === slug) ?? null
