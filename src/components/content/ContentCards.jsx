@@ -124,7 +124,10 @@ export function EventCard({ event, theme }) {
     <Link
       to={`/events/${event.id}`}
       className={[
-        'content-card flex flex-col overflow-hidden border transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5',
+        // `h-full` is what makes a row of these agree: every card is wrapped in a `Reveal` for the
+        // cascade, and the wrapper stretches to the row while the card inside would sit at its own
+        // content height -- a shorter description meant a shorter card in the same row.
+        'content-card flex h-full flex-col overflow-hidden border transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5',
         TONES[tone],
         text.body,
       ].join(' ')}
@@ -159,7 +162,7 @@ export function NewsCard({ item, theme, excerpt = '', showDate = !excerpt }) {
   return (
     <Link
       to={`/news/${item.id}`}
-      className={['content-card flex flex-col overflow-hidden border transition-shadow hover:shadow-lg', TONES[tone], text.body].join(' ')}
+      className={['content-card flex h-full flex-col overflow-hidden border transition-shadow hover:shadow-lg', TONES[tone], text.body].join(' ')}
     >
       <VideoBand video={video} hasCover={Boolean(item.image_url) && theme.card.image !== 'none'} className="content-image w-full shrink-0">
         <CardImage theme={theme} src={item.image_url} />
@@ -222,7 +225,7 @@ export function NewsFeatureCard({ item, theme }) {
     <Link
       to={`/news/${item.id}`}
       className={[
-        'content-card flex flex-col overflow-hidden border transition-shadow',
+        'content-card flex h-full flex-col overflow-hidden border transition-shadow',
         // A look with `card.shadow: 'none'` has nothing to lift TOWARDS, so the hover shadow is only declared
         // while the resting one is real. Leaving it in unconditionally was a transition animating nothing.
         theme.card.shadow === 'none' ? '' : 'hover:shadow-lg',

@@ -18,10 +18,12 @@ function oneLine(text) {
 function OpportunityCard({ item, today }) {
   const eligibility = oneLine(item.eligibility)
 
+  // `h-full` fills the `Reveal` wrapper, which is the grid item and so already the row's height;
+  // without it a listing with one line of eligibility ends higher than its neighbour.
   return (
     <Link
       to={opportunityPath(item.id)}
-      className="group flex flex-col overflow-hidden rounded-lg border border-hairline bg-surface text-inherit no-underline shadow-md transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg"
+      className="group flex h-full flex-col overflow-hidden rounded-lg border border-hairline bg-surface text-inherit no-underline shadow-md transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:shadow-lg"
     >
       <div className="aspect-[16/9] w-full overflow-hidden bg-green-900">
         {item.image_url ? (
