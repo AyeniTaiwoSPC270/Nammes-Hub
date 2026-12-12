@@ -2,6 +2,7 @@ import PageBanner from '../components/PageBanner'
 import Reveal from '../components/ui/Reveal'
 import { usePageBanner } from '../data/pageBanners'
 import { HANDBOOK_DOWNLOAD_NAME, useHandbookPdfUrl } from '../data/handbook'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 const CARD_STAGGER = 0.06
 const MAX_STAGGER_DELAY = 0.3
@@ -53,6 +54,7 @@ const coreValues = [
 ]
 
 export default function About() {
+  useDocumentMeta({ page: 'about' })
   const banner = usePageBanner('about')
   const handbookUrl = useHandbookPdfUrl()
 

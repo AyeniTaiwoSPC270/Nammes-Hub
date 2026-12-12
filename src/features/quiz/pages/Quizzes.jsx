@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import PageBanner from '../../../components/PageBanner'
 import { usePageBanner } from '../../../data/pageBanners'
+import { useDocumentMeta } from '../../../lib/useDocumentMeta'
 
 // One front door for everything quiz: join a live game, practise, battle, or make a quiz from your own questions.
 // Each card goes to a full-screen page that needs no account.
@@ -45,6 +46,7 @@ const WAYS = [
 ]
 
 export default function Quizzes() {
+  useDocumentMeta({ page: 'quiz' })
   const banner = usePageBanner('quizzes')
 
   return (

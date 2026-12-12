@@ -8,10 +8,12 @@ import { ContentFeed, NewsCard, NewsFeatureCard, staggerDelay } from '../compone
 import { useNewsQuery, getNews, filterNewsByCategory, NEWS_CATEGORIES } from '../data/news'
 import { usePageBanner } from '../data/pageBanners'
 import { usePageLook } from '../data/contentLooks'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 const categories = ['All', ...NEWS_CATEGORIES]
 
 export default function News() {
+  useDocumentMeta({ page: 'news' })
   const [searchParams, setSearchParams] = useSearchParams()
   const { data, isLoading, isError, refetch } = useNewsQuery()
   const { theme } = usePageLook('news')

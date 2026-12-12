@@ -14,6 +14,7 @@ import { useBallotIndexQuery, useHodFanFlag, usePotmWinnersQuery } from '../data
 import { editionProgress, formatEditionDates } from '../lib/hodTime'
 import { liveMatches, openBallotMatchIds, overallRows, sportResults, sportStatus } from '../lib/hodView'
 import { sanitizePlacementPoints } from '../../api/_lib/hodStandings.js'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 function DayBadge({ progress }) {
   if (!progress || progress.state === 'unknown') return null
@@ -33,6 +34,7 @@ function DayBadge({ progress }) {
 }
 
 export default function HodGames() {
+  useDocumentMeta({ page: 'hod-games' })
   const enabled = useHodFlag()
   const fanEnabled = useHodFanFlag()
   const query = useHodEditionQuery()

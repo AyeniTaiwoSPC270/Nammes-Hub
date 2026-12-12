@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-sitemap.mjs && vite build",
+    "build": "node scripts/build-og-cards.mjs && node scripts/generate-sitemap.mjs && vite build",
     "build:analyze": "node scripts/build-analyze.mjs",
     "size": "size-limit",
     "check:public": "node scripts/check-public-size.mjs",
     "sitemap": "node scripts/generate-sitemap.mjs",
+    "og": "node scripts/build-og-cards.mjs",
     "drift": "node scripts/token-drift.mjs",
     "lint": "oxlint",
     "preview": "vite preview",

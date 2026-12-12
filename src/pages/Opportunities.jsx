@@ -7,6 +7,7 @@ import { SkeletonCard } from '../components/ui/Skeleton'
 import { useOpportunitiesQuery, getOpenOpportunities, opportunityPath } from '../data/opportunities'
 import { usePageBanner } from '../data/pageBanners'
 import { deadlineLine, remainingLabel, todayKey } from '../../api/_lib/opportunityDeadline.js'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 // Eligibility is authored in a textarea, so its line breaks belong to the listing page. On a card a
 // line break would push the title and the deadline out of line, so the preview is flattened.
@@ -63,6 +64,7 @@ function OpportunityCard({ item, today }) {
 }
 
 export default function Opportunities() {
+  useDocumentMeta({ page: 'opportunities' })
   const { data, isLoading, isError, refetch } = useOpportunitiesQuery()
   const banner = usePageBanner('opportunities')
 

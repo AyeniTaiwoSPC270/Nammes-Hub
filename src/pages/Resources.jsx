@@ -3,6 +3,7 @@ import { LEVELS } from '../data/resources'
 import PageBanner from '../components/PageBanner'
 import Reveal from '../components/ui/Reveal'
 import { usePageBanner } from '../data/pageBanners'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 const CARD_STAGGER = 0.06
 const MAX_STAGGER_DELAY = 0.3
@@ -16,6 +17,7 @@ const YEAR_LABELS = {
 }
 
 export default function Resources() {
+  useDocumentMeta({ page: 'resources' })
   const navigate = useNavigate()
   const banner = usePageBanner('resources')
 

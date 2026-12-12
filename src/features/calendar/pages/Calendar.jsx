@@ -23,6 +23,7 @@ import { useEventsQuery } from '../../../data/events'
 import { usePageBanner } from '../../../data/pageBanners'
 import { useMediaQuery } from '../../../lib/useMediaQuery'
 import { addMonths, fromDayKey, toDayKey } from '../../../../api/_lib/calendarDates.js'
+import { useDocumentMeta } from '../../../lib/useDocumentMeta'
 import { mergeCalendarSources } from '../../../../api/_lib/calendarMerge.js'
 import { selectNextUp } from '../../../lib/calendarNextUp.js'
 import { CALENDAR_VIEWS, KIND_ORDER, SOURCE_ORDER, sanitizeTheme, themeVars } from '../../../../api/_lib/calendarTheme.js'
@@ -42,6 +43,7 @@ const NEXT_UP_COUNT = 4
 const NARROW = '(max-width: 767px)'
 
 export default function Calendar() {
+  useDocumentMeta({ page: 'calendar' })
   const enabled = useCalendarFlag()
   const settingsQuery = useCalendarSettingsQuery()
   const looksQuery = useCalendarLooksQuery()

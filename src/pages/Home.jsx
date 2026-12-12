@@ -23,6 +23,7 @@ import { linkifyText } from '../lib/linkify'
 import { heroImages } from '../lib/heroImages'
 import { selectNextUp } from '../lib/calendarNextUp.js'
 import { useHolidayTheme } from '../lib/HolidayThemeProvider'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 import { holidayImageUrl } from '../data/holidays'
 
 // The same four the calendar page's strip shows. Home has more blocks below it, so there is no reason to grow it.
@@ -36,6 +37,9 @@ const MAX_STAGGER_DELAY = 0.3
 const DEFAULT_LOOKS = { news: defaultTheme('news'), events: defaultTheme('events') }
 
 export default function Home() {
+  // Home is where a client-side jump lands, so it has to reset the canonical, og:url and card that the page
+  // before it set. index.html's own tags are the no-JavaScript version of the same thing.
+  useDocumentMeta({ page: 'home' })
   const navigate = useNavigate()
   const newsQuery = useNewsQuery()
   const excosQuery = useExcosQuery()
