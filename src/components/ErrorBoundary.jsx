@@ -3,7 +3,7 @@ import ErrorState from './ui/ErrorState'
 import Offline from '../pages/Offline'
 import { reportError } from '../lib/errorTracking'
 import { useOnlineStatus } from '../lib/useOnlineStatus'
-import { isStaleChunkError, recoverFromStaleBuild } from '../lib/appUpdate'
+import { isStaleChunkError, recoverFromStaleBuild, forceFreshLoad } from '../lib/appUpdate'
 
 // A page that failed to load while offline can only be fixed by loading it again, so once the link is back
 // the app reloads itself. The cooldown stops a page that keeps failing from reloading in a loop.
@@ -94,7 +94,13 @@ class Boundary extends Component {
         <div className="mx-auto max-w-[880px] px-5 py-12 sm:px-6">
           <ErrorState
             message="The page ran into a problem. Reloading usually fixes it."
-            onRetry={() => window.location.reload()}
+            onRetry={() => {
+              // A plain reload is answered by the precached shell when a service worker is in charge,
+              // so the same broken build comes back and the button reads as dead. forceFreshLoad drops
+              // that shell; the panel below says a load is happening while the caches are cleared.
+              this.setState({ recovering: true })
+              forceFreshLoad()
+            }}
             action={{
               label: this.state.copied ? 'Copied' : 'Copy diagnostics',
               onClick: () => this.copyDiagnostics(),

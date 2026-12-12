@@ -4,15 +4,6 @@ const listeners = new Set()
 
 const ENTRY_SCRIPT_PATTERN = /\/assets\/index-[\w-]+\.js/
 
-// Set once by ServiceWorkerUpdater, which owns the generated `updateSW(reload)` handle. A stale
-// build is usually an old *shell* served by the old precache, so a plain reload can land on the same
-// dead chunk; activating the waiting worker is what puts the tab on the new shell.
-let applyServiceWorkerUpdate = null
-
-export function setServiceWorkerUpdate(fn) {
-  applyServiceWorkerUpdate = fn
-}
-
 export function notifyUpdateAvailable() {
   listeners.forEach((fn) => fn())
 }
@@ -27,18 +18,23 @@ export function getBaselineEntry() {
   return script?.getAttribute('src')?.match(ENTRY_SCRIPT_PATTERN)?.[0]
 }
 
+// The entry bundle the server is serving right now, or null when it cannot be read.
+export async function getLatestDeployEntry() {
+  try {
+    const res = await fetch('/index.html', { cache: 'no-store' })
+    return (await res.text()).match(ENTRY_SCRIPT_PATTERN)?.[0] ?? null
+  } catch {
+    return null
+  }
+}
+
 // True only when the deployed index.html points at a different entry bundle
 // than the one this tab loaded, i.e. a real new deploy.
 export async function hasNewDeploy() {
   const baseline = getBaselineEntry()
   if (!baseline) return false
-  try {
-    const res = await fetch('/index.html', { cache: 'no-store' })
-    const latest = (await res.text()).match(ENTRY_SCRIPT_PATTERN)?.[0]
-    return Boolean(latest && latest !== baseline)
-  } catch {
-    return false
-  }
+  const latest = await getLatestDeployEntry()
+  return Boolean(latest && latest !== baseline)
 }
 
 export async function notifyIfNewDeploy() {
@@ -65,6 +61,46 @@ export function isStaleChunkError(error) {
   return STALE_ASSET_PATTERNS.some((pattern) => text.includes(pattern))
 }
 
+// Unregistering and emptying the caches is the only recovery that survives a service worker, and it
+// can be slow on a tab that is already struggling, so the reload never waits on it for long.
+const CLEANUP_TIMEOUT_MS = 1500
+
+async function dropCachedShell() {
+  try {
+    const registrations = (await window.navigator?.serviceWorker?.getRegistrations?.()) || []
+    await Promise.all(registrations.map((registration) => registration.unregister()))
+  } catch {
+    // A browser that refuses to unregister is still allowed to try the network.
+  }
+  try {
+    const names = (await window.caches?.keys?.()) || []
+    await Promise.all(names.map((name) => window.caches.delete(name)))
+  } catch {
+    // Same for a cache that will not open.
+  }
+}
+
+/**
+ * Load whatever the server has now, whatever this tab is holding.
+ *
+ * `location.reload()` is not enough once a service worker owns the page: it answers the navigation
+ * with the precached shell, so a tab stuck on a deleted build reloads onto the same deleted build and
+ * the error screen never goes away -- the reload button looks broken, and pressing it again changes
+ * nothing. Dropping the registrations and the caches first makes the navigation a plain network load;
+ * ServiceWorkerUpdater registers a fresh worker on the way back in.
+ *
+ * Only ever called from a broken page or an explicit "load the new version", never on a normal load:
+ * it costs the offline shell until the new worker installs.
+ */
+export async function forceFreshLoad() {
+  if (typeof window === 'undefined') return
+  await Promise.race([
+    dropCachedShell(),
+    new Promise((resolve) => window.setTimeout(resolve, CLEANUP_TIMEOUT_MS)),
+  ])
+  window.location.reload()
+}
+
 const RELOAD_KEY = 'nammes-stale-build-reload'
 const RELOAD_COOLDOWN_MS = 30000
 
@@ -78,9 +114,8 @@ const RELOAD_COOLDOWN_MS = 30000
  *     loop;
  *   * the live-game routes are left alone -- a reload mid-question ends every player's answer.
  *
- * When a service worker owns the page, its waiting update is applied first: the old precache would
- * otherwise serve the same old shell again. The timer is the fallback for a registration that had no
- * waiting worker, so the navigation at least asks the network for a fresh shell.
+ * Returns synchronously, because the callers are error handlers that need to know whether recovery is
+ * on its way before they render anything; the reload itself happens once the caches are gone.
  */
 export function recoverFromStaleBuild() {
   if (typeof window === 'undefined') return false
@@ -94,12 +129,6 @@ export function recoverFromStaleBuild() {
     return false
   }
 
-  if (applyServiceWorkerUpdate) {
-    applyServiceWorkerUpdate()
-    window.setTimeout(() => window.location.reload(), 2000)
-    return true
-  }
-
-  window.location.reload()
+  forceFreshLoad()
   return true
 }
