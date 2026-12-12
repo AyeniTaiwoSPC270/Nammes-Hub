@@ -13,6 +13,7 @@ import FollowHubPanel from '../../components/admin/FollowHubPanel'
 const EMPTY_FORM = {
   substack_url: '',
   whatsapp_url: '',
+  whatsapp_channel_url: '',
   x_url: '',
   instagram_url: '',
   linkedin_url: '',

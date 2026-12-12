@@ -9,6 +9,29 @@ export function WhatsAppIcon(props) {
   )
 }
 
+// The channel is the broadcast-only sibling of the community group, so it cannot be the same bubble: two
+// identical icons side by side in the footer open two different places, and neither tooltip exists on a
+// phone. The mark is the WhatsApp bubble with a broadcast fan instead, which is also the shape WhatsApp
+// itself uses for Channels.
+export function WhatsAppChannelIcon(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" {...props}>
+      <g transform="translate(-1.4 1.6) scale(0.78)">
+        <path
+          fill="currentColor"
+          d="M12.04 2c-5.52 0-10 4.48-10 10 0 1.77.46 3.44 1.26 4.88L2 22l5.25-1.38a9.96 9.96 0 0 0 4.79 1.22h.01c5.52 0 10-4.48 10-10s-4.48-9.84-10.01-9.84Zm5.86 14.2c-.25.7-1.45 1.34-2 1.43-.51.08-1.16.11-1.87-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07s.77-2.18 1.04-2.48c.27-.3.6-.37.8-.37s.4 0 .58.01c.19.01.44-.07.68.52.25.6.85 2.08.93 2.23.08.15.13.33.03.53-.1.2-.15.33-.3.5-.15.18-.31.4-.44.53-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.36 1.46.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.3.4-.25.66-.15.27.1 1.71.81 2 .96.3.15.5.22.57.35.08.13.08.75-.17 1.45Z"
+        />
+      </g>
+      <path
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        d="M16 3a4 4 0 0 1 4 4M16 1a6 6 0 0 1 6 6"
+      />
+    </svg>
+  )
+}
+
 export function XIcon(props) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -45,6 +68,7 @@ function YouTubeIcon(props) {
 
 export const SOCIAL_PLATFORMS = [
   { key: 'whatsapp_url', label: 'WhatsApp community', Icon: WhatsAppIcon },
+  { key: 'whatsapp_channel_url', label: 'WhatsApp channel', Icon: WhatsAppChannelIcon },
   { key: 'x_url', label: 'X', Icon: XIcon },
   { key: 'instagram_url', label: 'Instagram', Icon: InstagramIcon },
   { key: 'linkedin_url', label: 'LinkedIn', Icon: LinkedInIcon },
