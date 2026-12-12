@@ -7,6 +7,7 @@ import { ContentGrid, EventCard, staggerDelay } from '../components/content/Cont
 import { useEventsQuery, groupEventsByTime } from '../data/events'
 import { usePageBanner } from '../data/pageBanners'
 import { usePageLook } from '../data/contentLooks'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 function EventSection({ heading, events, theme }) {
   if (events.length === 0) return null
@@ -30,6 +31,7 @@ function EventSection({ heading, events, theme }) {
 }
 
 export default function Events() {
+  useDocumentMeta({ page: 'events' })
   const { data, isLoading, isError, refetch } = useEventsQuery()
   const { theme } = usePageLook('events')
   const rows = data ?? []

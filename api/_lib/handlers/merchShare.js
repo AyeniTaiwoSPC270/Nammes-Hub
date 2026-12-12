@@ -2,7 +2,7 @@ import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { formatNaira } from '../merchRules.js'
 import { renderPage, looksLikeBrowser, siteOrigin } from './og.js'
 import { renderMerchCard, OG_WIDTH, OG_HEIGHT } from '../merchCardRender.js'
-import { fetchImageBytes, readPublicLogo } from '../cardAssets.js'
+import { fetchImageBytes, readHubMark } from '../cardAssets.js'
 
 // The link a merch card is shared as.
 //
@@ -105,7 +105,7 @@ export function createMerchShareHandler({ getClient = getSupabaseAdmin } = {}) {
 export function createMerchCardHandler({
   getClient = getSupabaseAdmin,
   fetchImage = fetchImageBytes,
-  logo = readPublicLogo,
+  logo = readHubMark,
   render = renderMerchCard,
 } = {}) {
   return async function handler(req, res) {

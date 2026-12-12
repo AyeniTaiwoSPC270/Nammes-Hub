@@ -336,7 +336,7 @@ export default function NewsDetail() {
 // key matches nothing, and a hook after those returns would run on some renders and not others.
 function ArticleMeta({ post }) {
   const path = `/news/${post.slug ?? post.id}`
-  useDocumentMeta({ title: post.title, description: summaryOf(post.body), path, image: post.image_url })
+  useDocumentMeta({ title: post.title, description: summaryOf(post.body), path, image: post.image_url, type: 'article' })
   return (
     <JsonLd
       data={{

@@ -30,7 +30,9 @@ function textToParagraphs(text) {
     .join('\n')
 }
 
-const WORDMARK_LOGO = `<img src="${SITE_URL}/logo.png" width="22" height="22" alt="NAMMES Hub" style="border-radius:4px;" />`
+// The Hub's own mark, not the departmental crest: at 22px the crest is an unreadable brown square, and an email
+// header is the product introducing itself. Raster, because Outlook has never reliably drawn an SVG.
+const WORDMARK_LOGO = `<img src="${SITE_URL}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="NAMMES Hub" style="border-radius:4px;" />`
 
 const SHARED_STYLE = `
 *,*::before,*::after{box-sizing:border-box;}
@@ -177,7 +179,7 @@ export const BROADCAST_TEMPLATE_TOKENS = [
   { token: '{{site_url}}', description: 'The site’s base URL, for links and the logo image.' },
 ]
 
-const WORDMARK_TOKEN_HTML = `<img src="{{site_url}}/logo.png" width="22" height="22" alt="NAMMES Hub" style="border-radius:4px;" />`
+const WORDMARK_TOKEN_HTML = `<img src="{{site_url}}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="NAMMES Hub" style="border-radius:4px;" />`
 
 const BROADCAST_FOOTER_TOKEN_HTML = `<div class="email-footer">
       <div>You're receiving this because you're a NAMMES Hub member — <a href="{{site_url}}/account" class="footer-link">manage your notification preferences</a>.</div>

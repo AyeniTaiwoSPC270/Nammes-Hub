@@ -3,11 +3,13 @@ import { LEVELS } from '../../../data/outlines'
 import PageBanner from '../../../components/PageBanner'
 import Reveal from '../../../components/ui/Reveal'
 import { usePageBanner } from '../../../data/pageBanners'
+import { useDocumentMeta } from '../../../lib/useDocumentMeta'
 
 const CARD_STAGGER = 0.06
 const MAX_STAGGER_DELAY = 0.3
 
 export default function Outlines() {
+  useDocumentMeta({ page: 'outlines' })
   const navigate = useNavigate()
   const banner = usePageBanner('outlines')
 

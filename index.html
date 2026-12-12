@@ -2,25 +2,35 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/logo-small.png" />
+    <link rel="icon" type="image/svg+xml" href="/nammes-hub-mark.svg" />
+    <link rel="apple-touch-icon" href="/mark/nammes-hub-avatar-180.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0d1310" media="(prefers-color-scheme: dark)" />
-    <link rel="apple-touch-icon" href="/logo-small.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>NAMMES Hub</title>
+    <link rel="canonical" href="https://www.nammeshub.com.ng/" />
     <meta name="description" content="The digital resource center for NAMMES, University of Lagos — course outlines, event records, resources, news, and opportunities." />
     <!-- Baseline Open Graph tags, so every link that is not a quiz stops previewing as a bare "NAMMES Hub". Quiz links
-         get a better card from /api/og (rewritten onto api/system.js), which is the only place that knows a session. -->
+         get a better card from /api/og (rewritten onto api/system.js), which is the only place that knows a session.
+
+         This is the home card and nothing else: every other route replaces these through useDocumentMeta, and the
+         per-page PNGs are drawn by scripts/build-og-cards.mjs from api/_lib/ogPages.js. The absolute URL is
+         load-bearing -- a relative og:image is dropped by WhatsApp and Facebook, which is how every share of this
+         site managed to arrive with no picture at all. 1200x630 because twitter:card promises a large image. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NAMMES Hub" />
     <meta property="og:title" content="NAMMES Hub" />
     <meta property="og:description" content="Course outlines, event records, resources, news, opportunities and live quizzes for NAMMES, University of Lagos." />
-    <meta property="og:image" content="/logo.png" />
+    <meta property="og:url" content="https://www.nammeshub.com.ng/" />
+    <meta property="og:image" content="https://www.nammeshub.com.ng/og/home.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="NAMMES Hub — the digital resource centre for NAMMES, University of Lagos." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="NAMMES Hub" />
     <meta name="twitter:description" content="Course outlines, event records, resources, news, opportunities and live quizzes for NAMMES, University of Lagos." />
-    <meta name="twitter:image" content="/logo.png" />
+    <meta name="twitter:image" content="https://www.nammeshub.com.ng/og/home.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -39,7 +49,7 @@
             "@id": "https://www.nammeshub.com.ng/#organization",
             "name": "NAMMES Hub",
             "url": "https://www.nammeshub.com.ng",
-            "logo": "https://www.nammeshub.com.ng/logo.png",
+            "logo": "https://www.nammeshub.com.ng/mark/nammes-hub-mark-512.png",
             "description": "The digital resource centre for NAMMES, University of Lagos."
           },
           {

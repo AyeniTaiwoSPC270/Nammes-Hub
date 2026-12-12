@@ -53,9 +53,10 @@ export const Avatar = memo(function Avatar({ name, avatarId, mood = 'idle', clas
 })
 
 // The NAMMES mark, or the event's own logo when one was uploaded in the studio.
+// No rounding, unlike an uploaded logo: this badge's teeth reach its own corners, so a crop shaves them off.
 export function BrandMark({ className = 'h-9 w-9' }) {
   const { logo } = useQuizTheme()
-  return <img src={logo ? brandingUrl(logo) : '/logo-small.png'} alt="" className={`rounded-lg object-contain ${className}`} />
+  return <img src={logo ? brandingUrl(logo) : '/nammes-hub-mark.svg'} alt="" className={`object-contain ${className}`} />
 }
 
 // "Presented with" logos for the projector (never on phones). More than four rotate in groups of four.

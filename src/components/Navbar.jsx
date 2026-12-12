@@ -261,7 +261,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-30 border-b border-hairline bg-surface">
       <div className="flex items-center justify-between gap-6 px-4 py-3.5 sm:px-8">
         <NavLink to="/" className="inline-flex items-center gap-2 whitespace-nowrap no-underline">
-          <img src={holidayLogoUrl ?? '/logo-small.png'} alt="" width="32" height="32" className="h-8 w-8" />
+          <img src={holidayLogoUrl ?? '/nammes-hub-mark.svg'} alt="" width="32" height="32" className="h-8 w-8" />
           <span className="font-display text-xl font-bold text-ink-900">NAMMES Hub</span>
         </NavLink>
 

@@ -7,6 +7,7 @@ import { merchAvailability } from '../lib/merchStatus'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import { SkeletonCard } from '../components/ui/Skeleton'
+import { useDocumentMeta } from '../lib/useDocumentMeta'
 
 function ItemCard({ item }) {
   const availability = merchAvailability(item)
@@ -60,6 +61,7 @@ function ItemCard({ item }) {
 }
 
 export default function Merch() {
+  useDocumentMeta({ page: 'merch' })
   const enabled = useMerchFlag()
   const itemsQuery = useMerchItemsQuery(enabled)
   const banner = usePageBanner('merch')

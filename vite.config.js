@@ -43,7 +43,11 @@ export default defineConfig({
         ],
         // The 9.9 MB handbook PDF stays on the network (and the local, git-ignored node_modules tree is not part of
         // the app at all); precaching either would blow the 2 MB budget this plan sets.
-        globIgnores: ['documents/**', '**/node_modules/**'],
+        //
+        // `og/**` are the 1200x630 share cards. They match the png glob above by accident, and precaching them would
+        // push ~0.9 MB into every student's install so a service worker could hold pictures only a crawler ever
+        // fetches -- the cards are read by WhatsApp and Facebook, not by the app.
+        globIgnores: ['documents/**', 'og/**', '**/node_modules/**'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         runtimeCaching: [

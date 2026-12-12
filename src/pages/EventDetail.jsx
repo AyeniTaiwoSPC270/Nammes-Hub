@@ -202,7 +202,7 @@ export default function EventDetail() {
 // resolved, so the meta lives in a child that only mounts once there is something to describe.
 function EventMeta({ event }) {
   const path = `/events/${event.id}`
-  useDocumentMeta({ title: event.title, description: event.description, path })
+  useDocumentMeta({ title: event.title, description: event.description, path, type: 'article' })
   return (
     <JsonLd
       data={{

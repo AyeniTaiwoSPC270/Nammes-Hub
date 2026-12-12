@@ -67,8 +67,13 @@ export function siteOrigin() {
 export function renderPage({ title, description, path = '/', image, imageWidth, imageHeight }) {
   const origin = `https://${siteOrigin()}`
   const url = `${origin}${path}`
-  // The article card passes its own generated image; a quiz preview falls back to the site mark.
-  const imageHref = image ? String(image) : `${origin}/logo.png`
+  // The article card passes its own generated image; a quiz preview falls back to the home card, which is 1200x630
+  // and therefore fills the card the tags promise. It used to fall back to logo.png, a near-square crest.
+  const imageHref = image ? String(image) : `${origin}/og/home.png`
+  // Only the fallback card has known dimensions. A flyer or a photo has whatever shape it was uploaded at, and
+  // telling a scraper 1200x630 about it would crop the picture in the preview.
+  const width = image ? imageWidth : (imageWidth ?? 1200)
+  const height = image ? imageHeight : (imageHeight ?? 630)
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -81,7 +86,7 @@ export function renderPage({ title, description, path = '/', image, imageWidth, 
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:image" content="${escapeHtml(imageHref)}">
-${imageWidth && imageHeight ? `<meta property="og:image:width" content="${escapeHtml(imageWidth)}">\n<meta property="og:image:height" content="${escapeHtml(imageHeight)}">\n` : ''}
+${width && height ? `<meta property="og:image:width" content="${escapeHtml(width)}">\n<meta property="og:image:height" content="${escapeHtml(height)}">\n` : ''}
 <meta property="og:url" content="${escapeHtml(url)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(title)}">

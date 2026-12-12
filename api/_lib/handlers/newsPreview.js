@@ -3,7 +3,7 @@ import path from 'node:path'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { renderPage, looksLikeBrowser, siteOrigin } from './og.js'
 import { renderNewsCard, OG_WIDTH, OG_HEIGHT } from '../newsCardRender.js'
-import { fetchImageBytes, readPublicLogo } from '../cardAssets.js'
+import { fetchImageBytes, readHubMark } from '../cardAssets.js'
 import { richTextPlain } from '../../../src/lib/richText.js'
 
 // Link previews for a news article. WhatsApp, Telegram and X fetch the article's own URL and read
@@ -131,7 +131,7 @@ export function createNewsPreviewHandler({
 export function createNewsImageHandler({
   getClient = getSupabaseAdmin,
   fetchImage = fetchImageBytes,
-  logo = readPublicLogo,
+  logo = readHubMark,
 } = {}) {
   return async function handler(req, res) {
     const key = keyOf(req)

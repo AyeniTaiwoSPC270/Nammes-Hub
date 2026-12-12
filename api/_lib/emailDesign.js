@@ -732,7 +732,7 @@ function wordmarkHtml(d, ctx, color) {
   const { header } = d
   let logo = ''
   if (header.logo === 'site') {
-    logo = `<img src="${ctx.siteUrl}/logo.png" width="22" height="22" alt="" style="border-radius:4px;vertical-align:middle;margin-right:8px;border:0;" />`
+    logo = `<img src="${ctx.siteUrl}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="" style="border-radius:4px;vertical-align:middle;margin-right:8px;border:0;" />`
   } else if (header.logo === 'custom' && header.logoUrl) {
     logo = `<img src="${header.logoUrl}" height="28" alt="" style="vertical-align:middle;margin-right:8px;border:0;max-height:28px;" />`
   }

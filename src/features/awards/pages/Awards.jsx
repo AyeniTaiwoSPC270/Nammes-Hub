@@ -18,6 +18,7 @@ import NominationCategoryField from '../components/NominationCategoryField'
 import NomineeOption from '../components/NomineeOption'
 import ResultsSummary from '../components/ResultsSummary'
 import { usePageBanner } from '../../../data/pageBanners'
+import { useDocumentMeta } from '../../../lib/useDocumentMeta'
 import { shareOrDownloadCard } from '../../../lib/shareCard'
 
 const CARD_STAGGER = 0.06
@@ -436,6 +437,7 @@ function AwardsBody() {
 }
 
 export default function Awards() {
+  useDocumentMeta({ page: 'awards' })
   const banner = usePageBanner('awards')
 
   return (
