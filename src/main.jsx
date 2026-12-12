@@ -11,7 +11,7 @@ import { ToastProvider } from './lib/ToastContext.jsx'
 import { TourProvider } from './lib/TourContext.jsx'
 import { ChromeProvider } from './lib/ChromeContext.jsx'
 import { queryClient } from './lib/queryClient.js'
-import { notifyIfNewDeploy } from './lib/appUpdate.js'
+import { notifyIfNewDeploy, recoverFromStaleBuild } from './lib/appUpdate.js'
 import { initErrorTracking } from './lib/errorTracking.js'
 
 initErrorTracking()
@@ -22,7 +22,10 @@ if (import.meta.env.PROD) import('./lib/vitals.js').then(({ startVitals }) => st
 
 window.addEventListener('vite:preloadError', (event) => {
   event.preventDefault()
-  notifyIfNewDeploy()
+  // A chunk that no longer exists never comes back from the network, so go to the current build
+  // rather than offer a refresh the precached shell would answer with the same dead chunk. The
+  // recovery has its own cooldown and stays off the live routes; only then is a prompt the answer.
+  if (!recoverFromStaleBuild()) notifyIfNewDeploy()
 })
 
 createRoot(document.getElementById('root')).render(

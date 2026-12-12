@@ -279,6 +279,16 @@ The Hub installs as an app and keeps working without signal for the pages a stud
 - **Nobody is ever reloaded into a new version mid-game.** The update toast is withheld on `/play`, `/host` and `/cbt`;
   the worker updates and the page picks it up when the student leaves the game. `AppUpdateNotifier` still watches for a
   new deploy separately, so there can be two ways of learning about one.
+- **A tab left on a deleted build repairs itself.** A route chunk from an old deploy is gone from the server, so every
+  retry hits the same 404 and a plain reload is answered by the precached old shell — which is why "Try again" used to
+  look dead. `forceFreshLoad()` (`src/lib/appUpdate.js`) unregisters the worker, empties the caches and loads from the
+  network, and it is what the error screen's **Try again**, both update toasts' buttons and the automatic stale-build
+  recovery all call. The recovery is rate-limited to once per 30 seconds and stays off `/play`, `/host` and `/cbt`; a
+  second failure inside that window shows the error screen instead of reloading in a loop.
+- **A tab that is simply sitting open is still told about a deploy.** `AppUpdateNotifier` reads `index.html` once a
+  minute (and on returning to the tab), and `ServiceWorkerUpdater` asks for a new worker on the same rhythm, so the
+  prompt does not wait for a navigation. Each new entry bundle gets its own toast; dismissing one does not silence the
+  next deploy.
 - **A broken worker is repaired by the student, not by you:** browser settings → clear site data for
   hub.nammes.dev. Nothing server-side can reach an installed worker.
 - **If a deploy ever ships a worker that breaks the site**, the fastest fix is a revert plus a redeploy; the new worker

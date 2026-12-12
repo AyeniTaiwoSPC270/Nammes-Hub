@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isStaleChunkError, recoverFromStaleBuild, setServiceWorkerUpdate } from './appUpdate'
+import { forceFreshLoad, isStaleChunkError, recoverFromStaleBuild } from './appUpdate'
 
 describe('isStaleChunkError', () => {
   it('recognises the message every browser produces for a deleted build asset', () => {
@@ -16,38 +16,73 @@ describe('isStaleChunkError', () => {
   })
 })
 
-describe('recoverFromStaleBuild', () => {
-  const originalPath = '/opportunities'
-
-  function fakeWindow(pathname = originalPath) {
-    const store = new Map()
-    return {
-      location: { pathname, reload: vi.fn() },
-      sessionStorage: {
-        getItem: (key) => store.get(key) ?? null,
-        setItem: (key, value) => store.set(key, value),
-      },
-      setTimeout: (fn) => fn(),
-    }
-  }
-
+describe('forceFreshLoad', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
-    setServiceWorkerUpdate(null)
   })
 
-  it('reloads once, then refuses inside the cooldown so a broken chunk cannot loop', () => {
+  it('drops the registrations and the caches before reloading, or the reload lands on the same shell', async () => {
+    const unregister = vi.fn().mockResolvedValue(true)
+    const remove = vi.fn().mockResolvedValue(true)
+    const win = fakeWindow()
+    win.navigator = { serviceWorker: { getRegistrations: async () => [{ unregister }] } }
+    win.caches = { keys: async () => ['app-assets', 'workbox-precache'], delete: remove }
+    vi.stubGlobal('window', win)
+
+    await forceFreshLoad()
+
+    expect(unregister).toHaveBeenCalledTimes(1)
+    expect(remove).toHaveBeenCalledTimes(2)
+    expect(win.location.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not wait on a browser that will not let go of the registration', async () => {
+    const win = fakeWindow()
+    win.navigator = { serviceWorker: { getRegistrations: () => new Promise(() => {}) } }
+    win.setTimeout = (fn) => {
+      fn()
+      return 0
+    }
+    vi.stubGlobal('window', win)
+
+    await forceFreshLoad()
+
+    expect(win.location.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('still reloads when the browser refuses to unregister or to open a cache', async () => {
+    const win = fakeWindow()
+    win.navigator = {
+      serviceWorker: {
+        getRegistrations: async () => [{ unregister: () => Promise.reject(new Error('denied')) }],
+      },
+    }
+    win.caches = { keys: () => Promise.reject(new Error('no storage')) }
+    vi.stubGlobal('window', win)
+
+    await forceFreshLoad()
+
+    expect(win.location.reload).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('recoverFromStaleBuild', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('reloads once, then refuses inside the cooldown so a broken chunk cannot loop', async () => {
     const win = fakeWindow()
     vi.stubGlobal('window', win)
 
     expect(recoverFromStaleBuild()).toBe(true)
-    expect(win.location.reload).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(win.location.reload).toHaveBeenCalledTimes(1))
 
     expect(recoverFromStaleBuild()).toBe(false)
     expect(win.location.reload).toHaveBeenCalledTimes(1)
   })
 
-  it('never reloads a live game, where the reload would end every answer', () => {
+  it('never reloads a live game, where the reload would end every answer', async () => {
     const win = fakeWindow('/play')
     vi.stubGlobal('window', win)
 
@@ -55,18 +90,20 @@ describe('recoverFromStaleBuild', () => {
     expect(win.location.reload).not.toHaveBeenCalled()
   })
 
-  it('applies a waiting service worker before the fallback reload', () => {
-    const win = fakeWindow()
-    vi.stubGlobal('window', win)
-    const applyUpdate = vi.fn()
-    setServiceWorkerUpdate(applyUpdate)
-
-    expect(recoverFromStaleBuild()).toBe(true)
-    expect(applyUpdate).toHaveBeenCalledTimes(1)
-    expect(win.location.reload).toHaveBeenCalledTimes(1)
-  })
-
   it('does nothing on the server, where there is no tab to reload', () => {
     expect(recoverFromStaleBuild()).toBe(false)
   })
 })
+
+function fakeWindow(pathname = '/opportunities') {
+  const store = new Map()
+  return {
+    location: { pathname, reload: vi.fn() },
+    sessionStorage: {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+    },
+    // The cleanup is what forceFreshLoad waits on; a timer that never fires keeps the race honest.
+    setTimeout: () => 0,
+  }
+}

@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useToast } from '../lib/ToastContext'
 import { shouldDeferReload } from '../lib/swUpdate'
-import { setServiceWorkerUpdate } from '../lib/appUpdate'
+import { forceFreshLoad } from '../lib/appUpdate'
+
+// How often an open tab asks the browser whether a new worker has been published. The tab can sit
+// there for hours, and the worker is only looked for on navigation without this.
+const UPDATE_CHECK_MS = 60 * 1000
 
 /**
  * Registers the service worker and offers the new version as a toast.
@@ -26,13 +30,26 @@ export default function ServiceWorkerUpdater() {
     registeredRef.current = true
 
     let cancelled = false
-    let updateSW = null
+    let checkTimer = null
+    let checkNow = null
 
     import('virtual:pwa-register')
       .then(({ registerSW }) => {
         if (cancelled) return
-        updateSW = registerSW({
+        registerSW({
           immediate: true,
+          // The browser only looks for a new worker when the page navigates, and a tab can stay open
+          // for a whole shift. Asking once a minute is what makes the prompt arrive while somebody is
+          // still looking at the old build. Paused while the tab is hidden; the visibility change
+          // below asks immediately.
+          onRegisteredSW(_url, registration) {
+            if (!registration || cancelled) return
+            checkNow = () => {
+              if (document.visibilityState === 'visible') registration.update().catch(() => {})
+            }
+            checkTimer = window.setInterval(checkNow, UPDATE_CHECK_MS)
+            document.addEventListener('visibilitychange', checkNow)
+          },
           onNeedRefresh() {
             if (shouldDeferReload(window.location.pathname)) return
             if (notifiedRef.current) return
@@ -40,20 +57,21 @@ export default function ServiceWorkerUpdater() {
             toast.info('A new version of NAMMES Hub is ready.', {
               sticky: true,
               actionLabel: 'Reload',
-              onAction: () => updateSW?.(true),
+              // Not `updateSW`: activating the waiting worker still leaves the old shell in the
+              // precache it was installed with, and a tab has come back from that reload on the same
+              // dead build. Dropping the caches makes this the one button that has to work.
+              onAction: () => forceFreshLoad(),
             })
           },
         })
-        // A stale-build recovery has to activate the waiting worker, or the old precache serves the
-        // same dead chunk again. `true` is "skip waiting and reload" -- the user is not mid-game when
-        // this is called, because recoverFromStaleBuild defers on the live routes.
-        setServiceWorkerUpdate(() => updateSW?.(true))
       })
       // A blocked or unsupported registration is not a page error: the site works uncached.
       .catch(() => {})
 
     return () => {
       cancelled = true
+      if (checkTimer) window.clearInterval(checkTimer)
+      if (checkNow) document.removeEventListener('visibilitychange', checkNow)
     }
   }, [toast])
 
