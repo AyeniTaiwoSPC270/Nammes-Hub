@@ -8,6 +8,7 @@ import hodNotify from './_lib/handlers/hod-notify.js'
 // The named export, not the default: og.js's default is the already-built handler, so importing it and calling it
 // would fire the handler with no request.
 import { createOgHandler } from './_lib/handlers/og.js'
+import { createPagePreviewHandler } from './_lib/handlers/pagePreview.js'
 import { createNewsPreviewHandler, createNewsImageHandler } from './_lib/handlers/newsPreview.js'
 import {
   createOpportunityPreviewHandler,
@@ -43,6 +44,9 @@ const ACTIONS = {
   'calendar-ics': calendarIcs,
   'hod-notify': hodNotify,
   og: createOgHandler(),
+  // A top-level route's own card, for the crawlers `vercel.json` sends here instead of to the shell. Same
+  // twelve-slot reason, and the same one-URL-two-audiences trick as the news preview.
+  'page-preview': createPagePreviewHandler(),
   'news-preview': createNewsPreviewHandler(),
   'news-image': createNewsImageHandler(),
   // Opportunities ride along for the same twelve-slot reason as news and merch.
