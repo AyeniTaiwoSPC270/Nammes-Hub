@@ -93,6 +93,17 @@
       "destination": "/api/system?action=opportunity-preview&key=$1"
     },
     {
+      "source": "/(about|events|news|opportunities|awards|calendar|outlines|resources|timetable|quiz|merch|hod-games)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "(?i).*(?:facebookexternalhit|meta-externalagent|whatsapp|twitterbot|slackbot|linkedinbot|telegrambot|discordbot|skypeuripreview|pinterest|redditbot|vkshare|embedly|iframely|bitlybot|quora link preview).*"
+        }
+      ],
+      "destination": "/api/system?action=page-preview&page=$1"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
