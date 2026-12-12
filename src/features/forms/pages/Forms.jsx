@@ -114,7 +114,10 @@ export default function Forms() {
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((form, i) => (
                   <Reveal key={form.id} delay={Math.min(i * CARD_STAGGER, MAX_STAGGER_DELAY)}>
-                    <Link to={`/forms/${form.id}`} className="no-underline">
+                    {/* `h-full` on the link, not just the panel inside it: the link is the only child of
+                        the `Reveal`, so without it the panel's own `h-full` resolves against an auto
+                        height and a short description still ends the card early. */}
+                    <Link to={`/forms/${form.id}`} className="block h-full no-underline">
                       <div className="flex h-full flex-col justify-between gap-3 rounded-lg border border-hairline bg-surface p-6 shadow-md transition-[transform,box-shadow] duration-150 hover:-translate-y-0.5 hover:shadow-md">
                         <div className="flex flex-col gap-2">
                           <div className="flex items-center gap-2">

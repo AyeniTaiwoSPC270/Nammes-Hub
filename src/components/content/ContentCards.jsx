@@ -177,7 +177,9 @@ export function NewsCard({ item, theme, excerpt = '', showDate = !excerpt }) {
           <p className={['content-clamp text-base leading-relaxed', text.body].join(' ')}>{richTextPlain(excerpt)}</p>
         )}
         {showDate && <p className={['mt-auto text-sm', text.meta].join(' ')}>{item.date}</p>}
-        <span className={['inline-flex items-center gap-1 text-sm font-bold', text.action].join(' ')}>
+        {/* Pinned to the bottom when there is no date above it, so a filled card's action sits on the
+            same line as its neighbours' instead of floating under a short excerpt. */}
+        <span className={['inline-flex items-center gap-1 text-sm font-bold', showDate ? '' : 'mt-auto', text.action].filter(Boolean).join(' ')}>
           Read more
           <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
         </span>
