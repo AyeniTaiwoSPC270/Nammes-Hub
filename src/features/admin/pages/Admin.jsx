@@ -7,6 +7,7 @@ import { useAnalyticsFlag } from '../../../data/analytics'
 import Badge from '../../../components/ui/Badge'
 import AdminNotificationBell from '../components/AdminNotificationBell'
 import AdminSearch from '../components/AdminSearch'
+import AdminOrientationCard from '../components/AdminOrientationCard'
 import { visibleAdminSections } from '../lib/adminSections'
 
 export default function Admin() {
@@ -40,6 +41,8 @@ export default function Admin() {
           <AdminNotificationBell />
         </div>
       </div>
+
+      <AdminOrientationCard isOwner={isOwner} />
 
       <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {visibleSections.map((s) => (
