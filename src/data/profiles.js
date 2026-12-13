@@ -56,11 +56,3 @@ export function useSetEntryYearMutation(userId) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profiles', 'mine', userId] }),
   })
 }
-
-export function useCompleteOnboardingMutation(userId) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: completeOnboarding,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profiles', 'mine', userId] }),
-  })
-}

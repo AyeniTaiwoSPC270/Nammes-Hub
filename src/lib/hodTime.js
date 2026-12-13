@@ -40,13 +40,6 @@ export function formatKickoff(value, label = 'Kick-off') {
   return `${Number(parts.day)} ${monthShort(Number(parts.month))}, ${parts.hour}:${parts.minute}`
 }
 
-/** '10:00', for a row that already shows its date. */
-export function formatKickoffTime(value) {
-  if (!value) return 'TBC'
-  const parts = partsInLagos(value)
-  return parts ? `${parts.hour}:${parts.minute}` : 'TBC'
-}
-
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 function monthShort(index) {
@@ -101,20 +94,6 @@ export function formatEditionDates(startsOn, endsOn) {
   if (start === end) return `${label(start)} ${year(start)}`
   const sameYear = year(start) === year(end)
   return `${label(start)}${sameYear ? '' : ` ${year(start)}`} – ${label(end)} ${year(end)}`
-}
-
-/** A sidebar date: 'Fri 5 Dec'. */
-export function formatLongDay(value) {
-  if (!value) return 'Date TBC'
-  const parts = partsInLagos(value)
-  if (!parts) return 'Date TBC'
-  const weekday = new Intl.DateTimeFormat('en-GB', { timeZone: LAGOS, weekday: 'short' }).format(new Date(value))
-  return `${weekday} ${Number(parts.day)} ${monthShort(Number(parts.month))}`
-}
-
-export function isToday(value, now = new Date()) {
-  const key = lagosDayKey(value)
-  return Boolean(key && key === lagosDayKey(now))
 }
 
 /** A day's fixtures, or today's when no kick-off exists yet. */

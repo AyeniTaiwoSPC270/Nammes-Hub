@@ -4,10 +4,9 @@
 
 import { applyResults, describeFormat } from '../../api/_lib/hodFormat.js'
 import { isBallotOpen } from '../../api/_lib/hodFan.js'
-import { formatScore, matchRules, presetFor } from '../../api/_lib/hodPresets.js'
+import { matchRules, presetFor } from '../../api/_lib/hodPresets.js'
 import { LEVELS, overallTable, teamLabel } from '../../api/_lib/hodStandings.js'
 import { boardSeason } from '../../api/_lib/hodBoardGames.js'
-import { formatKickoff } from './hodTime'
 
 export const STAGE_LABELS = {
   group: 'Group',
@@ -161,18 +160,4 @@ export function openBallotMatchIds(ballots = [], matches = [], now = Date.now())
       .filter((ballot) => finalIds.has(ballot.match_id) && isBallotOpen(ballot, now))
       .map((ballot) => ballot.match_id),
   )
-}
-
-/** A match as one line of text, for a share card and a screen reader. */
-export function matchScoreLine(match) {
-  if (!match || match.home_score == null) return 'Score to follow'
-  const pens = match.home_pens != null && match.away_pens != null
-    ? ` (${match.home_pens}–${match.away_pens} pens)`
-    : ''
-  // Chess is 3.5-1.5, so the scoreline goes through the one formatter rather than printing the raw number.
-  return `${formatScore(match.home_score)} – ${formatScore(match.away_score)}${pens}`
-}
-
-export function matchKickoffLine(match) {
-  return match?.starts_at ? formatKickoff(match.starts_at) : 'Kick-off TBC'
 }

@@ -21,10 +21,6 @@ export async function fetchAllAdmins() {
   return data
 }
 
-export function useAllAdminsQuery() {
-  return useQuery({ queryKey: ['admins', 'all'], queryFn: fetchAllAdmins })
-}
-
 export async function assignAdmin(userId) {
   const { error } = await supabase.from('admins').insert({ user_id: userId })
   if (error) throw error

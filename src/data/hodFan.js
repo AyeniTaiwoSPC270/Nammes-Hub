@@ -5,7 +5,7 @@
 // account, so there is nothing to sign in to and nothing to clear up after the tournament; a phone
 // that clears its browser is simply a new voter. Writes go through `/api/submit-public` (Turnstile +
 // service role), never straight to these tables, which is why the browser only ever reads aggregates.
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabaseClient'
 import { submitPublic } from './publicSubmit'
 import { normaliseWriteIn } from '../../api/_lib/hodFan.js'
@@ -355,14 +355,6 @@ export function useFansAdminQuery(editionId) {
     queryKey: [...HOD_FAN_QUERY_KEY, 'admin', editionId ?? 'none'],
     queryFn: () => fetchFansAdmin(editionId),
     enabled: Boolean(editionId),
-  })
-}
-
-export function useFanMutation(mutationFn) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: HOD_FAN_QUERY_KEY }),
   })
 }
 

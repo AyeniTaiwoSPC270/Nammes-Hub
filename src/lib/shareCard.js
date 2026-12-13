@@ -40,24 +40,6 @@ export function saveCardBlob(blob, filename) {
 
 // ---- Links, which reach a phone in a way a PNG does not ----
 
-// The page a crawler should describe. Kept separate from the URL people actually tap, because that one carries the
-// join code and must stay out of anything a preview service will fetch or cache.
-// The page a person taps. The QR uses this: it is opened in the room, where a preview card is irrelevant.
-export function joinUrl(code) {
-  return `${window.location.origin}/play?code=${encodeURIComponent(code)}`
-}
-
-// What a host actually pastes into a group. It carries the same destination but goes through the Open Graph endpoint,
-// because a preview service reads the link that was pasted and /play alone can only ever answer with the site's generic
-// tags. The endpoint serves the card to a crawler and redirects a browser to the join page, so one URL does both.
-export function shareJoinUrl(code) {
-  return `${window.location.origin}/api/og?type=join&code=${encodeURIComponent(code)}`
-}
-
-export function shareResultsUrl(sessionId) {
-  return `${window.location.origin}/api/og?type=result&session=${encodeURIComponent(sessionId)}`
-}
-
 export function whatsappUrl(text) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`
 }

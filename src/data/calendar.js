@@ -186,22 +186,6 @@ export async function deleteCalendarLook(id) {
   assertSaved(data, 'saved designs')
 }
 
-export function useSaveCalendarEntryMutation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: saveCalendarEntry,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['academic_calendar'] }),
-  })
-}
-
-export function useDeleteCalendarEntryMutation() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: deleteCalendarEntry,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['academic_calendar'] }),
-  })
-}
-
 export function useUpdateCalendarSettingsMutation() {
   const queryClient = useQueryClient()
   return useMutation({
