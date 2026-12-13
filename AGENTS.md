@@ -10,7 +10,10 @@ npm run dev      # vite dev server
 npm run build    # production build
 npm run lint     # oxlint (warnings are tolerated, errors are not; exit 0 required)
 npm test         # vitest run (single pass, no watch)
+npm run e2e      # Playwright smoke suite against a fresh build (see below)
 ```
+
+The smoke suite lives in `e2e/smoke.spec.js` (config: `playwright.config.js`). It is five journeys against `vite preview`, hermetic by design: placeholder Supabase keys, every non-localhost request refused, `/api/**` answered with a 404. That is why the home test asserts the app shell and not the hero (the hero text is database content), and why the CGPA test proves the sign-in gate rather than adding a course. Vitest excludes `e2e/` (its `*.spec.js` would match the default include). A cold run builds first, so allow a few minutes locally; the first time needs `npx playwright install chromium`. CI runs it as the `e2e` job and uploads traces on failure.
 
 There is no separate typecheck step and no separate `vitest.config` — Vitest runs on defaults.
 TypeScript is **not** used; the project is plain JSX. Never claim a typecheck passed.

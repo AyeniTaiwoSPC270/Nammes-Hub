@@ -29,6 +29,27 @@ jobs:
       # The budget is a gate, not a report: a dependency that quietly lands in the entry chunk fails the build here
       # rather than being discovered on a student's phone. See docs/perf/bundle-baseline-2026-12.md.
       - run: npm run size
+  # Five smoke journeys against `vite preview`, the real build artifact. Hermetic: the placeholder keys in
+  # playwright.config.js point at nothing and every non-localhost request is refused, so no secret and no live project
+  # is involved. A separate job from `test` so a flaky browser run never hides a unit-test result.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
   pr-title:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
