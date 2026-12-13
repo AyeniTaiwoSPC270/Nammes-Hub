@@ -40,3 +40,43 @@ Each of those should lower `BASELINE` in the same commit.
 `npm test` — the ratchet passes at 146. `npm run lint`, `npm run build` unchanged.
 
 **Not done:** the devtools payload comparison in the plan's Task 5, because no endpoint changed shape.
+
+## Follow-up, 2026-12-13: why the narrowing did not go ahead
+
+The next burn-down target was `fetchTable()` and its callers. Before changing anything I checked what narrowing would
+buy, and the answer was close to nothing. Recorded here so nobody repeats the check.
+
+**The seven public list tables** (`events`, `excos`, `news`, `opportunities`, `outlines`, `resources`, `timetables`) were
+compared column by column against the code. Every column has at least one reader. The only column no public screen
+reads is the admin-only `email_members` flag (a boolean per row on `events`, `news` and `opportunities`), and the same
+query feeds the admin editor, so even that is read somewhere.
+
+**The weight is in columns the detail pages need.** `news.body` and the `video_*` fields, `outlines.topics`, `texts` and
+`description`, and `events.description` are the wide ones. They are read by the *detail* screens, but each table has one
+shared hook, so the list screen fetches them too. Narrowing the list therefore means a list/detail split: a second query
+per table, a detail fetch by id or slug, and a change to every route that links between them. That is a feature-sized
+change with a real chance of a blank card, not a column list.
+
+**The server handlers** account for most of the other unbounded `select('*')` sites, and nearly all of those are in the
+live-quiz path (`quiz-state`, `quiz-battle`, `quiz-cbt`, `quizSessionQuestions`). They read over the server's own network
+to the database and the handler builds the response, so they are not a client payload. They are, however, exactly where
+a missing column would break a game for a whole room, and CI cannot play one.
+
+**No measurement was possible.** The staging project has almost no rows (one event, twelve timetable rows), and
+production was deliberately not queried. So there is no evidence that any list is heavy enough to justify the split.
+
+### Recommendation
+
+Treat 4.2 as **closed at the ratchet** for now, like the closed items in 4.1: `queryColumns.test.js` still stops the
+count rising, and the audit explains why it is not forced to zero. Reopen it only on evidence. The cheapest evidence is
+one read-only query the owner can run in the production SQL editor:
+
+```sql
+select 'outlines' t, count(*) n, pg_size_pretty(sum(pg_column_size(o.*))) total, pg_size_pretty(sum(pg_column_size(o.topics) + pg_column_size(o.texts) + pg_column_size(o.description))) wide from outlines o
+union all select 'news', count(*), pg_size_pretty(sum(pg_column_size(n.*))), pg_size_pretty(sum(pg_column_size(n.body))) from news n
+union all select 'events', count(*), pg_size_pretty(sum(pg_column_size(e.*))), pg_size_pretty(sum(pg_column_size(e.description))) from events e;
+```
+
+If `total` is under about 100 KB for each table (before gzip, which typically takes a further 70% off), there is nothing
+to fix. If `outlines` or `news` is well past that, the list/detail split for that one table is the work, done as its own
+plan with a screen-by-screen check.
