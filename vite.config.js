@@ -100,6 +100,7 @@ export default defineConfig({
     // `.claude/worktrees/*` are full checkouts of this repo. A stale one contributes its own tests, which resolve
     // paths against this tree and fail on migrations that only exist on one side -- see the design note in
     // docs/superpowers/specs/2026-10-17-test-isolation-design.md.
-    exclude: [...configDefaults.exclude, '**/.claude/**'],
+    // `e2e/` is Playwright's: its `*.spec.js` files match vitest's default include and would fail to import.
+    exclude: [...configDefaults.exclude, '**/.claude/**', 'e2e/**'],
   },
 })
