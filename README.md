@@ -77,7 +77,7 @@ The live database was created before migrations were tracked, so it is rebuilt i
 1. Run `supabase/history/01…04` in order in the Supabase SQL editor.
 2. Run every file in `supabase/migrations/` in name order.
 
-Restore steps and first-admin setup are in [`supabase/history/README.md`](supabase/history/README.md) and [ADMIN.md](ADMIN.md#adding-a-second-admin).
+Restore steps and first-admin setup are in [`supabase/history/README.md`](supabase/history/README.md) and [ADMIN.md](ADMIN.md#creating-the-first-owner).
 
 ## Scripts
 
