@@ -23,6 +23,7 @@
     "a11y:audit": "node scripts/a11y-audit.mjs",
     "e2e": "playwright test",
     "rate-limit:drill": "node scripts/rate-limit-drill.mjs",
+    "quiz:load": "node scripts/quiz-load-drill.mjs",
     "prepare": "husky"
   },
   "dependencies": {
