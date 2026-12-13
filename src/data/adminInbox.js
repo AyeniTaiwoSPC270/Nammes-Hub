@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabaseClient'
-import { INBOX_CATEGORIES, normaliseInbox, validateAnnouncement } from '../lib/adminInbox'
+import { INBOX_CATEGORIES, normaliseInbox, validateAnnouncement } from '../features/admin/lib/adminInbox'
 
 export const ADMIN_INBOX_KEY = ['admin', 'inbox']
 

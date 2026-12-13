@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import AdminResourceManager from '../../../components/admin/AdminResourceManager'
+import AdminResourceManager from '../../admin/components/AdminResourceManager'
 import Breadcrumbs from '../../../components/Breadcrumbs'
-import { CALENDAR_TABS, normalizeCalendarTab } from '../../../lib/adminCalendarTabs'
+import { CALENDAR_TABS, normalizeCalendarTab } from '../../admin/lib/adminCalendarTabs'
 import { academicCalendarConfig } from '../lib/academicCalendarConfig'
 
 // Split by tab rather than imported together: the design studio pulls the whole control

@@ -1,6 +1,6 @@
 import { supabaseAdmin } from './supabaseAdminClient.mjs'
 import { outlines } from '../src/data/outlines.js'
-import { slugify } from '../src/lib/adminFields.js'
+import { slugify } from '../src/features/admin/lib/adminFields.js'
 
 const rows = []
 for (const [level, semesters] of Object.entries(outlines)) {

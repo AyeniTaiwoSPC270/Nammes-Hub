@@ -1,4 +1,4 @@
-import AdminResourceManager from '../../../components/admin/AdminResourceManager'
+import AdminResourceManager from '../../admin/components/AdminResourceManager'
 import { outlinesAdminConfig } from '../lib/outlinesAdminConfig'
 
 export default function AdminOutlines() {

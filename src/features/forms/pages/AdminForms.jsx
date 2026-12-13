@@ -15,7 +15,7 @@ import Badge from '../../../components/ui/Badge'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { SkeletonTable } from '../../../components/ui/Skeleton'
-import ShareFormModal from '../../../components/admin/ShareFormModal'
+import ShareFormModal from '../../admin/components/ShareFormModal'
 import { useToast } from '../../../lib/ToastContext'
 
 function assertRowsChanged(rows) {

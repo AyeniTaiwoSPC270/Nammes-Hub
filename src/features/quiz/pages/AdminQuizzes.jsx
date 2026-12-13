@@ -18,7 +18,7 @@ import {
 import { questionsToCsv } from '../../../data/quizCsv'
 import { downloadTextFile, fileSlug } from '../../../lib/downloadFile'
 import Breadcrumbs from '../../../components/Breadcrumbs'
-import HostQuizModal from '../../../components/admin/HostQuizModal'
+import HostQuizModal from '../../admin/components/HostQuizModal'
 import QuizImportModal from '../components/admin/quizLibrary/QuizImportModal'
 import Button from '../../../components/ui/Button'
 import Badge from '../../../components/ui/Badge'

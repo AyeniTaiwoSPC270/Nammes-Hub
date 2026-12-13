@@ -82,7 +82,7 @@ describe('every editable page has a banner row a rebuild would seed', () => {
   it('the admin editor\'s page list matches the insert statements', () => {
     // Update-only is the right save path, so the row is the only thing that makes a page editable. Every key the
     // editor offers must therefore come from tracked SQL; one that does not fails silently in production.
-    const source = readFileSync('src/pages/admin/AdminPageBanners.jsx', 'utf8').replace(/\r\n/g, '\n')
+    const source = readFileSync('src/features/admin/pages/AdminPageBanners.jsx', 'utf8').replace(/\r\n/g, '\n')
     const pages = [...(source.match(/const PAGES = \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/\{\s*key:\s*'([^']+)'/g)].map((m) => m[1])
     expect(pages.length, 'the PAGES array could not be read').toBeGreaterThan(0)
 
@@ -95,7 +95,7 @@ describe('every editable page has a banner row a rebuild would seed', () => {
   it('every banner key a page reads is one the editor can edit', () => {
     // The reverse direction: a page can read a key the editor never lists, as /follow did, and then its copy
     // is the JSX fallback forever with no way to change it. The admin list is the only editing surface.
-    const source = readFileSync('src/pages/admin/AdminPageBanners.jsx', 'utf8').replace(/\r\n/g, '\n')
+    const source = readFileSync('src/features/admin/pages/AdminPageBanners.jsx', 'utf8').replace(/\r\n/g, '\n')
     const pages = [...(source.match(/const PAGES = \[([\s\S]*?)\]/)?.[1] ?? '').matchAll(/\{\s*key:\s*'([^']+)'/g)].map((m) => m[1])
 
     const files = readdirSync('src', { recursive: true }).filter((f) => String(f).endsWith('.jsx'))
@@ -112,7 +112,7 @@ describe('every editable page has a banner row a rebuild would seed', () => {
 describe('every outlines column the app reads has DDL', () => {
   it('the two name columns are created by tracked SQL', () => {
     // These are read by src/lib/outlinePdf.js, src/pages/outlines/OutlineDetail.jsx and
-    // src/pages/admin/config/outlinesAdminConfig.js but were added through the dashboard, so a rebuild produced a
+    // src/features/admin/pages/config/outlinesAdminConfig.js but were added through the dashboard, so a rebuild produced a
     // table the editor writes to and PostgREST rejects. The list is explicit rather than scanned out of the JSX: an
     // incidental property would fail a scan without being a column.
     for (const column of ['past_questions_name', 'lecturer_notes_name']) {

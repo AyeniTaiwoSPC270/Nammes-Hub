@@ -7,7 +7,7 @@ back. This file records where it is used and, just as importantly, where it was 
 
 | Action | Where | Why it is safe |
 |---|---|---|
-| Delete a saved calendar design (not the live one) | `src/pages/admin/AdminCalendarDesign.jsx` | `calendar_looks` is an upsert by id, so `saveCalendarLook(look)` recreates the exact row. Deleting the **live** design keeps its typed confirm, because restoring it also has to repoint `calendar_settings.active_look_id` — two writes that must not be offered as a casual undo. |
+| Delete a saved calendar design (not the live one) | `src/features/calendar/pages/AdminCalendarDesign.jsx` | `calendar_looks` is an upsert by id, so `saveCalendarLook(look)` recreates the exact row. Deleting the **live** design keeps its typed confirm, because restoring it also has to repoint `calendar_settings.active_look_id` — two writes that must not be offered as a casual undo. |
 
 ## Surveyed and not adopted
 
