@@ -22,12 +22,12 @@ import Button from '../../../components/ui/Button'
 import FormField from '../../../components/ui/FormField'
 import { SkeletonText } from '../../../components/ui/Skeleton'
 import ErrorState from '../../../components/ui/ErrorState'
-import QuestionCard from '../../../components/admin/quizEditor/QuestionCard'
-import TeamSettings from '../../../components/admin/quizEditor/TeamSettings'
-import BankSettings, { NEW_BANK_SETTINGS, bankSettingsFromRow, saveBankSettings } from '../../../components/admin/quizEditor/BankSettings'
+import QuestionCard from '../components/admin/quizEditor/QuestionCard'
+import TeamSettings from '../components/admin/quizEditor/TeamSettings'
+import BankSettings, { NEW_BANK_SETTINGS, bankSettingsFromRow, saveBankSettings } from '../components/admin/quizEditor/BankSettings'
 import { DEFAULT_TEAM_SETTINGS } from '../../../data/quizTeams'
-import QuizImportModal from '../../../components/admin/quizLibrary/QuizImportModal'
-import QuestionBankModal from '../../../components/admin/quizLibrary/QuestionBankModal'
+import QuizImportModal from '../components/admin/quizLibrary/QuizImportModal'
+import QuestionBankModal from '../components/admin/quizLibrary/QuestionBankModal'
 
 // New quizzes start with the fun extras on; an existing quiz keeps whatever it had (older quizzes have them off).
 // `late_join` is the exception: it defaults on everywhere, because closing the doors at the first question is the

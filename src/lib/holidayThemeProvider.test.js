@@ -180,7 +180,7 @@ describe('studio save hygiene', () => {
 
 describe('quiz studio wiring', () => {
   it('SavedLooks copies a holiday look\'s picture into the quiz BEFORE sanitising it', () => {
-    const saved = source('src/components/admin/quizStudio/SavedLooks.jsx')
+    const saved = source('src/features/quiz/components/admin/quizStudio/SavedLooks.jsx')
     const copy = saved.indexOf('applyHolidayLook')
     const sanitise = saved.indexOf('sanitizeTheme(look.design, { quizId })')
     expect(copy).toBeGreaterThan(-1)

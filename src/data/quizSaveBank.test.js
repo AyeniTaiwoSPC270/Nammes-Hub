@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { saveQuiz } from './quiz'
-import { saveBankSettings } from '../components/admin/quizEditor/BankSettings'
+import { saveBankSettings } from '../features/quiz/components/admin/quizEditor/BankSettings'
 import { blankQuestion } from './quizQuestions'
 
 // The question bank settings have to survive the trip from the editor's form all the way into the quizzes row. That trip

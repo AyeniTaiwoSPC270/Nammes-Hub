@@ -1,6 +1,6 @@
 // The control set for the Events and News Design Studio.
 //
-// Built from the shared primitives in ../admin/forms/DesignControls.jsx, on the same contract
+// Built from the shared primitives in ../../features/forms/components/admin/DesignControls.jsx, on the same contract
 // CalendarDesignControls uses: the panel holds the RAW draft and calls `onChange` with a whole new draft.
 // Nothing here reads the theme's own defaults -- the studio cleans the draft for display and this panel
 // draws from the unsanitised values, so a control can never be showing a fallback while the preview is
@@ -19,7 +19,7 @@ import {
   COLUMN_RANGE,
 } from '../../../api/_lib/contentTheme.js'
 import { defaultTheme } from '../../../api/_lib/contentTheme.js'
-import { ControlSection, Segmented, Slider, ToggleIcon } from '../admin/forms/DesignControls'
+import { ControlSection, Segmented, Slider, ToggleIcon } from '../../features/forms/components/admin/DesignControls'
 
 const options = (list, labels = {}) => list.map((value) => ({ value, label: labels[value] ?? value }))
 

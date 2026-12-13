@@ -8,7 +8,7 @@ import { join } from 'node:path'
 // render test cannot catch it because jsdom does no compositing, so the wiring is checked in the source instead.
 
 const BACKDROP = 'src/features/quiz/components/QuizParts.jsx'
-const PREVIEW = 'src/components/admin/quizStudio/StudioPreview.jsx'
+const PREVIEW = 'src/features/quiz/components/admin/quizStudio/StudioPreview.jsx'
 
 function listFiles(dir) {
   return readdirSync(dir).flatMap((name) => {

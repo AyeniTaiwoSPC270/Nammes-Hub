@@ -25,7 +25,7 @@ dependency cache is stale, not a code bug. Fix with
 |---|---|
 | `src/features/<domain>` | A domain that has been through the 6.2 migration: its pages, components and lib in one folder. **Quiz, cbt, awards, outlines, forms and calendar, so far** (`src/features/<domain>/{pages,components,lib}`); `admin-misc` is the one left. There is no barrel: re-exporting a domain's pages from one module would collapse their chunks and undo `lazyRetry`. |
 | `src/pages` | Route components that have not been migrated yet (`admin/` subfolder is the admin area, and `admin/config/` holds the `AdminResourceManager` configs). `AdminRoute`, `FeatureGate` and the other shared pieces stay in `src/components`. |
-| `src/components` | Shared UI, grouped by feature. `ui/` holds primitives (Button, FormField, ErrorState…). A domain's own components live in its feature folder; only the cross-domain admin pieces (`admin/quiz*`, `admin/forms`, `admin/awards`) and the shared surfaces stay here. |
+| `src/components` | Shared UI, grouped by feature. `ui/` holds primitives (Button, FormField, ErrorState…). A domain's own components live in its feature folder; only the cross-domain admin pieces (`admin/` fields, layout, `analytics/`, `email/`) and the shared surfaces stay here. A domain's admin-side components sit under its `components/admin/` (`features/quiz/components/admin/{quizEditor,quizLibrary,quizStudio}`, `features/forms/components/admin`, `features/cbt/components/admin`, `features/awards/components/admin`). |
 | `src/lib` | Framework-free helpers and hooks (`supabaseClient.js`, `useCountUp`…). |
 | `src/data` | Supabase reads/writes and react-query hooks (`quiz.js`, `admins.js`…). |
 | `api/_lib/handlers` | Vercel serverless request handlers, one per action. |

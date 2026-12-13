@@ -20,7 +20,7 @@ import FormField from '../../../components/ui/FormField'
 import Badge from '../../../components/ui/Badge'
 import { PageSkeleton } from '../../../components/ui/RouteSkeletons'
 import ErrorState from '../../../components/ui/ErrorState'
-import CategoryEditorCard from '../../../components/admin/awards/CategoryEditorCard'
+import CategoryEditorCard from '../components/admin/CategoryEditorCard'
 
 function newCategory() {
   return { id: crypto.randomUUID(), title: '', description: '' }
