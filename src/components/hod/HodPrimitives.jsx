@@ -75,12 +75,3 @@ export function BackLink({ to, children }) {
     </Link>
   )
 }
-
-/** A level's colour never encodes its standing: the level number already does. Flat, one style. */
-export function ScoreCell({ children, className = '' }) {
-  return (
-    <span className={['font-display text-xl font-bold tabular-nums text-ink-900', className].join(' ')}>
-      {children}
-    </span>
-  )
-}

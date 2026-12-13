@@ -568,17 +568,6 @@ export async function deleteQuizSession(sessionId) {
   if (!data || data.length === 0) throw new Error('No changes were saved — your account may not have admin access to make this change.')
 }
 
-export async function fetchQuizSessions(quizId) {
-  const { data, error } = await supabase
-    .from('quiz_sessions')
-    .select('id, join_code, state, created_at, finished_at')
-    .eq('quiz_id', quizId)
-    .order('created_at', { ascending: false })
-    .limit(20)
-  if (error) throw error
-  return data
-}
-
 // Applying a look is not one of these: it only fills the studio's draft, and the draft is saved onto the quiz by
 // saveQuizTheme when the admin presses Save. So neither mutation invalidates ['quizzes'] -- a look exists independently
 // of every quiz, and invalidating here would refetch the whole quiz list on every save-as.

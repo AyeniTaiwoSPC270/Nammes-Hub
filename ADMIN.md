@@ -363,6 +363,15 @@ submit) on the live site, and read the runbooks `docs/runbooks/cbt-degraded.md` 
 During the window: use the runbook's **Confirm in 2 minutes** section before changing anything. If a
 question is academic (extra time, missed window), the exam officer decides; the admin only reports facts.
 
+## Dead-code check
+
+- **Quarterly: run `npx knip`.** It lists files and exports nothing imports, and dependencies nothing uses. Compare with
+  `docs/perf/knip-report-2026-12.md`, which records what was removed, what was kept on purpose, and the known false
+  positives (`psql`, the `.css` hint). Anything new goes into a cleanup PR; remove it in one reviewed commit, not drift by drift.
+- **Before deleting a file knip flags, search for its name as a string.** Tests such as `supabase/migrations.test.js` read
+  source files by path, and that is not an import knip can follow.
+- `src/components/ui/Modal.jsx` is unconsumed on purpose (`docs/design/DEPRECATED.md`); knip will keep flagging it.
+
 ## If the admin forms don't cover something
 
 The Supabase dashboard's **Table Editor** can view and edit any row directly, in any

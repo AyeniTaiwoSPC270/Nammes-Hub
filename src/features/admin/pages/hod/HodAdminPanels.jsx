@@ -1,5 +1,3 @@
-import EmptyState from '../../../../components/ui/EmptyState'
-
 export function Panel({ title, description, actions, children, className = '' }) {
   return (
     <section className={['rounded-lg border border-hairline bg-surface p-5 shadow-md', className].join(' ')}>
@@ -59,10 +57,6 @@ export function SportPicker({ sports, value, onChange, label = 'Sport' }) {
       </select>
     </label>
   )
-}
-
-export function AdminEmpty({ title, description, icon = 'trophy' }) {
-  return <EmptyState icon={icon} title={title} description={description} />
 }
 
 /** A small yes/no toggle that reads as a choice, not a checkbox lost in a form. */

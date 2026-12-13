@@ -24,11 +24,6 @@ export function useFeedbackFlagQuery() {
   })
 }
 
-export function useFeedbackFlag() {
-  const { data } = useFeedbackFlagQuery()
-  return data ?? true
-}
-
 // Every reason is a single lowercase word, so capitalising it is the whole label. The list itself
 // is the server's (api/_lib/publicSubmission.js), which is what keeps this honest.
 export const feedbackCategoryLabel = (code) => (code ? `${code.charAt(0).toUpperCase()}${code.slice(1)}` : '—')

@@ -4,8 +4,6 @@
 // No supabase client and no `window` at import time: this module is imported by components that run
 // during render on both the public pages and the admin screens.
 
-export const VIDEO_KINDS = ['file', 'youtube']
-
 // Labelled rather than raw enum values in the form: 'auto'/'tap' mean nothing in a dropdown.
 export const PREVIEW_STYLES = [
   { value: 'auto', label: 'Autoplay as the card scrolls in' },

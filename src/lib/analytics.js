@@ -28,10 +28,6 @@ export function rangeDays(key) {
   return RANGE_OPTIONS.find((o) => o.key === key)?.days ?? 30
 }
 
-export function rangeKey(days) {
-  return RANGE_OPTIONS.find((o) => o.days === Number(days))?.key ?? DEFAULT_RANGE
-}
-
 // A day key that is a real calendar date, not merely the right shape. `2026-02-31` matches
 // /\d{4}-\d{2}-\d{2}/ and is a day nobody can look at, so it is refused here rather than handed to a
 // query that returns seven empty charts. Built from its own parts, never `new Date('2026-02-31')` --

@@ -25,9 +25,3 @@ export const SCORING_EVENT_KINDS = ['goal', 'own_goal', 'penalty', 'point', 'set
 export function isScoringEvent(kind) {
   return SCORING_EVENT_KINDS.includes(kind)
 }
-
-/** 'Goal · 34' — the minute is optional, because a note added after the fact has no clock. */
-export function eventTitle(event) {
-  const label = eventKind(event?.kind).label
-  return event?.minute == null ? label : `${label} · ${event.minute}'`
-}
