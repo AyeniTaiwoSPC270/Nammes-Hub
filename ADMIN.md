@@ -1,40 +1,161 @@
 # Admin Guide (NAMMES Hub)
 
-Quick reference for maintaining the site without touching code.
+> **Status: draft for owner review.** Everything in "Start here" was written from the code (the section list in
+> `src/features/admin/lib/adminSections.js`, the screens' labels, and the database and API access rules), not from a
+> walk-through. It has **not** yet been followed click by click on staging with a real admin account, so there is no
+> "last verified" date. The first incoming exec should do that walk-through (step 1 of `docs/admin/handover.md`),
+> fix whatever has drifted, and put the date here. Docs rot faster than code.
 
-## Where the admin area is
+Two halves. **Start here** is for the executive running the Hub week to week: click-paths, no code. Everything
+after the line "Engineering appendix" is for whoever maintains the code and the infrastructure.
 
-Sign in at `/login`, then click **Admin** in the navbar (it only shows up once you're
-signed in). That takes you to `/admin`, which links out to seven sections:
+## Start here
 
-- **News** — the department news cards shown on the homepage and `/news`.
-- **Opportunities** — the deadline-sorted table on `/opportunities`.
-- **Events** — entries on the `/events` page. Each row also has a **Gallery** icon
-  that opens a page for uploading and removing that event's photo gallery (separate
-  from the single cover photo shown on the events list).
-- **Resources** — drive links / files on `/resources`.
-- **Excos** — the "Meet the Excos" grid on the homepage (name, role, photo, order).
-- **Outlines** — course outline entries on `/outlines`.
-- **Submissions** — student-contributed past questions/notes waiting for approval
-  before they show up on a course's outline page.
-- **Awards** — run a department award season end-to-end: create categories, advance
-  the season through nominating → curating → voting → closed → revealed, curate raw
-  nominations into a shortlist per category (with optional nominee photos), and view
-  vote tallies. Only students with a department matric number (`240406XXX`) on their
-  account can nominate or vote — this is enforced automatically, not something you
-  configure per season.
+### 1. What the Hub is
 
-Each section is add / edit / delete — no code involved. Use "← Back to Admin" at the
-top of any section to return to the section list.
+The NAMMES Hub is the department's student site: news, events, course outlines, resources, timetables, CBT practice,
+live quizzes, awards, merch and the HOD Games. You run it from **Admin** in the navbar (it appears once you are
+signed in and have been made an admin). There is no admin tour video yet. The `video/` project in the repository is
+the 60-second launch video, not a walk-through of this area.
 
-## Adding a second admin
+### 2. Roles: admin and owner
 
-1. Have the new admin sign up for a normal account on the site first (`/signup`).
-2. Go to the Supabase dashboard for this project → **SQL Editor**.
-3. Run `select id, email from auth.users;` to find their account's `id`.
-4. Run `insert into admins (user_id) values ('<that-id>');` using the id from step 3.
+There are exactly two roles, and the difference matters because some actions cannot be undone.
 
-They can now sign in and see the Admin link like any other admin.
+| You want to… | Admin | Owner |
+|---|:-:|:-:|
+| Add and edit content (outlines, resources, opportunities, excos, timetables, forms, quizzes, CBT banks, merch, HOD Games) | Yes | Yes |
+| Add or edit **News**, **Events** and **Calendar** entries | Goes to the owner's **Reviews** queue first | Applies directly |
+| Approve or reject changes in **Reviews** | No | Yes |
+| **Delete** news, events, award seasons, categories or nominees | No | Yes |
+| **Send a broadcast** email to every opted-in member | No | Yes (it cannot be recalled) |
+| Read and delete **Messages** from the contact form | Read | Read and delete |
+| Add or remove admins, disable an admin, delete or anonymise an account, **transfer ownership** (Users) | No | Yes |
+| Open **System** (activity, server errors, app errors, email queue) and flip **Switches** | No | Yes |
+| Use **Holiday Themes** | No | Yes |
+| Turn on two-factor login for yourself (**Security**) | Yes | Yes |
+
+Two-factor login: once the owner switches on `require_admin_mfa`, every admin must pass the code step before the admin
+area opens. Turn it on for your own account on **Security** as soon as you are made an admin.
+
+### 3. Everyday tasks
+
+Open **Admin** (`/admin`); each tile is called **Manage <name>**. The search box at the top of the page finds a section or
+a task by keyword, and the bell shows anything waiting for you.
+
+**Publishing**
+1. **Post news** — Manage News, add an entry (title, category, body, optional image or video). As an admin it waits in
+   **Reviews** until the owner approves; as the owner it is live straight away.
+2. **Publish an event** — Manage Events, add an entry. Same review rule. The **Gallery** icon on a row uploads that
+   event's photos, separate from its single cover photo.
+3. **Update the academic calendar** — Manage Calendar. You can paste a whole timetable in and review it before it saves.
+   Changes to calendar entries go through Reviews like news.
+4. **Edit the homepage hero or the president's welcome** — Manage Home Page.
+5. **Change the footer and social links** — Manage Site Links. **Change a page's title, subtitle or banner image** —
+   Manage Page Banners.
+6. **Update the excos** — Manage Excos (name, role, photo, order, email, phone).
+7. **Add a resource, opportunity or timetable** — Manage Resources, Opportunities or Timetable.
+8. **Edit a course outline** — Manage Outlines. **Approve student contributions** — Manage Submissions; the tile shows
+   how many are pending, and nothing a student sends is public until you approve it.
+9. **Edit the downloadable handbook** — Manage Handbook edits the text and rebuilds the PDF.
+
+**Running things**
+10. **Run a form (RSVP, survey, application)** — Manage Forms: build it, share the link, read the **Responses** tabs.
+11. **Run an award season** — Manage Awards. The season moves through *nominating → curating → voting → closed →
+    revealed*. Curate the raw nominations into a shortlist before voting opens, and **do not reveal early**: a
+    revealed award cannot be un-revealed.
+12. **Host a live quiz** — Manage Live Quiz, build the quiz, then host it on the projector. Players join at `/play` with
+    the code. **Add CBT practice questions** — Manage CBT Exams.
+13. **Run the inter-level games** — Manage HOD Games. **Run a merch drop** — Manage Merch (see the Merch section below).
+14. **Send a broadcast** (owner only) — Manage Broadcasts. Write it under **Content**, check **Look**, use **Drafts**
+    to save work and **History** to see what went out. Send a test to yourself first. Email is capped by a monthly
+    quota; see Cost and quotas below.
+15. **Edit what a broadcast email looks like** — Manage Email Templates edits raw HTML. Change it only if you can read
+    HTML; a broken template breaks every broadcast that uses it.
+16. **Read messages from the contact form** — Manage Messages.
+
+**People and safety**
+17. **Add an admin** (owner only) — the person signs up at `/signup` first, then **Manage Users**, find them and make
+    them an admin. (The old SQL steps are no longer needed.) Remove an admin or disable an account from the same page.
+18. **Hand the owner role to someone else** (owner only) — Manage Users has **transfer ownership**. Do this *with* the
+    person present, as part of `docs/admin/handover.md`.
+19. **Turn a feature off in a hurry** (owner only) — Manage System → **Switches**. See "Emergency" below.
+20. **See what changed and who did it** (owner only) — Manage System → **Activity**. Server and app errors are on the
+    neighbouring tabs; the **Email queue** shows what is waiting and what gave up after retries.
+21. **Dress the site for a season** (owner only) — Manage Holiday Themes.
+22. **Look at traffic** — Manage Analytics.
+
+**Checks**
+23. **Is the site healthy?** Open `/api/health` in a browser. It answers with a short status; if it is not
+    clearly healthy, or does not load at all, go to Emergency.
+24. **Alerts** arrive by Telegram. If you did not expect one, read the runbook it names before changing anything.
+25. **Fix a student's matric number** — see the section of that name below; it is the one task that still needs the
+    Supabase dashboard.
+
+### 4. Emergency
+
+**When in doubt, stop the feature that is hurting, then call the owner.** Do not fix forward under pressure.
+
+1. **Switch it off.** The owner opens Manage System → **Switches**. Real switches today: `voting`, `nominations`,
+   `uploads`, `broadcasts`, `public_forms`, `news_video`, `calendar`, `holidays`, `analytics`, `require_admin_mfa`, plus
+   the CBT and battle kill switches. There is **no single "site off" switch**; each one stops one thing.
+2. **Open the runbook** in `docs/runbooks/` that matches what you see, and read its *Confirm in 2 minutes* part first:
+   `site-down`, `cbt-degraded`, `quiz-cannot-start`, `email-worker-stalled`, `db-locked`, `cost-tripwire`,
+   `secrets-rotation`, `restore-drill`, `rate-limit-drill`, `slo-baseline`.
+3. **Bad deploy?** Vercel → Deployments → the last known-good deployment → promote it, or `vercel rollback`. The owner
+   has access.
+4. **During an exam window** follow the **Exam Week (CBT) Protocol** below. Academic questions (extra time, a missed
+   window) belong to the exam officer; the admin only reports facts.
+
+Fill this in at every handover and keep it current (names and numbers only here; never passwords):
+
+| Role | Name | Phone | Back-up |
+|---|---|---|---|
+| Owner | | | |
+| Second admin | | | |
+| Exam officer | | | |
+
+### 5. Monthly and quarterly chores
+
+- **Monthly:** add the one-line cost note (Cost and quotas below); merge or close the Dependabot pull requests; read
+  the feature switches and turn off anything that should not be on; check that the latest backup ran.
+- **Every 90 days:** rotate the secrets in **Key rotation**.
+- **Quarterly:** send the alert test (`alert-test`, in Reliability), rehearse a restore from `docs/runbooks/restore-drill.md`,
+  and run the dead-code check.
+- **At every handover:** `docs/admin/handover.md`.
+
+### 6. Glossary
+
+| Term | Plain English |
+|---|---|
+| Admin / owner | The two roles in section 2. Owner is a single person; admin is anyone the owner adds. |
+| Two-factor login (AAL2) | Signing in with a password *and* a 6-digit code from an app. "AAL2" is the technical name for having passed the second step. |
+| Switch (feature flag, kill switch) | An on/off setting under System → Switches that stops one feature without a deploy. |
+| Review / change request | An admin's edit to News, Events or the calendar, held until the owner approves it. |
+| RLS (row-level security) | Database rules that decide which rows each signed-in person may read or change. It is why a student cannot see another student's data. |
+| RPC | A named action the app asks the database to run, such as "submit this change for review". |
+| Outbox | The waiting list for outgoing email. A worker sends from it at a safe pace; **Email queue** shows it. |
+| Quota | A monthly limit on a paid service. The email quota is the one most likely to be hit by a broadcast. |
+| Pooler | A middleman that lets many requests share a few database connections. Mostly an engineering concern. |
+| SLO | A target for how reliable the site should be, such as "the health check answers 99.9% of the time". |
+| Burn rate | How fast the site is using up the room its SLO allows. High burn rate means act now. |
+| P75 | The speed three out of four visitors get or better. It is what "fast enough" is measured against. |
+| Migration | A numbered SQL file that changes the database. They are tried on staging before production. |
+| Staging | A second, separate copy of the Hub with fake data, for practising and for risky changes. |
+| Runbook | A short step-by-step page for one kind of incident. |
+
+### 7. Where the details live
+
+| For | Read |
+|---|---|
+| Incidents | `docs/runbooks/` |
+| Why it is built this way | `docs/adr/` |
+| Security and what is exposed | `docs/security/`, `docs/privacy/` |
+| Speed and size | `docs/perf/` |
+| Design rules | `DESIGN_SYSTEM.md`, `docs/design/` |
+| Program status and what is left | `docs/ops/program-status-2026-12-12.md` |
+| Handover | `docs/admin/handover.md` |
+| Plans and specs for each feature | `docs/superpowers/` |
 
 ## Image uploads
 
@@ -143,6 +264,32 @@ choice and order, every queued merch email, the merch audit rows, every uploaded
 and it switches the `merch` flag off. Type `DELETE ALL MERCH` to arm the button. The tables, settings
 and email templates stay, so you can set up the next drop immediately; the data itself cannot be
 recovered. Export the Orders CSVs first if the records matter.
+
+---
+
+# Engineering appendix
+
+Everything below is for whoever maintains the code and the infrastructure. It is accurate for the code as it stands,
+but it assumes you are comfortable with the Supabase dashboard, Vercel and a terminal.
+
+## Where the admin area is (reference)
+
+The tiles on `/admin` come from one list, `src/features/admin/lib/adminSections.js`, so that file is the source of
+truth for what exists and who can see it (`ownerOnly: true` hides a tile from admins). Add a screen there and it
+shows up on the dashboard.
+
+## Creating the first owner
+
+This is the one time the Users page cannot help, because nobody is an admin yet to use it. Only use it on a brand-new
+project (or one with no owner); every later admin is added from **Manage Users**, and the owner role moves with
+**transfer ownership** there.
+
+1. Sign up on the site at `/signup` with the owner's email.
+2. In the Supabase dashboard → **SQL Editor**, find the account: `select id, email from auth.users;`
+3. Make it the owner: `insert into admins (user_id, is_owner) values ('<that-id>', true);`
+
+The SQL editor runs with full database rights, which is why this works when the app's own rules (which only let an
+owner add admins) would refuse. Sign out and back in, and **Admin** appears in the navbar.
 
 ## Staging
 
