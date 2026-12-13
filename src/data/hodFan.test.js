@@ -36,6 +36,6 @@ describe('HOD fan pages', () => {
   })
 
   it('the Fans tab is one of the admin bodies', () => {
-    expect(read('src/pages/admin/AdminHodGames.jsx')).toContain("fans: HodFansBody")
+    expect(read('src/features/admin/pages/AdminHodGames.jsx')).toContain("fans: HodFansBody")
   })
 })

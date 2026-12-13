@@ -23,9 +23,9 @@ dependency cache is stale, not a code bug. Fix with
 
 | Path | What lives there |
 |---|---|
-| `src/features/<domain>` | A domain that has been through the 6.2 migration: its pages, components and lib in one folder. **Quiz, cbt, awards, outlines, forms and calendar, so far** (`src/features/<domain>/{pages,components,lib}`); `admin-misc` is the one left. There is no barrel: re-exporting a domain's pages from one module would collapse their chunks and undo `lazyRetry`. |
-| `src/pages` | Route components that have not been migrated yet (`admin/` subfolder is the admin area, and `admin/config/` holds the `AdminResourceManager` configs). `AdminRoute`, `FeatureGate` and the other shared pieces stay in `src/components`. |
-| `src/components` | Shared UI, grouped by feature. `ui/` holds primitives (Button, FormField, ErrorState…). A domain's own components live in its feature folder; only the cross-domain admin pieces (`admin/` fields, layout, `analytics/`, `email/`) and the shared surfaces stay here. A domain's admin-side components sit under its `components/admin/` (`features/quiz/components/admin/{quizEditor,quizLibrary,quizStudio}`, `features/forms/components/admin`, `features/cbt/components/admin`, `features/awards/components/admin`). |
+| `src/features/<domain>` | A domain that has been through the 6.2 migration: its pages, components and lib in one folder. **Quiz, cbt, awards, outlines, forms, calendar and admin** (`src/features/<domain>/{pages,components,lib}`); the 6.2 migration is complete. `features/admin` holds the generic admin area: every `Admin*` page, `pages/config/` (the `AdminResourceManager` configs), `pages/hod/`, the shared admin fields and layout under `components/`, and the `admin*.js` tab and search data under `lib/`. There is no barrel: re-exporting a domain's pages from one module would collapse their chunks and undo `lazyRetry`. |
+| `src/pages` | Public route components that belong to no domain yet (Home, About, Events, News, Merch, the Hod pages, auth screens…). `AdminRoute`, `FeatureGate` and the other shared pieces stay in `src/components`. |
+| `src/components` | Shared UI, grouped by feature. `ui/` holds primitives (Button, FormField, ErrorState…). A domain's own components live in its feature folder, including its admin-side ones (`features/quiz/components/admin/{quizEditor,quizLibrary,quizStudio}`, `features/forms/components/admin`, `features/cbt/components/admin`, `features/awards/components/admin`); only the shared surfaces stay here. |
 | `src/lib` | Framework-free helpers and hooks (`supabaseClient.js`, `useCountUp`…). |
 | `src/data` | Supabase reads/writes and react-query hooks (`quiz.js`, `admins.js`…). |
 | `api/_lib/handlers` | Vercel serverless request handlers, one per action. |
@@ -39,7 +39,7 @@ Files directly under `api/_lib/` are imported by *both* serverless handlers and 
 using a relative path out of `src`:
 
 ```js
-import { sanitizeTheme } from '../../api/_lib/quizTheme.js'   // from src/pages/admin/
+import { sanitizeTheme } from '../../../../api/_lib/quizTheme.js'   // from src/features/admin/pages/
 import { rankPlayers } from '../data/quiz'                   // src -> src/data
 ```
 
@@ -115,7 +115,7 @@ directly are the four `calendar*.js` modules, `quizTheme.js`, `calendarMerge.js`
   assert exactly one warning and no data loss.
 - **The four calendar admin screens are four tabs on one route, not four routes.** `/admin/calendar?tab=`
   (`dates` | `paste` | `design` | `session`) is the only route, behind one Admin → Calendar tile. The tab list is
-  data in `src/lib/adminCalendarTabs.js` so the shell and the tests read the same source, and the three non-default
+  data in `src/features/admin/lib/adminCalendarTabs.js` so the shell and the tests read the same source, and the three non-default
   bodies are `React.lazy` — the Design Studio pulls the whole control set plus a live grid, and an admin who only
   edits dates should not pay for it. Adding a fifth screen means a new tab there and a new body, not a new route.
 - **`calendar-reminders` has no Vercel function of its own.** It is registered in the `ACTIONS` map at
@@ -200,7 +200,7 @@ data module, and that is deliberate — do not merge them into one shared "prese
 
 Merch is a manual bank-transfer shop: the Hub records the order, a private receipt and the status, but
 never touches money. **Admin → Merch** has two tabs on one route (`/admin/merch?tab=items|orders`),
-with `src/lib/adminMerchTabs.js` as the tab data and Orders lazy-loaded, the `adminCalendarTabs.js`
+with `src/features/admin/lib/adminMerchTabs.js` as the tab data and Orders lazy-loaded, the `adminCalendarTabs.js`
 pattern. The `merch` key in `feature_flags` is seeded **off** and hides the nav item, footer link,
 route and emails without a deploy.
 
@@ -253,7 +253,7 @@ route and emails without a deploy.
   background deletion; the 60-day rule is `RECEIPT_RETENTION_DAYS` in `merchRules.js`. If a schedule is
   added later, it belongs in the same handler as a signed action, not a new Vercel function.
 - **Force delete is a handler plus a SQL function, and both check the caller.** The Danger zone under
-  the Merch tabs (`src/components/admin/DeleteAllMerch.jsx`) calls `/api/merch-purge`, which is admin-only
+  the Merch tabs (`src/features/admin/components/DeleteAllMerch.jsx`) calls `/api/merch-purge`, which is admin-only
   and requires the exact `MERCH_PURGE_CONFIRMATION` phrase from `merchRules.js` in the body — the typed
   input is the UI's copy of the rule, not the guard. The handler empties `merch-images` and
   `merch-receipts` through the Storage API first (SQL cannot remove blobs), then calls
@@ -415,7 +415,7 @@ route and emails without a deploy.
 Both predate the calendar, are out of scope, and are still open:
 
 - `page_banners` has no `curriculum` row, so `updatePageBanner` matches zero rows and that page's title/subtitle
-  edits silently do nothing (`src/pages/admin/AdminPageBanners.jsx:11-26`).
+  edits silently do nothing (`src/features/admin/pages/AdminPageBanners.jsx:11-26`).
 - `outlines.past_questions_name` and `lecturer_notes_name` are read by `src/lib/outlinePdf.js:165-166`, rendered by
   `OutlineDetail.jsx:128,139` and edited by `outlinesAdminConfig.js:29,31`, but have **no DDL anywhere** — they were
   added through the dashboard and a rebuild from `supabase/history` + `supabase/migrations` would lose them.

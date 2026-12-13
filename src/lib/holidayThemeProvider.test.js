@@ -45,7 +45,7 @@ describe('decor placement', () => {
     // Directly after the navbar, not before it and not at the foot of the page.
     expect(layout.indexOf('<Navbar />')).toBeLessThan(layout.indexOf('<HolidayBanner />'))
     expect(layout.indexOf('<HolidayBanner />')).toBeLessThan(layout.indexOf('<main'))
-    expect(source('src/components/admin/AdminLayout.jsx')).toContain('<HolidayBanner />')
+    expect(source('src/features/admin/components/AdminLayout.jsx')).toContain('<HolidayBanner />')
   })
 
   it('decor never renders on the quiz surfaces — they own their own look system', () => {
@@ -73,10 +73,10 @@ describe('decor placement', () => {
 
 describe('kill switch wiring', () => {
   it('the admin tile is gated by the holidays flag, and the hook fails open', () => {
-    const admin = source('src/pages/Admin.jsx')
+    const admin = source('src/features/admin/pages/Admin.jsx')
     // The tile list moved to adminSections.js so the dashboard and the Ctrl/Cmd+K search read the
     // same source. The flag field still lives on the tile, and the filter still honours it.
-    const sections = source('src/lib/adminSections.js')
+    const sections = source('src/features/admin/lib/adminSections.js')
     expect(sections).toContain("flag: 'holidays'")
     expect(admin).toContain('useHolidayFlag()')
     // The filter has to honour the flag field, not just carry it. It reads a keyed map now that a
@@ -102,7 +102,7 @@ describe('page background wiring', () => {
 
   it('both shells mount the layer, and Layout drops its bg-paper only while one is live', () => {
     expect(source('src/components/Layout.jsx')).toContain('<HolidayBackground />')
-    expect(source('src/components/admin/AdminLayout.jsx')).toContain('<HolidayBackground />')
+    expect(source('src/features/admin/components/AdminLayout.jsx')).toContain('<HolidayBackground />')
     // The wrapper's bg-paper is what would hide the layer on public pages, so the swap has to be
     // driven by the same hook the layer renders from — a hard-coded bg-paper makes the picture
     // invisible, and dropping it unconditionally makes every non-holiday day colourless.
@@ -134,7 +134,7 @@ describe('page background wiring', () => {
   })
 
   it('the studio offers the toggle and a background upload slot', () => {
-    const admin = source('src/pages/admin/AdminHolidays.jsx')
+    const admin = source('src/features/admin/pages/AdminHolidays.jsx')
     expect(admin).toContain('kind="background"')
     expect(admin).toContain('Use as page background')
     // The saved column must be one the studio actually writes, or the toggle saves nowhere.
@@ -143,7 +143,7 @@ describe('page background wiring', () => {
 })
 
 describe('studio save hygiene', () => {
-  const admin = source('src/pages/admin/AdminHolidays.jsx')
+  const admin = source('src/features/admin/pages/AdminHolidays.jsx')
   // Everything that must happen in the right order lives inside handleSave; slicing keeps the
   // assertions about that order honest instead of matching some other function's text.
   const saveBody = admin.slice(admin.indexOf('async function handleSave'), admin.indexOf('function handleDelete'))
@@ -190,7 +190,7 @@ describe('quiz studio wiring', () => {
   })
 
   it('AdminHolidays syncs the quiz look before the theme save records its id', () => {
-    const admin = source('src/pages/admin/AdminHolidays.jsx')
+    const admin = source('src/features/admin/pages/AdminHolidays.jsx')
     const sync = admin.indexOf('syncHolidayQuizLook')
     const save = admin.indexOf('saveMutation.mutateAsync')
     expect(sync).toBeGreaterThan(-1)

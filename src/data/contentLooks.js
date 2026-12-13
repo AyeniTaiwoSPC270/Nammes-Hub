@@ -50,7 +50,7 @@ export async function fetchContentLooks(page) {
     .from('content_looks')
     .select('*')
     .eq('page', page)
-    // `created_at`, not `id`: ids are client-minted as `slugify(name)-random` (src/lib/adminFields.js:9-12),
+    // `created_at`, not `id`: ids are client-minted as `slugify(name)-random` (src/features/admin/lib/adminFields.js:9-12),
     // so ordering by id is ordering by how the designs happen to be NAMED. The studio's seed falls back to
     // "the first saved design" when nothing is live, and an admin who saved three over a term would expect
     // the oldest rather than whichever name sorts first.

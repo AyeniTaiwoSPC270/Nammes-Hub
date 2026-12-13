@@ -14,7 +14,7 @@ import Toggle from '../../../components/ui/Toggle'
 import ErrorState from '../../../components/ui/ErrorState'
 import { PageSkeleton } from '../../../components/ui/RouteSkeletons'
 import QuestionEditorCard from '../components/admin/QuestionEditorCard'
-import ShareFormModal from '../../../components/admin/ShareFormModal'
+import ShareFormModal from '../../admin/components/ShareFormModal'
 import FormDesignModal from '../components/admin/FormDesignModal'
 import { normalizeImage, normalizeQuestionStyle, themeToSave } from '../../../lib/formTheme'
 

@@ -3,7 +3,7 @@ import { useQuizLooksQuery, useSaveQuizLookMutation, useDeleteQuizLookMutation }
 import { applyHolidayLook } from '../../../../../data/holidays'
 import { brandingPaths } from '../../../../../data/quizBranding'
 import { sanitizeTheme } from '../../../../../../api/_lib/quizTheme.js'
-import { generateId } from '../../../../../lib/adminFields'
+import { generateId } from '../../../../admin/lib/adminFields'
 import { useToast } from '../../../../../lib/ToastContext'
 import Button from '../../../../../components/ui/Button'
 import { SkeletonText } from '../../../../../components/ui/Skeleton'

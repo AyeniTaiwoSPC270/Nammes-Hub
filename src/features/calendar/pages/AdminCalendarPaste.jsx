@@ -7,7 +7,7 @@
 // dates it is about to add before it adds them.
 import { useMemo, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import PreviewViewport from '../../../components/admin/PreviewViewport'
+import PreviewViewport from '../../admin/components/PreviewViewport'
 import Button from '../../../components/ui/Button'
 import Badge from '../../../components/ui/Badge'
 import FormField from '../../../components/ui/FormField'
@@ -18,7 +18,7 @@ import { useOwnAdminRowQuery } from '../../../data/admins'
 import { useAcademicCalendarQuery, useCalendarSettingsQuery } from '../../../data/calendar'
 import { submitChangeRequest } from '../../../data/changeRequests'
 import { supabase } from '../../../lib/supabaseClient'
-import { generateId } from '../../../lib/adminFields'
+import { generateId } from '../../admin/lib/adminFields'
 import { parseCalendarPaste } from '../../../../api/_lib/calendarPaste.js'
 import { KIND_ORDER } from '../../../../api/_lib/calendarTheme.js'
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useFormLooksQuery, useSaveFormLookMutation, useDeleteFormLookMutation } from '../../../../data/formLooks'
 import { normalizeTheme } from '../../../../lib/formTheme'
-import { generateId } from '../../../../lib/adminFields'
+import { generateId } from '../../../admin/lib/adminFields'
 import { useToast } from '../../../../lib/ToastContext'
 import Button from '../../../../components/ui/Button'
 import { SkeletonText } from '../../../../components/ui/Skeleton'

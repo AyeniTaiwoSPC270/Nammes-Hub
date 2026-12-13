@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { OPTION_STYLES } from '../../../../../data/quiz'
-import PreviewViewport from '../../../../../components/admin/PreviewViewport'
+import PreviewViewport from '../../../../admin/components/PreviewViewport'
 import { QuizThemeScope } from '../../QuizTheme'
 import { AnswerShape, Avatar, BrandMark, Confetti, CountdownRing, QuizBackdrop, SponsorStrip } from '../../QuizParts'
 
