@@ -1,11 +1,11 @@
 # Improvement Program — status by plan
 
-**As of:** 2026-12-13 (first written 2026-12-12). **Source:** the status block in
+**As of:** 2026-12-13 (first written 2026-12-12, updated after #300–#302). **Source:** the status block in
 `docs/superpowers/plans/2026-11-09-program-build-order.md`, re-checked against the repo. That block predates the
 feature-folder and e2e PRs, so its 6.2 and 6.4 entries are stale; this file is current.
 **Scope:** all 35 implementation plans listed in the build order's seven phases.
 
-Counts: **26 done · 5 partial · 2 not started · 2 closed = 35.**
+Counts: **26 done · 6 partial · 1 not started · 2 closed = 35.**
 
 ---
 
@@ -67,24 +67,24 @@ Counts: **26 done · 5 partial · 2 not started · 2 closed = 35.**
 
 ---
 
-## Partly done (5)
+## Partly done (6)
 
 | # | Plan | Landed | Still missing |
 |---|---|---|---|
 | 2.2 | `2026-11-09-backup-and-restore-drill.md` | workflow, encryption, one rehearsed drill | Production dump fails on the `auth` grant, so **no nightly release exists** |
 | 3.1 | `2026-11-09-rate-limiting.md` | module, public handlers, quiz-join, burst-drill script | **Drill never run against a deployment** |
 | 4.1 | `2026-11-09-cache-and-pooling.md` | cache module, quiz-open key | Pooler and three of four cache keys closed as not applicable (`docs/perf/cache-and-pooling-2026-12.md`) |
-| 4.2 | `2026-11-09-api-payload-and-pagination.md` | `select('*')` ratchet at 146 | **Per-screen narrowing deferred** (`docs/perf/payload-audit-2026-12.md`) |
+| 4.2 | `2026-11-09-api-payload-and-pagination.md` | `select('*')` ratchet at 146; the 2026-12-13 follow-up in `docs/perf/payload-audit-2026-12.md` | Narrowing deliberately not done: every column on the public list tables has a reader, and the wide ones need a list/detail split. **Recommended: close at the ratchet** (owner decision pending); reopen only on production size evidence |
 | 4.4 | `2026-11-09-asset-delivery.md` | `public/` size gate | **Handbook PDF move blocked on the Storage bucket** |
+| 7.5 | `2026-11-09-admin-handbook-and-handover.md` | `ADMIN.md` "Start here" half (roles table from the code's real guards, 25 tasks, emergency, glossary), `docs/admin/handover.md`, a first-time card on `/admin` (#301) | **Not verified by a person.** The click-paths were written from the code and have not been followed on staging with a real admin account, so there is no "last verified" date. The owner must approve the card copy and fill in the contact table. No cheat sheet, screenshots or admin tour video |
 
 ---
 
-## Not started (2)
+## Not started (1)
 
 | # | Plan | State |
 |---|---|---|
 | 4.7 | `2026-11-09-load-testing-live-quiz.md` | `scripts/quiz-load-drill.mjs` and `npm run quiz:load` are written and tested (12 tests), but the ladder has **never been run against a deployment**, so no numbers are recorded |
-| 7.5 | `2026-11-09-admin-handbook-and-handover.md` | **Nothing in `docs/`.** This is the program's final plan and documents the finished state |
 
 ---
 
@@ -100,6 +100,7 @@ Counts: **26 done · 5 partial · 2 not started · 2 closed = 35.**
 ## Outstanding gates (not plans, but they block "definition of done")
 
 - Staging browser walk-through: signup → CBT → quiz → outlines, end to end.
+- The admin walk-through that gives `ADMIN.md` its "last verified" date (step 1 of `docs/admin/handover.md`), the owner's approval of the first-time card copy, and the filled-in contact table (7.5).
 - The `auth` grant plus one green nightly production dump (2.2).
 - UptimeRobot pointed at `/api/health` (3.5, Phase 0 setup).
 - `VERCEL_AUTOMATION_BYPASS_SECRET` provisioned (the staging keepalive works without it).
@@ -114,6 +115,7 @@ From `2026-11-09-program-build-order.md`:
 3. One clean restore drill and one CBT exam-week rehearsal on staging.
 4. `ADMIN.md` is the single operational source of truth; `AGENTS.md` reflects the new structure.
 
-With 26 done and 5 partial, the remaining work is: 4.7 and 7.5 start to finish, plus
-the named remainder on 2.2, 3.1, 4.1, 4.2 and 4.4. 4.7 needs a staging deployment to run against; 7.5 is
-written last, because it documents the finished state.
+With 26 done and 6 partial, the remaining work is: 4.7 start to finish, plus the named remainder on 2.2, 3.1,
+4.4 and 7.5, and a decision on 4.2 (close at the ratchet, or reopen on evidence). 4.1's remainder is as stated in its row.
+4.7 and 3.1 need a deployment to run against, and
+both write real data; 2.2 and 4.4 need the owner (the `auth` grant, the Storage bucket); 7.5 needs a person to walk it.
