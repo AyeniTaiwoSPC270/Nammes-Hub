@@ -7,9 +7,9 @@ import Button from '../../../components/ui/Button'
 import ErrorState from '../../../components/ui/ErrorState'
 import EmptyState from '../../../components/ui/EmptyState'
 import { SkeletonTable } from '../../../components/ui/Skeleton'
-import ResponseSummaryTab from '../../../components/admin/forms/ResponseSummaryTab'
-import ResponseTableTab from '../../../components/admin/forms/ResponseTableTab'
-import ResponseIndividualTab from '../../../components/admin/forms/ResponseIndividualTab'
+import ResponseSummaryTab from '../components/admin/ResponseSummaryTab'
+import ResponseTableTab from '../components/admin/ResponseTableTab'
+import ResponseIndividualTab from '../components/admin/ResponseIndividualTab'
 
 const TABS = [
   { id: 'summary', label: 'Summary' },

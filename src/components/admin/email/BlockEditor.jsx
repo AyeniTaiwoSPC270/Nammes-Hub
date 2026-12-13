@@ -4,7 +4,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from '@dnd-kit/utilities'
 import { BLOCK_TYPES, newBlock } from '../../../../api/_lib/emailDesign.js'
 import Toggle from '../../ui/Toggle'
-import { ColorField, Segmented, Slider } from '../forms/DesignControls'
+import { ColorField, Segmented, Slider } from '../../../features/forms/components/admin/DesignControls'
 import EmailImageField from './EmailImageField'
 
 const ALIGN_OPTIONS = [

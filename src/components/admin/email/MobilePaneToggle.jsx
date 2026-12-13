@@ -1,4 +1,4 @@
-import { Segmented } from '../forms/DesignControls'
+import { Segmented } from '../../../features/forms/components/admin/DesignControls'
 
 // Phone-only switch between the controls and the live preview.
 export default function MobilePaneToggle({ value, onChange }) {

@@ -8,7 +8,7 @@ import {
   presetDesign,
 } from '../../../../api/_lib/emailDesign.js'
 import Toggle from '../../ui/Toggle'
-import { ColorField, ControlSection, Segmented, Slider, ToggleIcon } from '../forms/DesignControls'
+import { ColorField, ControlSection, Segmented, Slider, ToggleIcon } from '../../../features/forms/components/admin/DesignControls'
 import EmailImageField from './EmailImageField'
 
 const TABS = [

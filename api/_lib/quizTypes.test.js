@@ -86,8 +86,8 @@ describe('question type consumers read the shared list', () => {
   })
 
   it('the exam editor takes its labels from the shared list', () => {
-    const source = read('../../src/components/admin/cbt/ExamEditor.jsx')
-    expect(source).toMatch(/import \{ cbtTypeLabel \} from '\.\.\/\.\.\/\.\.\/\.\.\/api\/_lib\/quizTypes\.js'/)
+    const source = read('../../src/features/cbt/components/admin/ExamEditor.jsx')
+    expect(source).toMatch(/import \{ cbtTypeLabel \} from '\.\.\/\.\.\/\.\.\/\.\.\/\.\.\/api\/_lib\/quizTypes\.js'/)
     expect(source).not.toMatch(/const TYPE_LABEL\s*=/)
   })
 

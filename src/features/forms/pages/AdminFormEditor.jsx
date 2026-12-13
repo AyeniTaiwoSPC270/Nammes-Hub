@@ -13,9 +13,9 @@ import FormField from '../../../components/ui/FormField'
 import Toggle from '../../../components/ui/Toggle'
 import ErrorState from '../../../components/ui/ErrorState'
 import { PageSkeleton } from '../../../components/ui/RouteSkeletons'
-import QuestionEditorCard from '../../../components/admin/forms/QuestionEditorCard'
+import QuestionEditorCard from '../components/admin/QuestionEditorCard'
 import ShareFormModal from '../../../components/admin/ShareFormModal'
-import FormDesignModal from '../../../components/admin/forms/FormDesignModal'
+import FormDesignModal from '../components/admin/FormDesignModal'
 import { normalizeImage, normalizeQuestionStyle, themeToSave } from '../../../lib/formTheme'
 
 function assertRowsChanged(rows) {
