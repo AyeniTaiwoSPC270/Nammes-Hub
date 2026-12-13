@@ -218,7 +218,7 @@ Custom flat 2D vector-style illustration assets exist at `src/assets/illustratio
 - **Opportunities** (`src/pages/Opportunities.jsx`) — `Table` of scholarships/internships, soonest-deadline-first, external Apply links.
 - **Login / Signup / Forgot password / Reset password** — share `AuthCard`. Signup/Login/password-reset now call real Supabase auth (`supabase.auth.signUp`/`signInWithPassword`/`resetPasswordForEmail`), not the earlier simulated-request placeholder.
 - **Resources** — level-picker grid, same structure as Outlines.
-- Admin pages live under `src/pages/admin/` — build their layout following the component specs above.
+- Admin pages live under `src/features/admin/pages/` — build their layout following the component specs above.
 
 ## Accessibility checklist (project-specific)
 
@@ -231,7 +231,7 @@ Custom flat 2D vector-style illustration assets exist at `src/assets/illustratio
 
 Recorded so they aren't rediscovered. Both predate the calendar and are unfixed.
 
-- `page_banners` has no `curriculum` row, so `updatePageBanner` matches zero rows and that page's title/subtitle edits silently do nothing (`src/pages/admin/AdminPageBanners.jsx:11-26` — the key is in `PAGES`, but nothing ever inserted it).
+- `page_banners` has no `curriculum` row, so `updatePageBanner` matches zero rows and that page's title/subtitle edits silently do nothing (`src/features/admin/pages/AdminPageBanners.jsx:11-26` — the key is in `PAGES`, but nothing ever inserted it).
 - `outlines.past_questions_name` and `lecturer_notes_name` are read by `src/lib/outlinePdf.js:165-166`, rendered by `OutlineDetail.jsx:128,139` and edited by `outlinesAdminConfig.js:29,31`, but have **no DDL anywhere** — they were added through the dashboard. A rebuild from `supabase/history` + `supabase/migrations` will lose them.
 
 ## What's deliberately out of scope for v1
