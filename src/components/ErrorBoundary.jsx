@@ -3,7 +3,7 @@ import ErrorState from './ui/ErrorState'
 import Offline from '../pages/Offline'
 import { reportError } from '../lib/errorTracking'
 import { useOnlineStatus } from '../lib/useOnlineStatus'
-import { isStaleChunkError, recoverFromStaleBuild, forceFreshLoad } from '../lib/appUpdate'
+import { isStaleChunkError, isRecoveringFromStaleBuild, recoverFromStaleBuild, forceFreshLoad } from '../lib/appUpdate'
 
 // A page that failed to load while offline can only be fixed by loading it again, so once the link is back
 // the app reloads itself. The cooldown stops a page that keeps failing from reloading in a loop.
@@ -28,7 +28,10 @@ class Boundary extends Component {
   state = { hasError: false, sawOutage: false, errorMessage: '', copied: false, recovering: false }
 
   static getDerivedStateFromError(error) {
-    return { hasError: true, errorMessage: error?.message || String(error ?? ''), recovering: false }
+    // When lazyRetry or the preload handler has already started the reload, the first render after the
+    // throw must be the "loading the latest version" panel, not the error screen for a frame or two.
+    const recovering = isStaleChunkError(error) && isRecoveringFromStaleBuild()
+    return { hasError: true, errorMessage: error?.message || String(error ?? ''), recovering }
   }
 
   // The digest is whatever a maintainer needs to find the failure — never a stack trace on screen.

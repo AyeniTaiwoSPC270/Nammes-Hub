@@ -104,6 +104,17 @@ export async function forceFreshLoad() {
 const RELOAD_KEY = 'nammes-stale-build-reload'
 const RELOAD_COOLDOWN_MS = 30000
 
+// One stale build usually fails three times in a row -- the preload event, lazyRetry, then the error
+// boundary. Only the first call may start the reload; the others must still be told one is on its way,
+// or the boundary sees the cooldown, reads it as "no recovery coming", and flashes the error screen
+// while the caches are being cleared. Never reset: the reload replaces the page, and forceFreshLoad
+// always ends in one.
+let recoveryInFlight = false
+
+export function isRecoveringFromStaleBuild() {
+  return recoveryInFlight
+}
+
 /**
  * Reload a tab whose build no longer exists: the one recovery that works, once.
  *
@@ -120,6 +131,7 @@ const RELOAD_COOLDOWN_MS = 30000
 export function recoverFromStaleBuild() {
   if (typeof window === 'undefined') return false
   if (shouldDeferReload(window.location?.pathname)) return false
+  if (recoveryInFlight) return true
 
   try {
     const last = Number(window.sessionStorage.getItem(RELOAD_KEY)) || 0
@@ -129,6 +141,7 @@ export function recoverFromStaleBuild() {
     return false
   }
 
+  recoveryInFlight = true
   forceFreshLoad()
   return true
 }

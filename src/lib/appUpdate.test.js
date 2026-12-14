@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { forceFreshLoad, isStaleChunkError, recoverFromStaleBuild } from './appUpdate'
 
+// The in-flight flag is module state, so a test that needs a clean one loads a fresh copy of the module.
+async function freshAppUpdate() {
+  vi.resetModules()
+  return import('./appUpdate')
+}
+
 describe('isStaleChunkError', () => {
   it('recognises the message every browser produces for a deleted build asset', () => {
     expect(isStaleChunkError(new TypeError('Failed to fetch dynamically imported module: https://x/assets/a.js'))).toBe(true)
@@ -71,15 +77,30 @@ describe('recoverFromStaleBuild', () => {
     vi.unstubAllGlobals()
   })
 
-  it('reloads once, then refuses inside the cooldown so a broken chunk cannot loop', async () => {
+  it('reloads once, and every later call in the same failure is told the reload is on its way', async () => {
+    const { recoverFromStaleBuild: recover, isRecoveringFromStaleBuild } = await freshAppUpdate()
     const win = fakeWindow()
     vi.stubGlobal('window', win)
 
-    expect(recoverFromStaleBuild()).toBe(true)
+    expect(isRecoveringFromStaleBuild()).toBe(false)
+    expect(recover()).toBe(true)
     await vi.waitFor(() => expect(win.location.reload).toHaveBeenCalledTimes(1))
 
-    expect(recoverFromStaleBuild()).toBe(false)
+    // lazyRetry and the error boundary call in after the preload handler. Returning false here is what
+    // made the boundary flash "Couldn't load this" during the reload.
+    expect(recover()).toBe(true)
+    expect(isRecoveringFromStaleBuild()).toBe(true)
     expect(win.location.reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a second reload inside the cooldown on a fresh page, so a broken chunk cannot loop', async () => {
+    const { recoverFromStaleBuild: recover } = await freshAppUpdate()
+    const win = fakeWindow()
+    vi.stubGlobal('window', win)
+    win.sessionStorage.setItem('nammes-stale-build-reload', String(Date.now()))
+
+    expect(recover()).toBe(false)
+    expect(win.location.reload).not.toHaveBeenCalled()
   })
 
   it('never reloads a live game, where the reload would end every answer', async () => {
