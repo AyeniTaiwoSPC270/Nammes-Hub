@@ -135,7 +135,7 @@ describe('the rewrite that sends a crawler here', () => {
 
   it('is matched before the catch-all that serves the shell', () => {
     const index = vercel.rewrites.indexOf(rule)
-    const catchAll = vercel.rewrites.findIndex((row) => row.source === '/((?!api/).*)')
+    const catchAll = vercel.rewrites.findIndex((row) => row.source === '/((?!api/|assets/).*)')
     expect(index).toBeGreaterThan(-1)
     expect(index).toBeLessThan(catchAll)
   })
