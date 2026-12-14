@@ -104,7 +104,7 @@
       "destination": "/api/system?action=page-preview&page=$1"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
   ],
