@@ -46,6 +46,9 @@ export default function Home() {
   const eventsQuery = useEventsQuery()
   const contentQuery = useSiteContentQuery()
   const content = contentQuery.data
+  // isLoading is only true on the first fetch with nothing cached, so a return visit that already has the
+  // copy never sees a skeleton, and a failed fetch falls back to the bare layout rather than pulsing forever.
+  const contentLoading = contentQuery.isLoading
   const heroSlides = heroImages(content)
   const reducedMotion = useReducedMotion()
 
@@ -126,10 +129,23 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, ease: 'easeOut', delay: reducedMotion ? 0 : 0.15 }}
         >
-          <h1 className="text-3xl sm:text-5xl font-bold text-white mb-3 max-w-2xl">
-            {content?.hero_title}
-          </h1>
-          <p className="text-lg text-white/90 mb-8 max-w-xl">{linkifyText(content?.hero_subtitle)}</p>
+          {contentLoading ? (
+            // The headline and subtitle are admin-edited, so they only exist once the query returns. Sized to
+            // the text they stand in for, so the buttons below do not jump when the real copy arrives.
+            <div role="status" aria-label="Loading" className="mb-8 max-w-2xl">
+              <div className="mb-3 h-9 w-4/5 animate-pulse rounded-md bg-white/15 sm:h-14" />
+              <div className="mb-3 h-9 w-2/5 animate-pulse rounded-md bg-white/15 sm:h-14" />
+              <div className="mt-5 h-5 w-full max-w-xl animate-pulse rounded-sm bg-white/10" />
+              <div className="mt-2 h-5 w-3/5 animate-pulse rounded-sm bg-white/10" />
+            </div>
+          ) : (
+            <>
+              <h1 className="text-3xl sm:text-5xl font-bold text-white mb-3 max-w-2xl">
+                {content?.hero_title}
+              </h1>
+              <p className="text-lg text-white/90 mb-8 max-w-xl">{linkifyText(content?.hero_subtitle)}</p>
+            </>
+          )}
           <div className="flex flex-col sm:flex-row gap-3">
             <Button variant="accent" onClick={() => navigate('/outlines')}>
               Browse outlines
@@ -152,6 +168,7 @@ export default function Home() {
           role={content?.president_role}
           message={content?.president_message}
           photoUrl={content?.president_photo_url}
+          loading={contentLoading}
         />
       </Reveal>
 
