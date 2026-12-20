@@ -3,7 +3,6 @@ import { useParams, Link } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../../../lib/supabaseClient'
 import { useAuth } from '../../../lib/AuthContext'
-import { useToast } from '../../../lib/ToastContext'
 import { useFormQuery, isFormOpen, isFocusFill, validateAnswers } from '../../../data/forms'
 import { useMyResponseQuery, formatAnswerForDisplay } from '../../../data/formResponses'
 import QuestionField from '../components/QuestionField'
@@ -26,39 +25,26 @@ function isAnswered(value) {
   return value !== undefined && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0)
 }
 
-/** The only way out of a form that has no navbar: the form list. */
-function BackToForms() {
-  return (
-    <Link
-      to="/forms"
-      className="inline-flex items-center gap-1 text-sm font-semibold text-brand no-underline hover:text-orange-500 hover:underline"
-    >
-      <span className="material-symbols-outlined text-base">arrow_back</span>
-      Back to Forms
-    </Link>
-  )
-}
-
 export default function FormDetail() {
   const { id } = useParams()
   const { user, loading: authLoading } = useAuth()
   const queryClient = useQueryClient()
-  const toast = useToast()
   const formQuery = useFormQuery(id)
   const myResponseQuery = useMyResponseQuery(id, user?.id)
 
   const [answers, setAnswers] = useState({})
   const [editing, setEditing] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
   const [formError, setFormError] = useState('')
   const captcha = useTurnstile()
 
   const form = formQuery.data
   const existingResponse = myResponseQuery.data
 
-  // Only a focus-mode form's fill-in screen drops the navbar and footer, and the back link goes with
-  // it. Every other screen keeps the chrome so a respondent can always get back into the site.
+  // Only a focus-mode form's fill-in screen drops the navbar and footer. Every other screen, including
+  // the thank-you page, keeps the chrome so a respondent can always get back into the site.
   const focusFill = isFocusFill(form, {
-    open: Boolean(form && isFormOpen(form)),
+    open: Boolean(form && isFormOpen(form)) && !submitted,
     signedIn: Boolean(user),
     hasResponse: Boolean(existingResponse),
     editing,
@@ -94,9 +80,10 @@ export default function FormDetail() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['form_responses', id, 'mine'] })
-      toast.success('Response submitted — thank you!')
       setFormError('')
       setEditing(false)
+      setSubmitted(true)
+      window.scrollTo({ top: 0 })
     },
     onSettled: () => captcha.reset(),
     onError: (error) => setFormError(error.message),
@@ -111,6 +98,33 @@ export default function FormDetail() {
   }
 
   if (formQuery.isLoading || authLoading || !form) return <FormRouteSkeleton />
+
+  if (submitted) {
+    return (
+      <FormThemeShell theme={form.theme}>
+        <div
+          className="rounded-lg border border-hairline bg-surface p-8 text-center shadow-sm"
+          style={questionCardStyle(form.theme)}
+        >
+          <span className="material-symbols-outlined text-5xl text-brand">check_circle</span>
+          <h1 className="mt-3 text-2xl font-bold text-ink-900">Thank you!</h1>
+          <p className="mt-2 text-ink-muted">Your response to &ldquo;{form.title}&rdquo; has been recorded.</p>
+          {!form.one_response_per_person && (
+            <button
+              type="button"
+              className="mt-6 text-sm font-semibold text-brand underline hover:text-orange-500"
+              onClick={() => {
+                setAnswers({})
+                setSubmitted(false)
+              }}
+            >
+              Submit another response
+            </button>
+          )}
+        </div>
+      </FormThemeShell>
+    )
+  }
 
   if (!isFormOpen(form)) {
     return (
@@ -175,7 +189,7 @@ export default function FormDetail() {
 
   return (
     <FormThemeShell theme={form.theme}>
-      <FormHeaderCard form={form} theme={form.theme} backLink={focusFill ? <BackToForms /> : null} />
+      <FormHeaderCard form={form} theme={form.theme} />
 
       {totalCount > 0 && showProgress && (
         <div className="mt-6">
