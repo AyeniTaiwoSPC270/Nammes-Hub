@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { useFormsQuery, categoryLabel, categoryBadgeTone } from '../../../data/forms'
-import { useResponseCountsQuery } from '../../../data/formResponses'
 import { usePageBanner } from '../../../data/pageBanners'
 import PageBanner from '../../../components/PageBanner'
 import Badge from '../../../components/ui/Badge'
@@ -19,10 +18,8 @@ function formatCloses(closesAt) {
 
 export default function Forms() {
   const formsQuery = useFormsQuery()
-  const countsQuery = useResponseCountsQuery()
   const banner = usePageBanner('forms')
   const forms = formsQuery.data ?? []
-  const counts = countsQuery.data ?? {}
 
   // The error branch returns early, and it still needs the page banner, so the banner is built once here.
   const bannerNode = (
@@ -46,7 +43,6 @@ export default function Forms() {
     )
   }
 
-  const totalResponses = forms.reduce((sum, f) => sum + (counts[f.id] ?? 0), 0)
   const withDeadline = [...forms].filter((f) => f.closes_at).sort((a, b) => new Date(a.closes_at) - new Date(b.closes_at))
   const featured = withDeadline[0] ?? forms[0]
   const rest = forms.filter((f) => f.id !== featured?.id)
@@ -56,27 +52,8 @@ export default function Forms() {
       {bannerNode}
 
       <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-6">
-        {!formsQuery.isLoading && forms.length > 0 && (
-          <div className="grid grid-cols-2 gap-4 rounded-lg bg-surface-low p-5 sm:grid-cols-3">
-            <div className="flex flex-col gap-1">
-              <span className="text-xs text-ink-muted">Open now</span>
-              <span className="text-2xl font-bold text-brand">{forms.length}</span>
-            </div>
-            <div className="flex flex-col gap-1">
-              <span className="text-xs text-ink-muted">Responses so far</span>
-              <span className="text-2xl font-bold text-brand">{totalResponses}</span>
-            </div>
-            <div className="col-span-2 flex flex-col gap-1 sm:col-span-1">
-              <span className="text-xs text-ink-muted">Next deadline</span>
-              <span className="text-2xl font-bold text-orange-600">
-                {withDeadline[0] ? formatCloses(withDeadline[0].closes_at) : 'None set'}
-              </span>
-            </div>
-          </div>
-        )}
-
-      {formsQuery.isLoading ? (
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {formsQuery.isLoading ? (
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
               <SkeletonCard key={i} />
             ))}
