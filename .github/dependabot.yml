@@ -7,6 +7,10 @@ updates:
       day: monday
     open-pull-requests-limit: 5
     versioning-strategy: increase
+    ignore:
+      # Newer juice pulls ESM-only packages that Vercel cannot load, which crashed the server code.
+      # Before lifting this, confirm api/_lib/serverLoads.test.js passes with the new version.
+      - dependency-name: juice
     groups:
       minor-and-patch:
         update-types: [minor, patch]
