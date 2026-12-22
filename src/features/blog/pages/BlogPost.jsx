@@ -1,9 +1,8 @@
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { SkeletonText } from '../../../components/ui/Skeleton'
 import ReportProblem from '../../../components/ReportProblem'
-import ArticleHero from '../../../components/content/ArticleHero'
 import RichBody from '../../../components/content/RichBody'
 import { ContentLook } from '../../../components/content/ContentCards'
 import StoryGate from '../../../components/stories/StoryGate'
@@ -43,35 +42,54 @@ function Article() {
   }
 
   return (
-    <div className="mx-auto max-w-[1200px] px-5 pb-16 pt-8 sm:px-6">
+    <ContentLook theme={theme} className="pb-16 pt-8">
       <Meta post={post} />
-      <ContentLook theme={theme}>
+      <div className="mx-auto max-w-[960px] px-5 sm:px-6">
         {post.status !== 'published' && (
-          <p className="mx-auto mb-4 max-w-[720px] rounded-md bg-orange-100 px-4 py-2 text-sm font-semibold text-orange-600">
+          <p className="mb-4 rounded-md bg-orange-100 px-4 py-2 text-sm font-semibold text-orange-600">
             Preview: this post is {post.status} and is not public.
           </p>
         )}
-        <ArticleHero
-          back={{ to: '/blog', label: 'Back to Blog' }}
-          eyebrow={post.tags[0]}
-          title={post.title}
-          summary={post.summary}
-          date={storyDate(post.published_at)}
-          minutes={readingMinutes(post.body)}
-          meta={post.author_name ? [`By ${post.author_name}`] : []}
-        />
-        <article className="mx-auto mt-8 max-w-[720px]">
-          <RichBody text={post.body} cover={post.cover_url || null} />
-          {post.status === 'published' && (
-            <>
-              <div className="mt-10"><ShareRow title={post.title} path={`/blog/${post.slug}`} /></div>
-              <Engagement type="blog" id={post.id} />
-              <div className="mt-6"><ReportProblem title={post.title} /></div>
-            </>
+        <Link to="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-900 transition-colors hover:text-brand">
+          <span className="material-symbols-outlined text-base" aria-hidden="true">arrow_back</span>
+          Back to Blog
+        </Link>
+
+        <p className="mt-6 flex flex-wrap justify-between gap-2 text-xs font-bold uppercase tracking-[.05em] text-orange-600 dark:text-orange-500">
+          <span>{['The NAMMES Blog', ...post.tags].join(' · ')}</span>
+          <span>{readingMinutes(post.body)} min read</span>
+        </p>
+        <h1 className="mt-4 break-words border-y-4 border-brand py-5 text-center text-4xl font-bold leading-[1.1] text-ink-900 sm:text-6xl">
+          {post.title}
+        </h1>
+        {post.summary && (
+          <div className="mt-8 grid grid-cols-[2.75rem_1fr] gap-4 sm:grid-cols-[4rem_1fr] sm:gap-6">
+            <span aria-hidden="true" className="size-11 rounded-lg bg-orange-500 sm:size-16" />
+            <p className="text-lg font-semibold leading-relaxed text-ink-900 sm:text-xl">{post.summary}</p>
+          </div>
+        )}
+
+        <article className={`mt-8 flow-root ${post.cover_url ? '' : 'mx-auto max-w-[720px]'}`}>
+          {post.cover_url && (
+            <figure className="mb-6 rounded-lg border border-hairline bg-surface p-3 shadow-md lg:float-right lg:ml-9 lg:w-[46%]">
+              <img src={post.cover_url} alt="" decoding="async" className="h-auto max-h-[68vh] w-full rounded-md object-cover" />
+            </figure>
           )}
+          <RichBody text={post.body} flow boxedQuotes />
         </article>
-      </ContentLook>
-    </div>
+
+        <p className="mt-8 text-xs font-semibold uppercase tracking-[.05em] text-ink-muted">
+          {[post.author_name && `By ${post.author_name}`, storyDate(post.published_at)].filter(Boolean).join(' · ')}
+        </p>
+        {post.status === 'published' && (
+          <div className="mt-6 border-t border-hairline pt-6">
+            <ShareRow title={post.title} path={`/blog/${post.slug}`} />
+            <Engagement type="blog" id={post.id} />
+            <div className="mt-6"><ReportProblem title={post.title} /></div>
+          </div>
+        )}
+      </div>
+    </ContentLook>
   )
 }
 

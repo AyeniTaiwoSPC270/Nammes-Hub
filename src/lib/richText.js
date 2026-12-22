@@ -355,3 +355,17 @@ export function readingMinutes(input, wordsPerMinute = 220) {
   const words = richTextPlain(input).split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(words / wordsPerMinute))
 }
+
+/**
+ * Lifts the first quote out of a body so a layout can set it apart, and returns the body without it.
+ * A story with no quote comes back untouched.
+ */
+export function extractPullQuote(input) {
+  const lines = String(input ?? '').split('\n')
+  const start = lines.findIndex((line) => QUOTE_RE.test(line))
+  if (start === -1) return { quote: '', rest: String(input ?? '') }
+  let end = start
+  while (end < lines.length && QUOTE_RE.test(lines[end])) end += 1
+  const quote = richTextPlain(lines.slice(start, end).map((line) => QUOTE_RE.exec(line)[1]).join('\n'))
+  return { quote, rest: [...lines.slice(0, start), ...lines.slice(end)].join('\n') }
+}

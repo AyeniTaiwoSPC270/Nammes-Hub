@@ -4,6 +4,7 @@ import {
   editorOf,
   imageRatioOf,
   parseRichText,
+  extractPullQuote,
   richTextPlain,
   readMinutesOf,
   readingMinutes,
@@ -189,5 +190,19 @@ describe('photo and youtube lines', () => {
 
   it('leaves a non-https source as the text somebody typed', () => {
     expect(parseRichText('[photo]javascript:alert(1)[/photo]').map((block) => block.type)).toEqual(['paragraph'])
+  })
+})
+
+describe('extractPullQuote', () => {
+  it('takes the first quote out and leaves the rest, later quotes included', () => {
+    const { quote, rest } = extractPullQuote('Start\n\n> We **burnt** three.\n\nEnd\n\n> Second')
+    expect(quote).toBe('We burnt three.')
+    expect(rest).not.toContain('burnt')
+    expect(rest).toContain('End')
+    expect(rest).toContain('> Second')
+  })
+
+  it('changes nothing when there is no quote', () => {
+    expect(extractPullQuote('Just text')).toEqual({ quote: '', rest: 'Just text' })
   })
 })

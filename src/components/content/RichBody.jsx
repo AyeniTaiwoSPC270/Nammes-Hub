@@ -123,7 +123,9 @@ function YouTubeBlock({ url }) {
   )
 }
 
-export default function RichBody({ text, cover = null, imageWidthPct = 100, className = '' }) {
+// `flow` lays the blocks out as ordinary block flow so text can wrap a floated picture, which a flex column
+// cannot do. `boxedQuotes` sets a quote as a colour box of running text instead of a large pull quote.
+export default function RichBody({ text, cover = null, imageWidthPct = 100, className = '', flow = false, boxedQuotes = false }) {
   const blocks = parseRichText(text)
   const hasMarker = blocks.some((block) => block.type === 'image')
   // A serif body is the per-post choice; headings stay Public Sans so the two faces contrast the way
@@ -136,7 +138,7 @@ export default function RichBody({ text, cover = null, imageWidthPct = 100, clas
   return (
     <div
       className={[
-        'flex flex-col gap-4 leading-[1.75] text-ink',
+        flow ? 'space-y-4 leading-[1.75] text-ink' : 'flex flex-col gap-4 leading-[1.75] text-ink',
         serif ? 'font-article-serif text-[18.5px]' : 'text-[18px]',
         className,
       ]
@@ -180,6 +182,14 @@ export default function RichBody({ text, cover = null, imageWidthPct = 100, clas
         }
 
         if (block.type === 'quote') {
+          if (boxedQuotes) {
+            return (
+              // `flow-root` keeps the fill beside a floated picture instead of running underneath it.
+              <blockquote key={index} className="flow-root whitespace-pre-line rounded-lg bg-green-900 px-6 py-5 text-white dark:bg-surface-low sm:px-8 [&_a]:text-white [&_strong]:text-white">
+                <Inline segments={block.segments} />
+              </blockquote>
+            )
+          }
           return (
             // A pull quote is set as a statement, not as an aside: large, upright and dark, with the
             // accent rule doing the attribution work.
@@ -198,7 +208,7 @@ export default function RichBody({ text, cover = null, imageWidthPct = 100, clas
             <Tag
               key={index}
               className={[
-                'w-full space-y-2 pl-5',
+                flow ? 'flow-root space-y-2 pl-5' : 'w-full space-y-2 pl-5',
                 block.ordered ? 'list-decimal' : 'list-disc',
               ].join(' ')}
             >

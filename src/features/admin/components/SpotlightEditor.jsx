@@ -86,6 +86,7 @@ export default function SpotlightEditor({ row, onSave, onCancel }) {
       </label>
       <FormField label="Short bio" type="textarea" rows={3} value={form.bio} onChange={set('bio')} maxLength={LIMITS.bio} />
       <RichTextField label="Story" value={form.story} onChange={(story) => setForm((current) => ({ ...current, story }))} onUploadPhoto={upload} />
+      <p className="-mt-2 text-xs text-ink-muted">The first quote (a line starting with &gt;) goes in the orange box beside the story.</p>
 
       <fieldset className="flex flex-col gap-3">
         <legend className={LABEL}>Questions and answers</legend>
