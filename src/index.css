@@ -234,6 +234,25 @@
   }
 }
 
+/* Home's story rows swipe on a phone instead of stacking three tall cards. The row bleeds to the screen edges so
+   the next card peeks in, which is what says there is more to swipe to; the padding keeps the shadows unclipped. */
+@media (max-width: 639px) {
+  .content-swipe .content-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 1.25rem;
+    margin-inline: -1.25rem;
+    padding: 0.25rem 1.25rem 1.5rem;
+    scrollbar-width: none;
+  }
+
+  .content-swipe .content-grid > * {
+    flex: 0 0 82%;
+    scroll-snap-align: start;
+  }
+}
+
 /* HOD Games goal flash. The card rings in the accent and the new score pops; nothing moves after that, because a
    scoreline that keeps bouncing is unreadable on the phone it is checked on. */
 @keyframes hod-goal {

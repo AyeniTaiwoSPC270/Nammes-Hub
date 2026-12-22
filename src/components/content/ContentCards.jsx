@@ -104,9 +104,9 @@ export function ContentGrid({ theme, className = '', children }) {
  * A page's worth of cards: an optional featured story, then the grid. Both live inside one `ContentLook` so
  * the featured card inherits the same vars as the cards below it.
  */
-export function ContentFeed({ theme, featured = null, gap = 'gap-5', children }) {
+export function ContentFeed({ theme, featured = null, gap = 'gap-5', className = '', children }) {
   return (
-    <ContentLook theme={theme} className={['flex flex-col', gap].join(' ')}>
+    <ContentLook theme={theme} className={['flex flex-col', gap, className].filter(Boolean).join(' ')}>
       {featured}
       <div className="content-grid">{children}</div>
     </ContentLook>

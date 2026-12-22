@@ -395,15 +395,12 @@ export function ContentDesignBody({ page }) {
                 feature -- so this says which block it touches, in the toast, rather than leaving the admin
                 to work out why the whole page changed. */}
             <div className="flex flex-col gap-2 rounded-md border border-hairline bg-surface p-3">
-              {/* Home has no blog block, so there is nothing for that switch to restyle. */}
-              {page !== 'blog' && (
-                <Toggle
-                  checked={onHome}
-                  onChange={toggleHome}
-                  label="Use this design on the home page"
-                  description={`Applies to the ${label.toLowerCase()} block on the home page only.`}
-                />
-              )}
+              <Toggle
+                checked={onHome}
+                onChange={toggleHome}
+                label="Use this design on the home page"
+                description={`Applies to the ${label.toLowerCase()} block on the home page only.`}
+              />
 
               {/* Only news has video, and only while the kill switch is on: an events default here
                   would be a control over nothing. The hook above is unconditional either way. */}
