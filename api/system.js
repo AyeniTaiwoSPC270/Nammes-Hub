@@ -16,6 +16,10 @@ import {
 } from './_lib/handlers/opportunityPreview.js'
 // Named exports for the same reason og.js's are: the default is an already-built handler.
 import { createMerchShareHandler, createMerchCardHandler } from './_lib/handlers/merchShare.js'
+import {
+  createItemPreviewHandler,
+  createItemImageHandler,
+} from './_lib/handlers/itemPreview.js'
 import merchNotify from './_lib/handlers/merch-notify.js'
 import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
@@ -31,6 +35,9 @@ import alertTest from './_lib/handlers/alert-test.js'
 // taken, so an OG endpoint of its own would have to displace a working one. Moving it later is a one-entry change
 // should previews turn out to cold-start slowly, and nothing else depends on it being here.
 const ACTIONS = {
+  // A single event or form, shared as itself.
+  'item-preview': createItemPreviewHandler(),
+  'item-image': createItemImageHandler(),
   'admin-issues': adminIssues,
   'admin-search': adminSearch,
   // The public palette. Same function: the twelve-slot budget again, and the two searches never run

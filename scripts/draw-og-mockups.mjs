@@ -146,6 +146,185 @@ const drawings = {
   },
 }
 
+// The rest of the site. A few shared shapes, so each drawing stays a few lines.
+const sheet = (x) => box(x, 620, 55, 520, 520, PAPER, 22)
+
+function pill(x, text, left, top, width, fill, colour) {
+  box(x, left, top, width, 52, fill, 12)
+  label(x, text, left + width / 2, top + 27, 22, colour, 'center')
+}
+
+function field(x, name, top) {
+  label(x, name, 668, top, 20)
+  box(x, 668, top + 18, 424, 50, CREAM, 10)
+}
+
+function disc(x, left, top, radius, fill) {
+  x.fillStyle = fill
+  x.beginPath()
+  x.arc(left, top, radius, 0, Math.PI * 2)
+  x.fill()
+}
+
+function tiles(x, names) {
+  names.forEach((name, i) => {
+    const left = 620 + (i % 2) * 268
+    const top = 135 + Math.floor(i / 2) * 188
+    box(x, left, top, 252, 170, i % 3 ? ORANGE : LEAF, 18)
+    label(x, name, left + 126, top + 86, 34, '#fff', 'center')
+  })
+}
+
+Object.assign(drawings, {
+  contact(x) {
+    sheet(x)
+    field(x, 'Name', 100)
+    field(x, 'Email', 200)
+    label(x, 'Message', 668, 300, 20)
+    box(x, 668, 318, 424, 140, CREAM, 10)
+    pill(x, 'Send', 668, 488, 150, ORANGE, '#fff')
+  },
+
+  excos(x) {
+    const roles = ['President', 'Vice President', 'Gen. Secretary', 'Fin. Secretary']
+    roles.forEach((role, i) => {
+      const left = 620 + (i % 2) * 268
+      const top = 55 + Math.floor(i / 2) * 268
+      box(x, left, top, 252, 252, PAPER, 18)
+      disc(x, left + 126, top + 92, 56, i % 2 ? PEACH : '#e6f0ea')
+      disc(x, left + 126, top + 76, 20, i % 2 ? ORANGE : LEAF)
+      box(x, left + 92, top + 102, 68, 34, i % 2 ? ORANGE : LEAF, 17)
+      label(x, role, left + 126, top + 188, 22, GREEN, 'center')
+      bar(x, left + 66, top + 214, 120)
+    })
+  },
+
+  forms(x) {
+    sheet(x)
+    box(x, 620, 55, 520, 20, ORANGE, 8)
+    for (let q = 0; q < 3; q++) {
+      const top = 118 + q * 132
+      bar(x, 668, top, 320, GREEN, 18)
+      for (let o = 0; o < 2; o++) {
+        disc(x, 682, top + 50 + o * 36, 13, o === 0 && q < 2 ? LEAF : LINE)
+        bar(x, 710, top + 44 + o * 36, 220 - o * 60)
+      }
+    }
+    pill(x, 'Submit', 668, 505, 170, GREEN, '#fff')
+  },
+
+  cgpa(x) {
+    box(x, 660, 45, 440, 540, PAPER, 26)
+    box(x, 692, 77, 376, 130, GREEN, 14)
+    label(x, 'CGPA', 716, 112, 24, '#a9c2b5')
+    label(x, '— . ——', 1044, 164, 54, '#fff', 'right')
+    ;['A', 'B', 'C', 'D', 'E', 'F', '+', '−', '='].forEach((key, i) => {
+      const left = 692 + (i % 3) * 130
+      const top = 232 + Math.floor(i / 3) * 112
+      box(x, left, top, 116, 96, key === '=' ? ORANGE : CREAM, 14)
+      label(x, key, left + 58, top + 50, 34, key === '=' ? '#fff' : GREEN, 'center')
+    })
+  },
+
+  curriculum(x) {
+    ;['100L', '200L', '300L', '400L', '500L'].forEach((level, i) => {
+      const left = 600 + i * 74
+      const top = 470 - i * 100
+      box(x, left, top, 560 - i * 74, 84, i % 2 ? CREAM : PAPER, 14)
+      label(x, level, left + 24, top + 43, 30, i % 2 ? ORANGE : LEAF)
+    })
+  },
+
+  privacy(x) {
+    sheet(x)
+    x.fillStyle = LEAF
+    x.beginPath()
+    x.moveTo(880, 110)
+    x.lineTo(1040, 170)
+    x.bezierCurveTo(1040, 360, 980, 460, 880, 520)
+    x.bezierCurveTo(780, 460, 720, 360, 720, 170)
+    x.closePath()
+    x.fill()
+    x.strokeStyle = '#fff'
+    x.lineWidth = 26
+    x.lineCap = 'round'
+    x.lineJoin = 'round'
+    x.beginPath()
+    x.moveTo(815, 300)
+    x.lineTo(862, 350)
+    x.lineTo(950, 245)
+    x.stroke()
+  },
+
+  follow(x) {
+    tiles(x, ['Instagram', 'WhatsApp', 'LinkedIn', 'YouTube'])
+  },
+
+  practice(x) {
+    sheet(x)
+    bar(x, 668, 108, 424, CREAM, 18)
+    bar(x, 668, 108, 190, ORANGE, 18)
+    bar(x, 668, 172, 400, GREEN, 24)
+    bar(x, 668, 212, 260, GREEN, 24)
+    ;['A', 'B', 'C', 'D'].forEach((letter, i) => {
+      const top = 270 + i * 70
+      box(x, 668, top, 424, 56, i === 1 ? '#e6f0ea' : CREAM, 12)
+      label(x, letter, 696, top + 29, 24, i === 1 ? LEAF : GREEN, 'center')
+      bar(x, 730, top + 22, [240, 190, 280, 160][i], i === 1 ? LEAF : LINE)
+    })
+  },
+
+  make(x) {
+    sheet(x)
+    label(x, 'New question', 668, 112, 30)
+    box(x, 668, 150, 424, 90, CREAM, 12)
+    ;[ORANGE, LEAF, '#2563eb', '#a85c00'].forEach((fill, i) => {
+      const top = 264 + i * 62
+      box(x, 668, top, 424, 50, fill, 10)
+      bar(x, 694, top + 19, 210, 'rgba(255,255,255,0.75)')
+    })
+    disc(x, 1110, 540, 54, ORANGE)
+    label(x, '+', 1110, 538, 64, '#fff', 'center')
+  },
+
+  play(x) {
+    box(x, 735, 40, 290, 550, '#000904', 44)
+    box(x, 751, 56, 258, 518, PAPER, 30)
+    label(x, 'Game code', 880, 150, 26, GREEN, 'center')
+    for (let i = 0; i < 4; i++) box(x, 773 + i * 55, 190, 48, 66, CREAM, 10)
+    bar(x, 783, 300, 194, LINE, 40)
+    pill(x, 'Join', 783, 370, 194, ORANGE, '#fff')
+    x.drawImage(mark, 844, 462, 72, 72)
+  },
+
+  battle(x) {
+    for (const [left, name, fill] of [[610, 'You', LEAF], [930, 'Friend', ORANGE]]) {
+      box(x, left, 150, 220, 330, PAPER, 22)
+      disc(x, left + 110, 260, 62, fill)
+      label(x, name, left + 110, 370, 30, GREEN, 'center')
+      bar(x, left + 40, 420, 140, fill, 18)
+    }
+    disc(x, 880, 315, 62, CREAM)
+    label(x, 'VS', 880, 317, 40, GREEN, 'center')
+  },
+
+  set(x) {
+    box(x, 690, 90, 440, 450, '#2d4a3b', 22)
+    box(x, 650, 70, 440, 450, PAPER, 22)
+    label(x, '?', 870, 240, 190, ORANGE, 'center')
+    bar(x, 730, 390, 280, GREEN, 20)
+    pill(x, 'Start', 790, 432, 160, LEAF, '#fff')
+  },
+
+  login(x) {
+    sheet(x)
+    x.drawImage(mark, 836, 90, 88, 88)
+    field(x, 'Email', 220)
+    field(x, 'Password', 322)
+    pill(x, 'Sign in', 668, 448, 424, GREEN, '#fff')
+  },
+})
+
 for (const [slug, draw] of Object.entries(drawings)) {
   const canvas = createCanvas(1200, 630)
   const ctx = canvas.getContext('2d')

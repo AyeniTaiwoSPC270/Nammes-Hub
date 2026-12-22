@@ -77,7 +77,7 @@ export function wrapTitle(ctx, text, maxWidth, maxLines = MAX_TITLE_LINES) {
  * Hub mark; either may be null, and the card must still be worth pasting into a chat -- a missing
  * photo becomes the Hub gradient, a missing logo becomes the wordmark in text.
  */
-export async function renderNewsCard({ title, imageBuffer = null, logoBuffer = null } = {}) {
+export async function renderNewsCard({ title, imageBuffer = null, logoBuffer = null, eyebrow = 'NEWS' } = {}) {
   ensureFonts()
   const canvas = createCanvas(OG_WIDTH, OG_HEIGHT)
   const ctx = canvas.getContext('2d')
@@ -93,7 +93,7 @@ export async function renderNewsCard({ title, imageBuffer = null, logoBuffer = n
   ctx.fillStyle = ORANGE
   ctx.font = 'bold 26px "Public Sans Bold"'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillText('NEWS', MARGIN, titleTop - 18)
+  ctx.fillText(eyebrow, MARGIN, titleTop - 18)
 
   ctx.fillStyle = WHITE
   ctx.font = `bold ${TITLE_SIZE}px "Public Sans Bold"`

@@ -93,7 +93,22 @@
       "destination": "/api/system?action=opportunity-preview&key=$1"
     },
     {
-      "source": "/(about|events|news|opportunities|awards|calendar|outlines|resources|timetable|quiz|merch|hod-games)",
+      "source": "/(events|forms)/([^/]+)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(?:facebookexternalhit|meta-externalagent|whatsapp|twitterbot|slackbot|linkedinbot|telegrambot|discordbot|skypeuripreview|pinterest|redditbot|vkshare|embedly|iframely|bitlybot|quora link preview).*" }],
+      "destination": "/api/system?action=item-preview&type=$1&id=$2"
+    },
+    {
+      "source": "/(outlines|timetable|resources|hod-games|merch|play|practice|battle|set)/(.*)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(?:facebookexternalhit|meta-externalagent|whatsapp|twitterbot|slackbot|linkedinbot|telegrambot|discordbot|skypeuripreview|pinterest|redditbot|vkshare|embedly|iframely|bitlybot|quora link preview).*" }],
+      "destination": "/api/system?action=page-preview&page=$1"
+    },
+    {
+      "source": "/(signup|forgot-password|reset-password)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(?:facebookexternalhit|meta-externalagent|whatsapp|twitterbot|slackbot|linkedinbot|telegrambot|discordbot|skypeuripreview|pinterest|redditbot|vkshare|embedly|iframely|bitlybot|quora link preview).*" }],
+      "destination": "/api/system?action=page-preview&page=login"
+    },
+    {
+      "source": "/(about|events|news|opportunities|awards|calendar|outlines|resources|timetable|quiz|merch|hod-games|contact|excos|forms|cgpa|curriculum|privacy|follow|practice|make|play|battle|set|login)",
       "has": [
         {
           "type": "header",
