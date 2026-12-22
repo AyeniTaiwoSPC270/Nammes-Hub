@@ -199,6 +199,8 @@ export const OG_PAGES = [
   {
     slug: 'spotlight',
     path: '/spotlight',
+    // Drawn by storyCardRender.js, so it has no photograph.
+    drawn: true,
     eyebrow: 'Community',
     title: 'Spotlight',
     description: 'People in the department doing wonderful things.',
@@ -207,6 +209,8 @@ export const OG_PAGES = [
   {
     slug: 'blog',
     path: '/blog',
+    // Drawn by storyCardRender.js, so it has no photograph.
+    drawn: true,
     eyebrow: 'Community',
     title: 'Blog',
     description: 'Stories, advice and reflections from the department.',

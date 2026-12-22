@@ -1,10 +1,12 @@
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { renderPage, siteOrigin } from './og.js'
 import { readShell } from './newsPreview.js'
-import { renderNewsCard, OG_WIDTH, OG_HEIGHT } from '../newsCardRender.js'
+import { OG_WIDTH, OG_HEIGHT } from '../newsCardRender.js'
+import { renderStoryCard } from '../storyCardRender.js'
 import { fetchImageBytes, readHubMark } from '../cardAssets.js'
 import { isShareBot } from '../shareBots.js'
-import { richTextPlain } from '../../../src/lib/richText.js'
+import { readingMinutes, richTextPlain } from '../../../src/lib/richText.js'
+import { kindLabel, spotlightHeadline } from '../../../src/components/stories/storyFormat.js'
 
 // Link previews for one spotlight or blog post, the same two-audience trick as newsPreview.js. Only a
 // published row is ever read, and only while its feature is switched on: the service role sees drafts.
@@ -13,15 +15,15 @@ export const STORY_TYPES = {
   spotlight: {
     table: 'spotlights',
     flag: 'spotlight',
-    eyebrow: 'SPOTLIGHT',
-    columns: 'slug, name, headline, bio, photo_url',
+    columns: 'slug, name, kind, headline, bio, photo_url',
+    card: (row) => ({ kind: kindLabel(row.kind), title: spotlightHeadline(row), summary: row.headline }),
     view: (row) => ({ title: row.name, description: row.headline || row.bio, image: row.photo_url }),
   },
   blog: {
     table: 'blog_posts',
     flag: 'blog',
-    eyebrow: 'BLOG',
-    columns: 'slug, title, summary, body, cover_url',
+    columns: 'slug, title, summary, body, cover_url, tags',
+    card: (row) => ({ tag: row.tags?.[0], minutes: readingMinutes(row.body), title: row.title, summary: row.summary }),
     view: (row) => ({ title: row.title, description: row.summary || richTextPlain(row.body), image: row.cover_url }),
   },
 }
@@ -79,7 +81,7 @@ export function createStoryImageHandler({ getClient = getSupabaseAdmin, fetchIma
     }
     const view = type.view(row)
     const imageBuffer = view.image ? await fetchImage(view.image) : null
-    const png = await renderNewsCard({ title: view.title, eyebrow: type.eyebrow, imageBuffer, logoBuffer: logo() })
+    const png = await renderStoryCard(req.query.type, { ...type.card(row), imageBuffer, markBuffer: logo() })
     res.setHeader('Cache-Control', 'public, s-maxage=86400')
     res.setHeader('Content-Type', 'image/png')
     res.status(200).send(png)
