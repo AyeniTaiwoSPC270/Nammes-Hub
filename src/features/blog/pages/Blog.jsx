@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageBanner from '../../../components/PageBanner'
+import Reveal from '../../../components/ui/Reveal'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { SkeletonCard } from '../../../components/ui/Skeleton'
-import { ContentFeed, StoryCard } from '../../../components/content/ContentCards'
+import { ContentFeed, StoryCard, staggerDelay } from '../../../components/content/ContentCards'
 import StoryGate from '../../../components/stories/StoryGate'
 import FollowButton from '../../../components/stories/FollowButton'
 import { storyDate } from '../../../components/stories/storyFormat'
@@ -69,17 +70,18 @@ function PostList() {
           <EmptyState icon="article" title="No posts yet" />
         ) : (
           <ContentFeed theme={theme}>
-            {shown.map((row) => (
-              <StoryCard
-                key={row.id}
-                to={`/blog/${row.slug}`}
-                theme={theme}
-                image={row.cover_url}
-                eyebrow={row.tags[0]}
-                title={row.title}
-                excerpt={row.summary}
-                meta={[row.author_name, storyDate(row.published_at)].filter(Boolean).join(' · ')}
-              />
+            {shown.map((row, i) => (
+              <Reveal key={row.id} delay={staggerDelay(theme, i)}>
+                <StoryCard
+                  to={`/blog/${row.slug}`}
+                  theme={theme}
+                  image={row.cover_url}
+                  eyebrow={row.tags[0]}
+                  title={row.title}
+                  excerpt={row.summary}
+                  meta={[row.author_name, storyDate(row.published_at)].filter(Boolean).join(' · ')}
+                />
+              </Reveal>
             ))}
           </ContentFeed>
         )}

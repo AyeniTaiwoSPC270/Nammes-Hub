@@ -1,4 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
+import ImageReveal from '../../../components/ui/ImageReveal'
+import Reveal from '../../../components/ui/Reveal'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { SkeletonText } from '../../../components/ui/Skeleton'
@@ -59,9 +61,11 @@ function Article() {
           <span>{['The NAMMES Blog', ...post.tags].join(' · ')}</span>
           <span>{readingMinutes(post.body)} min read</span>
         </p>
-        <h1 className="mt-4 break-words border-y-4 border-brand py-5 text-center text-4xl font-bold leading-[1.1] text-ink-900 sm:text-6xl">
-          {post.title}
-        </h1>
+        <Reveal>
+          <h1 className="mt-4 break-words border-y-4 border-brand py-5 text-center text-4xl font-bold leading-[1.1] text-ink-900 sm:text-6xl">
+            {post.title}
+          </h1>
+        </Reveal>
         {post.summary && (
           <div className="mt-8 grid grid-cols-[2.75rem_1fr] gap-4 sm:grid-cols-[4rem_1fr] sm:gap-6">
             <span aria-hidden="true" className="size-11 rounded-lg bg-orange-500 sm:size-16" />
@@ -69,24 +73,30 @@ function Article() {
           </div>
         )}
 
-        <article className={`mt-8 flow-root ${post.cover_url ? '' : 'mx-auto max-w-[720px]'}`}>
-          {post.cover_url && (
-            <figure className="mb-6 rounded-lg border border-hairline bg-surface p-3 shadow-md lg:float-right lg:ml-9 lg:w-[46%]">
-              <img src={post.cover_url} alt="" decoding="async" className="h-auto max-h-[68vh] w-full rounded-md object-cover" />
-            </figure>
-          )}
-          <RichBody text={post.body} flow boxedQuotes />
-        </article>
+        <Reveal delay={0.12}>
+          <article className={`mt-8 flow-root ${post.cover_url ? '' : 'mx-auto max-w-[720px]'}`}>
+            {post.cover_url && (
+              <figure className="mb-6 rounded-lg border border-hairline bg-surface p-3 shadow-md lg:float-right lg:ml-9 lg:w-[46%]">
+                <div className="overflow-hidden rounded-md">
+                  <ImageReveal src={post.cover_url} alt="" decoding="async" className="h-auto max-h-[68vh] w-full object-cover" />
+                </div>
+              </figure>
+            )}
+            <RichBody text={post.body} flow boxedQuotes />
+          </article>
+        </Reveal>
 
         <p className="mt-8 text-xs font-semibold uppercase tracking-[.05em] text-ink-muted">
           {[post.author_name && `By ${post.author_name}`, storyDate(post.published_at)].filter(Boolean).join(' · ')}
         </p>
         {post.status === 'published' && (
-          <div className="mt-6 border-t border-hairline pt-6">
-            <ShareRow title={post.title} path={`/blog/${post.slug}`} />
-            <Engagement type="blog" id={post.id} />
-            <div className="mt-6"><ReportProblem title={post.title} /></div>
-          </div>
+          <Reveal>
+            <div className="mt-6 border-t border-hairline pt-6">
+              <ShareRow title={post.title} path={`/blog/${post.slug}`} />
+              <Engagement type="blog" id={post.id} />
+              <div className="mt-6"><ReportProblem title={post.title} /></div>
+            </div>
+          </Reveal>
         )}
       </div>
     </ContentLook>
