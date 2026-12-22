@@ -28,7 +28,7 @@ describe('AuthShell', () => {
   it('links the crest and wordmark back to the site, the only way home on these routes', () => {
     const html = render(null)
     expect(html).toContain('href="/"')
-    expect(html).toContain('NAMMES Hub home')
+    expect(html).toContain('NAMMES HUB home')
   })
 
   it('keeps the same three capabilities on every screen', () => {

@@ -10,7 +10,7 @@ import { createPagePreviewHandler } from './handlers/pagePreview.js'
 // `/outlines` pasted into WhatsApp previewed as the front page, because WhatsApp read the shell's tags and
 // stopped, and the shell has one set of tags for the whole site.
 
-const SHELL = '<!doctype html><html><head><meta property="og:title" content="NAMMES Hub"></head></html>'
+const SHELL = '<!doctype html><html><head><meta property="og:title" content="NAMMES HUB"></head></html>'
 const ROOT = path.resolve(import.meta.dirname, '../..')
 const vercel = JSON.parse(readFileSync(path.join(ROOT, 'vercel.json'), 'utf8'))
 
@@ -64,7 +64,7 @@ describe('a top-level route previews as itself', () => {
     expect(res.statusCode).toBe(200)
     expect(res.headers['Content-Type']).toContain('text/html')
     // Absolute, or the crawler has nothing to fetch.
-    expect(cardOf(res.body)).toMatch(/^https:\/\/[^/]+\/og\/[a-z-]+\.png$/)
+    expect(cardOf(res.body)).toMatch(/^https:\/\/[^/]+\/og\/[a-z-]+\.jpg$/)
     expect(cardOf(res.body)).toContain(ogCardPath(page.slug))
     // The dimensions are only claimed for a generated card, and this one is 1200x630 by construction.
     expect(res.body).toContain('property="og:image:width" content="1200"')
@@ -81,8 +81,8 @@ describe('a top-level route previews as itself', () => {
 
   it('carries the page title with the site name, matching what the browser hook sets', async () => {
     const res = await run({ page: 'outlines' })
-    expect(res.body).toContain('<title>Course outlines · NAMMES Hub</title>')
-    expect(res.body).toContain('property="og:title" content="Course outlines · NAMMES Hub"')
+    expect(res.body).toContain('<title>Course outlines · NAMMES HUB</title>')
+    expect(res.body).toContain('property="og:title" content="Course outlines · NAMMES HUB"')
   })
 
   it('answers every scraper on the list, including the ones that send Mozilla', async () => {

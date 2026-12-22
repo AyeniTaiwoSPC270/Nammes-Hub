@@ -46,14 +46,14 @@ const SECTIONS = [
 
 export default function Privacy() {
   useEffect(() => {
-    document.title = 'Privacy · NAMMES Hub'
+    document.title = 'Privacy · NAMMES HUB'
   }, [])
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="font-display text-3xl font-bold text-ink-900">Privacy notice</h1>
       <p className="mt-3 text-ink-muted">
-        NAMMES Hub is run by the department’s student executives. This page says, in ordinary words, what the site knows
+        NAMMES HUB is run by the department’s student executives. This page says, in ordinary words, what the site knows
         about you, why, and how to have it removed.
       </p>
 

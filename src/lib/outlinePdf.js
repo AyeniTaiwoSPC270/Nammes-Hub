@@ -43,7 +43,7 @@ function renderMastheadRow(doc, ctx, eyebrow) {
   doc.setFont('PublicSans', 'bold')
   doc.setFontSize(11)
   doc.setTextColor(...COLOR.forest)
-  doc.text('NAMMES Hub', ctx.pageWidth - ctx.margin - logoWidth - 2, y, { align: 'right' })
+  doc.text('NAMMES HUB', ctx.pageWidth - ctx.margin - logoWidth - 2, y, { align: 'right' })
 
   return y
 }
@@ -194,7 +194,7 @@ function renderCoverPage(doc, ctx, { level, semester, courses }) {
   doc.setFont('PublicSans', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(...COLOR.mutedInk)
-  doc.text('NAMMES Hub — Department Course Outlines', ctx.margin, y)
+  doc.text('NAMMES HUB — Department Course Outlines', ctx.margin, y)
   doc.setFont('courier', 'normal')
   doc.setFontSize(8)
   doc.text(

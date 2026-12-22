@@ -1,5 +1,6 @@
 import { formatScore } from '../hodPresets.js'
 import { teamLabel } from '../hodStandings.js'
+import { ogCardPath } from '../ogPages.js'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 
 // A stage's public name. `src/lib/hodView.js` has the same map for the pages, but that module is browser-side;
@@ -20,7 +21,7 @@ const HOD_STAGES = { group: 'Group', quarter: 'Quarter-final', semi: 'Semi-final
 //
 // No auth, and nothing here reads a secret: every value rendered is either a constant or public text, escaped.
 
-const SITE = 'Nammes Hub'
+const SITE = 'NAMMES HUB'
 
 // A quiz title is admin-authored and lands inside <meta content="...">. Unescaped, this endpoint is a reflected XSS
 // sink on a public URL. `'` becomes &#x27; because that is what React emits, so the two agree.
@@ -37,16 +38,19 @@ export function escapeHtml(value) {
 // anyone opening the link in a browser is redirected to this path instead.
 export const PREVIEWS = {
   join: {
+    card: 'quiz',
     title: 'A live quiz is waiting',
     description: 'Join on your phone and answer along with everyone else. Tap the link to get in.',
     target: (q) => `/play?code=${encodeURIComponent(q.code ?? '')}`,
   },
   battle: {
+    card: 'quiz',
     title: 'A quiz battle is waiting',
     description: 'Someone is waiting to play you. Answer fast, answer right, and take the round.',
     target: (q) => `/battle?code=${encodeURIComponent(q.code ?? '')}`,
   },
   result: {
+    card: 'quiz',
     title: 'Quiz results',
     description: 'The final leaderboard for this quiz. Open the link to see the board.',
     target: (q) => (UUID.test(String(q.session ?? '')) ? `/host/${q.session}` : '/'),
@@ -54,6 +58,7 @@ export const PREVIEWS = {
   // An HOD result is shared into a WhatsApp group, the same audience as a quiz. The match was already
   // published on the public page, so naming the levels and the score discloses nothing new.
   'hod-match': {
+    card: 'hod-games',
     title: 'An HOD Games result',
     description: 'Open the link for the score, the lineups and the player of the match vote.',
     target: (q) => (UUID.test(String(q.match ?? '')) ? `/hod-games/match/${q.match}` : '/hod-games'),
@@ -69,7 +74,7 @@ export function renderPage({ title, description, path = '/', image, imageWidth, 
   const url = `${origin}${path}`
   // The article card passes its own generated image; a quiz preview falls back to the home card, which is 1200x630
   // and therefore fills the card the tags promise. It used to fall back to logo.png, a near-square crest.
-  const imageHref = image ? String(image) : `${origin}/og/home.png`
+  const imageHref = image ? String(image) : `${origin}/og/home.jpg`
   // Only the fallback card has known dimensions. A flyer or a photo has whatever shape it was uploaded at, and
   // telling a scraper 1200x630 about it would crop the picture in the preview.
   const width = image ? imageWidth : (imageWidth ?? 1200)
@@ -182,7 +187,8 @@ export function createOgHandler(getClient) {
     // share feature becomes the reason a game feels slow.
     res.setHeader('Cache-Control', 'public, max-age=300')
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
-    res.status(200).send(renderPage({ ...copy, path: preview.target(query) }))
+    const image = `https://${siteOrigin()}${ogCardPath(preview.card)}`
+    res.status(200).send(renderPage({ ...copy, path: preview.target(query), image, imageWidth: 1200, imageHeight: 630 }))
   }
 }
 

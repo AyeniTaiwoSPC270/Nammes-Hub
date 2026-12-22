@@ -67,7 +67,7 @@ export default async function handler(req, res) {
         variant: 'campaign',
         name: nominee.name,
         categoryTitle: category?.title || '',
-        seasonTitle: season?.title || 'NAMMES Hub Awards',
+        seasonTitle: season?.title || 'NAMMES HUB Awards',
         photoBuffer,
       })
       res.setHeader('Content-Type', 'image/png')

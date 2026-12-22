@@ -294,7 +294,7 @@ function Landing({ info, onTake, busy, error }) {
         </form>
       )}
       <Link to="/battle" className="text-center text-sm font-semibold text-orange-500">Start your own battle</Link>
-      <Link to="/" className="text-center text-sm font-semibold text-ink-muted">Back to NAMMES Hub</Link>
+      <Link to="/" className="text-center text-sm font-semibold text-ink-muted">Back to NAMMES HUB</Link>
     </Shell>
   )
 }
@@ -305,7 +305,7 @@ function ShareBox({ code }) {
   async function share() {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Battle me on NAMMES Hub', url: link })
+        await navigator.share({ title: 'Battle me on NAMMES HUB', url: link })
         return
       }
     } catch {
@@ -447,7 +447,7 @@ function FinalBoard({ view, onRematch, onBack, busy }) {
       )}
       <button type="button" disabled={busy} onClick={onRematch} className={`${bigButton} bg-orange-500 text-white`}>{view.mode === 'duel' && opponent.isBot ? 'Rematch' : 'New battle'}</button>
       <button type="button" disabled={busy} onClick={onBack} className="mx-auto min-h-11 px-4 text-sm font-semibold text-orange-500 underline">Back to battles</button>
-      <Link to="/" className="text-center text-sm font-semibold text-ink-muted">Back to NAMMES Hub</Link>
+      <Link to="/" className="text-center text-sm font-semibold text-ink-muted">Back to NAMMES HUB</Link>
       </Shell>
       {cardOpen && view.code && (
         <ResultCardModal

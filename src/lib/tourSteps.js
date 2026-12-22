@@ -8,7 +8,7 @@
 export const CAROUSEL_SLIDES = [
   {
     eyebrow: 'Welcome',
-    heading: 'Welcome to NAMMES Hub',
+    heading: 'Welcome to NAMMES HUB',
     body: 'Your one place for outlines, events, opportunities, and everything else the association publishes.',
   },
   {

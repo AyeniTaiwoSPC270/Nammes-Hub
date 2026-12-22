@@ -110,7 +110,7 @@ export default function Footer() {
         <div className="max-w-88 min-w-56 flex-[2]">
           <span className="inline-flex items-center gap-2 whitespace-nowrap font-display text-2xl font-bold text-white">
             <img src="/logo-small.png" alt="" width="36" height="36" loading="lazy" decoding="async" className="h-9 w-9" />
-            NAMMES Hub
+            NAMMES HUB
           </span>
           <span className="mt-2 block h-0.5 w-10 rounded-full bg-orange-500" />
           <p className="mt-4 text-sm leading-relaxed">
@@ -151,7 +151,7 @@ export default function Footer() {
       </div>
 
       <div className="mx-auto flex max-w-[1080px] flex-wrap justify-between gap-2 border-t border-white/10 px-8 py-5 text-xs text-white/50">
-        <span>&copy; {year} NAMMES Hub. All rights reserved.</span>
+        <span>&copy; {year} NAMMES HUB. All rights reserved.</span>
         <span>University of Lagos, Faculty of Engineering</span>
       </div>
 

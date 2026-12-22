@@ -118,7 +118,7 @@ export function analyticsPdfModel(data, generatedAt = new Date()) {
   ]
 
   return {
-    title: 'NAMMES Hub — Analytics',
+    title: 'NAMMES HUB — Analytics',
     period,
     generatedAt: formatStamp(generatedAt),
     tiles,

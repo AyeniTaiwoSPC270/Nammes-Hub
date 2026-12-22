@@ -81,7 +81,7 @@ class Boundary extends Component {
       return (
         <div className="mx-auto max-w-[880px] px-5 py-12 sm:px-6">
           <div className="rounded-lg border border-hairline bg-surface p-10 text-center shadow-md">
-            <p className="text-ink-muted">Loading the latest version of NAMMES Hub…</p>
+            <p className="text-ink-muted">Loading the latest version of NAMMES HUB…</p>
           </div>
         </div>
       )

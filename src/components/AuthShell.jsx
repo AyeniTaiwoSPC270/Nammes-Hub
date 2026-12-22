@@ -19,18 +19,18 @@ function Lockup({ compact = false }) {
   return (
     <Link
       to="/"
-      aria-label="NAMMES Hub home"
+      aria-label="NAMMES HUB home"
       className="flex items-center gap-3 rounded-sm text-white no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
     >
       <span className={compact ? 'flex h-11 w-11 items-center justify-center rounded-[10px] bg-white' : 'flex h-14 w-14 items-center justify-center rounded-xl bg-white'}>
         <img
           src="/nammes-hub-mark.svg"
-          alt="NAMMES Hub"
+          alt="NAMMES HUB"
           className={compact ? 'h-9 w-9 object-contain' : 'h-11 w-11 object-contain'}
         />
       </span>
       <span className={compact ? 'font-display text-base font-bold leading-tight' : 'font-display text-xl font-bold leading-tight'}>
-        NAMMES Hub
+        NAMMES HUB
         <em className="mt-1 block not-italic font-medium uppercase tracking-[.16em] text-white/50 text-[9px]">University of Lagos</em>
       </span>
     </Link>

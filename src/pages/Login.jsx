@@ -133,7 +133,7 @@ export default function Login() {
         </div>
 
         <p className="mt-5 text-center text-sm text-ink-muted">
-          New to NAMMES Hub?{' '}
+          New to NAMMES HUB?{' '}
           <Link to="/signup" className="font-semibold text-brand no-underline hover:text-orange-600 hover:underline">
             Create an account
           </Link>

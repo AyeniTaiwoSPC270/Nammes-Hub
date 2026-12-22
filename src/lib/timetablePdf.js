@@ -140,7 +140,7 @@ export async function downloadTimetablePdf({ level, semester, type, rows }) {
   doc.setFont('PublicSans', 'bold')
   doc.setFontSize(11)
   doc.setTextColor(...COLOR.forest)
-  doc.text('NAMMES Hub', pageWidth - margin - logoWidth - 2, y, { align: 'right' })
+  doc.text('NAMMES HUB', pageWidth - margin - logoWidth - 2, y, { align: 'right' })
 
   y += 8
   doc.setFont('PublicSans', 'bold')
@@ -152,7 +152,7 @@ export async function downloadTimetablePdf({ level, semester, type, rows }) {
   doc.setFont('PublicSans', 'normal')
   doc.setFontSize(9)
   doc.setTextColor(...COLOR.mutedInk)
-  doc.text('NAMMES Hub — Department Timetable', margin, y)
+  doc.text('NAMMES HUB — Department Timetable', margin, y)
   doc.setFont('courier', 'normal')
   doc.setFontSize(8)
   doc.text(`Generated on ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`, pageWidth - margin, y, { align: 'right' })

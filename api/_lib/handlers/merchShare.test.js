@@ -119,7 +119,7 @@ describe('merch-share preview', () => {
       await make(options)(crawler(ITEM.id), res)
 
       expect(res.statusCode).toBe(200)
-      expect(res.body).toContain('NAMMES Hub merch')
+      expect(res.body).toContain('NAMMES HUB merch')
       expect(res.body).not.toContain('NAMMES hoodie')
     }
   })

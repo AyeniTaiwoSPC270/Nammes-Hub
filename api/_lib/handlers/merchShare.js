@@ -31,8 +31,8 @@ const IMAGE_BUCKET = 'merch-images'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 const GENERIC = {
-  title: 'NAMMES Hub merch',
-  description: 'Official NAMMES Hub merch. See what is on sale and how to get it.',
+  title: 'NAMMES HUB merch',
+  description: 'Official NAMMES HUB merch. See what is on sale and how to get it.',
   path: '/merch',
 }
 
@@ -91,7 +91,7 @@ export function createMerchShareHandler({ getClient = getSupabaseAdmin } = {}) {
     res.status(200).send(
       renderPage({
         title: item.name,
-        description: `${formatNaira(item.price_ngn)} — official NAMMES Hub merch. Open the link to order.`,
+        description: `${formatNaira(item.price_ngn)} — official NAMMES HUB merch. Open the link to order.`,
         path: `/merch/${item.id}`,
         image: `https://${siteOrigin()}/api/merch-share-card?id=${encodeURIComponent(item.id)}`,
         imageWidth: OG_WIDTH,

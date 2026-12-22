@@ -1,6 +1,7 @@
-import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { createCanvas } from '@napi-rs/canvas'
 import { ensureFonts } from './fonts.js'
 import { wrapTitle } from './newsCardRender.js'
+import { drawAddress, drawBackdrop, drawBrand, MARGIN, ORANGE, SOFT_WHITE, WHITE } from './ogDesign.js'
 import { formatDeadline } from './opportunityDeadline.js'
 
 // The 1200x630 Open Graph card for an opportunity listing. Server-only, like newsCardRender --
@@ -15,18 +16,8 @@ import { formatDeadline } from './opportunityDeadline.js'
 export const OG_WIDTH = 1200
 export const OG_HEIGHT = 630
 
-const MARGIN = 72
 const TITLE_SIZE = 56
 const META_SIZE = 28
-const BRAND = '#ea580c'
-const INK = '#ffffff'
-const META_INK = 'rgba(255, 255, 255, 0.86)'
-
-const SCRIM_TOP = 'rgba(9, 12, 22, 0.92)'
-const SCRIM_BOTTOM = 'rgba(9, 12, 22, 0.58)'
-
-const FALLBACK_TOP = '#111827'
-const FALLBACK_BOTTOM = '#9a3412'
 
 /** "Shell Nigeria · Internship · Closes 31 December 2026", with the parts the admin left out dropped. */
 export function opportunityCardMeta({ org, type, deadline } = {}) {
@@ -64,75 +55,36 @@ export async function renderOpportunityCard({
   const canvas = createCanvas(OG_WIDTH, OG_HEIGHT)
   const ctx = canvas.getContext('2d')
 
-  const gradient = ctx.createLinearGradient(0, 0, OG_WIDTH, OG_HEIGHT)
-  gradient.addColorStop(0, FALLBACK_TOP)
-  gradient.addColorStop(1, FALLBACK_BOTTOM)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, OG_WIDTH, OG_HEIGHT)
+  await drawBackdrop(ctx, OG_WIDTH, OG_HEIGHT, imageBuffer, { rightShade: 0.62 })
+  await drawBrand(ctx, logoBuffer)
 
-  if (imageBuffer) {
-    try {
-      const flyer = await loadImage(imageBuffer)
-      // Cover, not contain: a portrait flyer letterboxed onto a landscape card leaves bands of the
-      // gradient on both sides, which reads as a rendering fault rather than a design. The title is
-      // printed over it, so the flyer's own words are not the only way to identify the listing.
-      const scale = Math.max(OG_WIDTH / flyer.width, OG_HEIGHT / flyer.height)
-      const width = flyer.width * scale
-      const height = flyer.height * scale
-      ctx.drawImage(flyer, (OG_WIDTH - width) / 2, (OG_HEIGHT - height) / 2, width, height)
-    } catch {
-      // Truncated or unreadable upload: keep the gradient already drawn.
-    }
-  }
-
-  const scrim = ctx.createLinearGradient(0, 0, 0, OG_HEIGHT)
-  scrim.addColorStop(0, SCRIM_TOP)
-  scrim.addColorStop(1, SCRIM_BOTTOM)
-  ctx.fillStyle = scrim
-  ctx.fillRect(0, 0, OG_WIDTH, OG_HEIGHT)
-
-  let markHeight = 64
-  if (logoBuffer) {
-    try {
-      const logo = await loadImage(logoBuffer)
-      const markWidth = (logo.width / logo.height) * markHeight
-      ctx.drawImage(logo, MARGIN, MARGIN, markWidth, markHeight)
-    } catch {
-      drawWordmark(ctx)
-    }
-  } else {
-    drawWordmark(ctx)
-  }
-
-  // Meta line first, anchored to the bottom, then the title stacked above it. Anchoring from the
+  // Meta line first, anchored above the address, then the title stacked over it. Anchoring from the
   // bottom means one line and three lines both sit on the same baseline.
-  const metaY = OG_HEIGHT - MARGIN - META_SIZE
-  ctx.fillStyle = META_INK
-  ctx.font = `500 ${META_SIZE}px "Public Sans"`
-  ctx.textBaseline = 'top'
   const meta = opportunityCardMeta({ org, type, deadline })
+  const metaY = OG_HEIGHT - 150
+  ctx.fillStyle = SOFT_WHITE
+  ctx.font = `${META_SIZE}px "Public Sans"`
+  ctx.textBaseline = 'top'
   if (meta) ctx.fillText(fitLine(ctx, meta, OG_WIDTH - MARGIN * 2), MARGIN, metaY)
 
   const lineHeight = TITLE_SIZE + 12
-  ctx.fillStyle = INK
-  ctx.font = `bold ${TITLE_SIZE}px "Public Sans"`
+  ctx.font = `bold ${TITLE_SIZE}px "Public Sans Bold"`
   const lines = wrapTitle(ctx, title, OG_WIDTH - MARGIN * 2)
-  const titleTop = metaY - 28 - lines.length * lineHeight
+  const titleTop = metaY - 16 - lines.length * lineHeight
+
+  ctx.fillStyle = ORANGE
+  ctx.font = 'bold 26px "Public Sans Bold"'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText('OPPORTUNITY', MARGIN, titleTop - 18)
+
+  ctx.fillStyle = WHITE
+  ctx.font = `bold ${TITLE_SIZE}px "Public Sans Bold"`
+  ctx.textBaseline = 'top'
   lines.forEach((line, index) => {
     ctx.fillText(line, MARGIN, titleTop + index * lineHeight)
   })
 
-  // The accent rule sits above the title block and is the one piece of colour that says "Hub card"
-  // even when the flyer behind it is monochrome.
-  ctx.fillStyle = BRAND
-  ctx.fillRect(MARGIN, titleTop - 30, 96, 8)
+  drawAddress(ctx, OG_HEIGHT)
 
   return canvas.toBuffer('image/png')
-}
-
-function drawWordmark(ctx) {
-  ctx.fillStyle = INK
-  ctx.font = 'bold 34px "Public Sans"'
-  ctx.textBaseline = 'top'
-  ctx.fillText('NAMMES HUB', MARGIN, MARGIN + 14)
 }

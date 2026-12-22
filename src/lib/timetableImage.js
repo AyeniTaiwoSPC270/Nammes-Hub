@@ -166,11 +166,11 @@ export async function downloadTimetableImage({ level, semester, type, rows }) {
     const logoHeight = 22
     const logoWidth = logoHeight * logo.ratio
     ctx.font = '700 15px "Public Sans"'
-    const nameWidth = ctx.measureText('NAMMES Hub').width
+    const nameWidth = ctx.measureText('NAMMES HUB').width
     const nameX = BASE_WIDTH - MARGIN - logoWidth - 8
     ctx.drawImage(logo.img, BASE_WIDTH - MARGIN - logoWidth, 30 - logoHeight + 4, logoWidth, logoHeight)
     ctx.fillStyle = rgba(COLOR.forest)
-    ctx.fillText('NAMMES Hub', nameX - nameWidth, 30)
+    ctx.fillText('NAMMES HUB', nameX - nameWidth, 30)
   }
 
   ctx.font = '700 34px "Public Sans"'
@@ -179,7 +179,7 @@ export async function downloadTimetableImage({ level, semester, type, rows }) {
 
   ctx.font = '400 13px "Public Sans"'
   ctx.fillStyle = rgba(COLOR.mutedInk)
-  ctx.fillText('NAMMES Hub — Department Timetable', MARGIN, 92)
+  ctx.fillText('NAMMES HUB — Department Timetable', MARGIN, 92)
   ctx.font = '400 11px "Courier New", monospace'
   const generated = `Generated on ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
   ctx.fillText(generated, BASE_WIDTH - MARGIN - ctx.measureText(generated).width, 92)
