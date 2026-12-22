@@ -21,6 +21,7 @@ import { MIN_PREVIEW_SECONDS, MAX_PREVIEW_SECONDS } from '../lib/newsVideo'
 // be spent on a field no admin UI has. `id` is absent for the same reason it is absent there.
 const SETTINGS_FIELDS = [
   'events_look_id', 'news_look_id', 'events_on_home', 'news_on_home',
+  'spotlight_look_id', 'blog_look_id', 'spotlight_on_home',
   'news_video_preview_seconds', 'news_video_loop',
 ]
 

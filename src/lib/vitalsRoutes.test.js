@@ -33,3 +33,12 @@ describe('routeTemplate', () => {
     expect(routeTemplate('outlines')).toBe('/')
   })
 })
+
+describe('routeTemplate for story pages', () => {
+  it('never sends a profile slug, and leaves the fixed pages alone', () => {
+    expect(routeTemplate('/spotlight/ada-obi')).toBe('/spotlight/:slug')
+    expect(routeTemplate('/blog/exam-week')).toBe('/blog/:slug')
+    expect(routeTemplate('/spotlight/nominate')).toBe('/spotlight/nominate')
+    expect(routeTemplate('/blog/write')).toBe('/blog/write')
+  })
+})

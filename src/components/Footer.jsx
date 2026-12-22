@@ -6,6 +6,7 @@ import { useSiteContentQuery } from '../data/siteContent'
 import { useCalendarFlag } from '../data/calendar'
 import { useHodFlag } from '../data/hod'
 import { useMerchFlag } from '../data/merch'
+import { useStoryFlag } from '../data/storyFlags'
 import { HANDBOOK_DOWNLOAD_NAME, useHandbookPdfUrl } from '../data/handbook'
 
 const linkGroups = [
@@ -30,6 +31,8 @@ const linkGroups = [
     items: [
       { label: 'Resources', to: '/resources' },
       { label: 'News', to: '/news' },
+      { label: 'Spotlight', to: '/spotlight', requires: 'spotlight' },
+      { label: 'Blog', to: '/blog', requires: 'blog' },
       { label: 'Opportunities', to: '/opportunities' },
       { label: 'User handbook (PDF)', handbook: true },
     ],
@@ -58,9 +61,11 @@ export default function Footer() {
   const calendarEnabled = useCalendarFlag()
   const hodEnabled = useHodFlag()
   const merchEnabled = useMerchFlag()
+  const spotlightEnabled = useStoryFlag('spotlight').enabled
+  const blogEnabled = useStoryFlag('blog').enabled
   const flags = useMemo(
-    () => ({ calendar: calendarEnabled, hod_games: hodEnabled, merch: merchEnabled }),
-    [calendarEnabled, hodEnabled, merchEnabled],
+    () => ({ calendar: calendarEnabled, hod_games: hodEnabled, merch: merchEnabled, spotlight: spotlightEnabled, blog: blogEnabled }),
+    [calendarEnabled, hodEnabled, merchEnabled, spotlightEnabled, blogEnabled],
   )
 
   const groups = useMemo(

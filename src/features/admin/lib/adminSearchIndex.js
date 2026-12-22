@@ -19,6 +19,8 @@ const SECTION_KEYWORDS = {
   '/admin/banners': 'header header image page title subtitle masthead',
   '/admin/handbook': 'manual pdf download book',
   '/admin/news': 'articles posts stories publish',
+  '/admin/spotlight': 'celebrate people alumni nominations profiles feature',
+  '/admin/blog': 'writers articles drafts approve posts',
   '/admin/events': 'event gallery photos schedule',
   '/admin/calendar': 'academic senate dates exams registration semester session',
   '/admin/hod-games': 'sports tournament fixtures squads players desk fans sponsors awards',

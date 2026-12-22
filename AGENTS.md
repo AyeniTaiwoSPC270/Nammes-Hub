@@ -499,3 +499,11 @@ Both predate the calendar, are out of scope, and are still open:
 5. The same applies to the calendar: rendering, dark mode across the swatch set, and reminder delivery
    are **unverified without a real session and a Supabase login**. Say so rather than implying the page was
    looked at.
+
+## Spotlight and Blog
+
+- `api/_lib/storyRules.js` is the shared cleaner for profiles, posts and suggestions.
+- Only admins publish. `blog_posts_enforce_writer()` holds writers to draft and submitted, so do not move that rule to the client.
+- The database calls `/api/story-notify` when a row becomes published. The handler re-reads the row and the flag, and the outbox key `story:<table>:<id>:<email>` stops a repeat.
+- Body pictures (`[photo]`) render only from this project's public storage; videos are YouTube only, loaded on click.
+- Both flags default to off: a missing flag means hidden.

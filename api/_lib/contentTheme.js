@@ -20,7 +20,7 @@
 // site into dark mode for free. An admin who wants a colour the curated list does not have types a hex
 // into the Advanced field; it is kept alongside the swatch id, so the picker still shows something chosen.
 
-export const PAGES = ['events', 'news']
+export const PAGES = ['events', 'news', 'spotlight', 'blog']
 
 // The eight curated choices, copied from calendarTheme.js SWATCHES rather than imported: importing would
 // couple this studio to the calendar one, and AGENTS.md records that these studios stay independent (each
@@ -78,6 +78,8 @@ const HEX = /^#[0-9a-f]{6}$/i
 export const PAGE_DEFAULTS = Object.freeze({
   events: Object.freeze({ imageAspect: 'tall' }),
   news: Object.freeze({ imageAspect: 'wide' }),
+  spotlight: Object.freeze({ imageAspect: 'tall' }),
+  blog: Object.freeze({ imageAspect: 'wide' }),
 })
 
 /**

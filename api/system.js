@@ -24,6 +24,8 @@ import merchNotify from './_lib/handlers/merch-notify.js'
 import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
 import merchPurge from './_lib/handlers/merch-purge.js'
+import { createStoryPreviewHandler, createStoryImageHandler } from './_lib/handlers/storyPreview.js'
+import storyNotify from './_lib/handlers/story-notify.js'
 import adminSearch from './_lib/handlers/admin-search.js'
 import search from './_lib/handlers/search.js'
 import alertTest from './_lib/handlers/alert-test.js'
@@ -68,6 +70,10 @@ const ACTIONS = {
   // The share preview a student's WhatsApp reads, and the card itself. Same twelve-slot reason.
   'merch-share': createMerchShareHandler(),
   'merch-share-card': createMerchCardHandler(),
+  // Spotlight and Blog: the publish alert, and one story shared as itself.
+  'story-notify': storyNotify,
+  'story-preview': createStoryPreviewHandler(),
+  'story-image': createStoryImageHandler(),
 }
 
 export default function handler(req, res) {

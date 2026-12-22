@@ -28,6 +28,8 @@ const AdminTimetables = lazyRetry(() => import('../features/admin/pages/AdminTim
 const AdminCalendar = lazyRetry(() => import('../features/calendar/pages/AdminCalendar'))
 const AdminMerch = lazyRetry(() => import('../features/admin/pages/AdminMerch'))
 const AdminHodGames = lazyRetry(() => import('../features/admin/pages/AdminHodGames'))
+const AdminSpotlight = lazyRetry(() => import('../features/admin/pages/AdminSpotlight'))
+const AdminBlog = lazyRetry(() => import('../features/admin/pages/AdminBlog'))
 const AdminHolidays = lazyRetry(() => import('../features/admin/pages/AdminHolidays'))
 const AdminForms = lazyRetry(() => import('../features/forms/pages/AdminForms'))
 const AdminFormEditor = lazyRetry(() => import('../features/forms/pages/AdminFormEditor'))
@@ -83,6 +85,8 @@ export const adminRoutes = [
           { path: 'admin/timetables', element: <AdminTimetables /> },
           { path: 'admin/calendar', element: <AdminCalendar /> },
           { path: 'admin/merch', element: <AdminMerch /> },
+          { path: 'admin/spotlight', element: <AdminSpotlight /> },
+          { path: 'admin/blog', element: <AdminBlog /> },
           { path: 'admin/hod-games', element: <AdminHodGames /> },
           { path: 'admin/holidays', element: <AdminHolidays /> },
           { path: 'admin/forms', element: <AdminForms /> },

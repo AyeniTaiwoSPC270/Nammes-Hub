@@ -206,5 +206,6 @@ export default function ContentDesignControls({ draft, page, onChange }) {
 
 /** The label a studio screen shows for its page, from the same list the theme sanitiser holds. */
 export function pageLabel(page) {
-  return page === 'events' ? 'Events' : PAGES.includes(page) ? 'News' : 'Content'
+  if (!PAGES.includes(page)) return 'Content'
+  return page.charAt(0).toUpperCase() + page.slice(1)
 }

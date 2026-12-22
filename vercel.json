@@ -77,6 +77,14 @@
       "destination": "/api/system?action=merch-purge"
     },
     {
+      "source": "/api/story-notify",
+      "destination": "/api/system?action=story-notify"
+    },
+    {
+      "source": "/api/story-image",
+      "destination": "/api/system?action=story-image"
+    },
+    {
       "source": "/api/merch-share-card",
       "destination": "/api/system?action=merch-share-card"
     },
@@ -91,6 +99,11 @@
     {
       "source": "/opportunities/(.+)",
       "destination": "/api/system?action=opportunity-preview&key=$1"
+    },
+    {
+      "source": "/(spotlight|blog)/([^/]+)",
+      "has": [{ "type": "header", "key": "user-agent", "value": "(?i).*(?:facebookexternalhit|meta-externalagent|whatsapp|twitterbot|slackbot|linkedinbot|telegrambot|discordbot|skypeuripreview|pinterest|redditbot|vkshare|embedly|iframely|bitlybot|quora link preview).*" }],
+      "destination": "/api/system?action=story-preview&type=$1&slug=$2"
     },
     {
       "source": "/(events|forms)/([^/]+)",
@@ -108,7 +121,7 @@
       "destination": "/api/system?action=page-preview&page=login"
     },
     {
-      "source": "/(about|events|news|opportunities|awards|calendar|outlines|resources|timetable|quiz|merch|hod-games|contact|excos|forms|cgpa|curriculum|privacy|follow|practice|make|play|battle|set|login)",
+      "source": "/(about|events|news|opportunities|awards|calendar|outlines|resources|timetable|quiz|merch|hod-games|contact|excos|forms|cgpa|curriculum|privacy|follow|spotlight|blog|practice|make|play|battle|set|login)",
       "has": [
         {
           "type": "header",

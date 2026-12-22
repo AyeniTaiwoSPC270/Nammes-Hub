@@ -440,3 +440,23 @@ function VideoOverlay({ video }) {
     </div>
   )
 }
+/**
+ * A spotlight or a blog post. Same rule as the two cards above: the public pages, Home and the Design
+ * Studio preview all draw this one, so a look cannot be previewed as something the page will not paint.
+ */
+export function StoryCard({ to, theme, image, eyebrow, title, excerpt = '', meta = '' }) {
+  return (
+    <Link
+      to={to}
+      className={['content-card flex h-full flex-col overflow-hidden border transition-shadow hover:shadow-lg', TONES.neutral, TONE_TEXT.neutral.body].join(' ')}
+    >
+      <CardImage theme={theme} src={image} />
+      <div className="content-card-body flex flex-grow flex-col gap-2">
+        {eyebrow && <span className={[EYEBROW, TONE_TEXT.neutral.eyebrow].join(' ')}>{eyebrow}</span>}
+        <h3 className="content-card-title content-clamp m-0 font-bold text-ink-900">{title}</h3>
+        {excerpt && <p className="content-clamp text-base leading-relaxed text-ink">{richTextPlain(excerpt)}</p>}
+        {meta && <p className="mt-auto text-sm text-ink-muted">{meta}</p>}
+      </div>
+    </Link>
+  )
+}

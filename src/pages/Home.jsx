@@ -25,6 +25,7 @@ import { selectNextUp } from '../lib/calendarNextUp.js'
 import { useHolidayTheme } from '../lib/HolidayThemeProvider'
 import { useDocumentMeta } from '../lib/useDocumentMeta'
 import { holidayImageUrl } from '../data/holidays'
+import SpotlightHomeBlock from '../components/stories/SpotlightHomeBlock'
 
 // The same four the calendar page's strip shows. Home has more blocks below it, so there is no reason to grow it.
 const NEXT_UP_COUNT = 4
@@ -218,6 +219,8 @@ export default function Home() {
           )}
         </div>
       </Reveal>
+
+      <SpotlightHomeBlock />
 
       {/* 4. Next up -- additive, so it renders nothing when there is nothing to say. The empty "nothing on"
           sentence belongs to Upcoming Events below, not here. */}

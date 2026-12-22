@@ -101,11 +101,11 @@ describe('sanitizeTheme: the page it is judging for', () => {
     expect(sanitizeTheme({ layout: { page: 'news' } }, 'events').layout.page).toBe('events')
   })
 
-  it('falls back to news for a page that is not one of the two', () => {
+  it('falls back to news for a page it does not know', () => {
     for (const page of [undefined, null, '', 'calendar', 'Events', 5, {}, []]) {
       expect(sanitizeTheme(undefined, page).layout.page).toBe('news')
     }
-    expect(PAGES).toEqual(['events', 'news'])
+    expect(PAGES).toEqual(['events', 'news', 'spotlight', 'blog'])
   })
 
   it('gives the events page no lead story, whatever the row says', () => {

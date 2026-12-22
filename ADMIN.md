@@ -524,3 +524,15 @@ question is academic (extra time, missed window), the exam officer decides; the 
 The Supabase dashboard's **Table Editor** can view and edit any row directly, in any
 table — it's a plainer spreadsheet-like interface and needs no code. Use it as a
 fallback for anything the admin forms above don't handle.
+
+## Spotlight and Blog
+
+Both are switched **off** until you turn them on (`spotlight` and `blog` in feature flags). You can write everything first.
+
+- **Admin → Spotlight → Profiles:** New spotlight, fill it in, then *Publish*. *Save draft* keeps it private. Check the person is happy to be featured before publishing.
+- **Suggestions:** members nominate someone or themselves. *Accept as draft* copies it into a profile for you to finish.
+- **Award winners:** on the Profiles tab, pick a revealed season to make one draft per winner.
+- **Admin → Blog → Writers:** invite someone by the email on their account. They write at `/blog/write` and send drafts in.
+- **Posts:** *Approve* publishes a submitted post; *Send back* returns it with your note.
+- **Emails:** members who follow get one when something is first published, unless you untick *Email followers*.
+- **Design:** each has its own Design tab, like Events and News.
