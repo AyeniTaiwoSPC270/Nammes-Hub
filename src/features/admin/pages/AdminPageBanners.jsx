@@ -11,6 +11,7 @@ import { useToast } from '../../../lib/ToastContext'
 const PAGES = [
   { key: 'about', label: 'About' },
   { key: 'awards', label: 'Awards' },
+  { key: 'blog', label: 'Blog' },
   { key: 'calendar', label: 'Calendar' },
   { key: 'cgpa', label: 'CGPA Calculator', imagesOnly: true },
   { key: 'contact', label: 'Contact' },
@@ -25,6 +26,7 @@ const PAGES = [
   { key: 'outlines', label: 'Outlines' },
   { key: 'quizzes', label: 'Quizzes' },
   { key: 'resources', label: 'Resources' },
+  { key: 'spotlight', label: 'Spotlight' },
   { key: 'timetable', label: 'Timetable' },
 ]
 

@@ -197,6 +197,22 @@ export const OG_PAGES = [
     subtitle: 'Where to find the society online.',
   },
   {
+    slug: 'spotlight',
+    path: '/spotlight',
+    eyebrow: 'Community',
+    title: 'Spotlight',
+    description: 'People in the department doing wonderful things.',
+    subtitle: 'People in our family doing wonderful things.',
+  },
+  {
+    slug: 'blog',
+    path: '/blog',
+    eyebrow: 'Community',
+    title: 'Blog',
+    description: 'Stories, advice and reflections from the department.',
+    subtitle: 'Stories, advice and reflections from the department.',
+  },
+  {
     slug: 'practice',
     art: true,
     path: '/practice',

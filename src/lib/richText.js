@@ -17,6 +17,8 @@
 //   [color=muted|brand|orange|red]...[/color]
 //   [font=serif|mono]...[/font]
 //   [image]         -> the post's cover photo, so the admin decides where it sits
+//   [photo]url[/photo]     -> another picture, on its own line (Spotlight and Blog)
+//   [youtube]url[/youtube] -> a YouTube video, on its own line (Spotlight and Blog)
 //   [body=serif]    -> a directive line: sets the whole article's body face ("sans" is the default)
 //   [read=4]        -> a directive line: the reading time the admin set, instead of the estimate
 //
@@ -44,6 +46,10 @@ export const IMAGE_SHAPES = [
 
 const IMAGE_SHAPE_VALUES = IMAGE_SHAPES.map((shape) => shape.value).join('|')
 const IMAGE_RE = new RegExp(`^\\s*\\[image(?:=(${IMAGE_SHAPE_VALUES}))?\\]\\s*$`, 'im')
+// Both take a whole line. The renderer decides whether the picture is one of ours; the parser only refuses
+// anything that is not https.
+const PHOTO_RE = /^\s*\[photo\](https:\/\/[^\s[\]]+)\[\/photo\]\s*$/i
+const YOUTUBE_RE = /^\s*\[youtube\](https:\/\/[^\s[\]]+)\[\/youtube\]\s*$/i
 const BODY_FONT_RE = /^\s*\[body=(serif|sans)\]\s*$/im
 // Reading time is optional: an admin who knows the piece is a two-minute note can say so, and one who
 // leaves it alone gets the word-count estimate. Kept as a directive for the same reason as the
@@ -231,6 +237,20 @@ export function parseRichText(input) {
       continue
     }
 
+    const photo = PHOTO_RE.exec(line)
+    if (photo) {
+      blocks.push({ type: 'photo', url: photo[1] })
+      i += 1
+      continue
+    }
+
+    const youtube = YOUTUBE_RE.exec(line)
+    if (youtube) {
+      blocks.push({ type: 'youtube', url: youtube[1] })
+      i += 1
+      continue
+    }
+
     // These directives are read by the page, never drawn as prose.
     if (SUMMARY_RE.test(line) || EDITOR_RE.test(line) || READ_TIME_RE.test(line)) {
       i += 1
@@ -279,6 +299,8 @@ export function parseRichText(input) {
       !EDITOR_RE.test(lines[i]) &&
       !READ_TIME_RE.test(lines[i]) &&
       !IMAGE_RE.test(lines[i]) &&
+      !PHOTO_RE.test(lines[i]) &&
+      !YOUTUBE_RE.test(lines[i]) &&
       !HEADING_RE.test(lines[i]) &&
       !QUOTE_RE.test(lines[i]) &&
       !BULLET_RE.test(lines[i]) &&
@@ -304,6 +326,7 @@ export function richTextPlain(input) {
   return String(input ?? '')
     .replace(/\r\n?/g, '\n')
     .replace(/^\s*\[image(?:=[a-z0-9:]+)?\]\s*$/gim, ' ')
+    .replace(/^\s*\[(photo|youtube)\][^\n]*?\[\/\1\]\s*$/gim, ' ')
     .replace(/^\s*\[body=(?:serif|sans)\]\s*$/gim, ' ')
     .replace(/^\s*\[read=\d{1,3}\]\s*$/gim, ' ')
     .replace(/\[(?:summary|editor)\][\s\S]*?\[\/(?:summary|editor)\]/gi, ' ')

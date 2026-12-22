@@ -2,7 +2,7 @@
 
 Celebrate people in the department (`/spotlight`) and publish longer writing (`/blog`).
 
-**Status:** draft, awaiting review. **Date:** 2026-12-22.
+**Status:** implemented (all four phases); migrations not yet applied
 
 ---
 

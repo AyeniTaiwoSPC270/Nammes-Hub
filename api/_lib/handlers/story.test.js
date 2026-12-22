@@ -1,0 +1,80 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createStoryPreviewHandler } from './storyPreview.js'
+import { createStoryNotifyHandler } from './story-notify.js'
+
+function fakeRes() {
+  const res = { statusCode: null, body: null, headers: {} }
+  res.status = (code) => ((res.statusCode = code), res)
+  res.setHeader = (key, value) => void (res.headers[key] = value)
+  res.send = (body) => ((res.body = body), res)
+  res.json = (body) => ((res.body = body), res)
+  return res
+}
+
+/** Just enough of the Supabase client: each table answers with one row, whatever the filters. */
+function fakeClient(rows, { signed = true, followers = [] } = {}) {
+  return {
+    from: (table) => {
+      const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: rows[table] ?? null }) }
+      return query
+    },
+    rpc: async (name) => (name === 'verify_webhook_signature' ? { data: signed } : { data: followers, error: null }),
+  }
+}
+
+const POST = { id: 'p1', slug: 'hello', title: 'Hello <b>', summary: 'Sum', body: '', cover_url: '', status: 'published', email_followers: true }
+const bot = { 'user-agent': 'WhatsApp/2.0' }
+const signed = { 'x-webhook-signature': 's', 'x-webhook-timestamp': '1' }
+
+describe('story preview', () => {
+  const preview = (rows, headers) => {
+    const res = fakeRes()
+    const handler = createStoryPreviewHandler({ getClient: () => fakeClient(rows), shell: () => 'SHELL' })
+    return handler({ query: { type: 'blog', slug: 'hello' }, headers }, res).then(() => res)
+  }
+
+  it('gives a crawler escaped tags for a published story', async () => {
+    const res = await preview({ feature_flags: { enabled: true }, blog_posts: POST }, bot)
+    expect(res.body).toContain('Hello &lt;b&gt;')
+    expect(res.body).toContain('/api/story-image?type=blog&amp;slug=hello')
+  })
+
+  it('serves the shell when the feature is off, and to a browser', async () => {
+    expect((await preview({ feature_flags: { enabled: false }, blog_posts: POST }, bot)).body).toBe('SHELL')
+    expect((await preview({ feature_flags: { enabled: true }, blog_posts: POST }, { 'user-agent': 'Mozilla/5.0' })).body).toBe('SHELL')
+  })
+})
+
+describe('story notify', () => {
+  const run = async (rows, options, headers = signed) => {
+    const enqueue = vi.fn(async (_client, list) => ({ queued: list.length, error: null }))
+    const res = fakeRes()
+    const handler = createStoryNotifyHandler({ getClient: () => fakeClient(rows, options), enqueue })
+    await handler({ method: 'POST', headers, body: { table: 'blog_posts', id: 'p1' } }, res)
+    return { res, enqueue }
+  }
+  const live = { feature_flags: { enabled: true }, blog_posts: POST }
+  const followers = [{ email: 'a@example.com', token: 'tok-a' }]
+
+  it('queues one email a follower, each with their own unsubscribe link', async () => {
+    const { res, enqueue } = await run(live, { followers })
+    expect(res.body).toEqual({ queued: 1 })
+    const [row] = enqueue.mock.calls[0][1]
+    expect(row.dedupeKey).toBe('story:blog_posts:p1:a@example.com')
+    expect(row.html).toContain('/spotlight/unsubscribe?token=tok-a')
+    expect(row.html).not.toContain('Hello <b>')
+  })
+
+  it('refuses an unsigned call', async () => {
+    const { res, enqueue } = await run(live, { followers, signed: false })
+    expect(res.statusCode).toBe(401)
+    expect(enqueue).not.toHaveBeenCalled()
+  })
+
+  it('sends nothing for a draft or a switched-off feature', async () => {
+    for (const rows of [{ ...live, blog_posts: { ...POST, status: 'draft' } }, { ...live, feature_flags: { enabled: false } }]) {
+      const { enqueue } = await run(rows, { followers })
+      expect(enqueue).not.toHaveBeenCalled()
+    }
+  })
+})

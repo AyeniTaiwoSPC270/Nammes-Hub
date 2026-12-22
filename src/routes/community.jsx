@@ -1,5 +1,12 @@
 import { lazyRetry } from '../lib/lazyRetry'
 
+const Spotlight = lazyRetry(() => import('../features/spotlight/pages/Spotlight'))
+const SpotlightDetail = lazyRetry(() => import('../features/spotlight/pages/SpotlightDetail'))
+const SpotlightNominate = lazyRetry(() => import('../features/spotlight/pages/SpotlightNominate'))
+const StoryUnsubscribe = lazyRetry(() => import('../features/spotlight/pages/StoryUnsubscribe'))
+const Blog = lazyRetry(() => import('../features/blog/pages/Blog'))
+const BlogPost = lazyRetry(() => import('../features/blog/pages/BlogPost'))
+const BlogWrite = lazyRetry(() => import('../features/blog/pages/BlogWrite'))
 const Events = lazyRetry(() => import('../pages/Events'))
 const EventDetail = lazyRetry(() => import('../pages/EventDetail'))
 const Calendar = lazyRetry(() => import('../features/calendar/pages/Calendar'))
@@ -44,6 +51,14 @@ export const communityRoutes = [
   { path: 'hod-games/:sport', element: <HodSport /> },
   { path: 'news', element: <News /> },
   { path: 'news/:key', element: <NewsDetail /> },
+  // Spotlight and Blog gate themselves (StoryGate). The fixed paths stay above the slug ones.
+  { path: 'spotlight', element: <Spotlight /> },
+  { path: 'spotlight/nominate', element: <SpotlightNominate /> },
+  { path: 'spotlight/unsubscribe', element: <StoryUnsubscribe /> },
+  { path: 'spotlight/:slug', element: <SpotlightDetail /> },
+  { path: 'blog', element: <Blog /> },
+  { path: 'blog/write', element: <BlogWrite /> },
+  { path: 'blog/:slug', element: <BlogPost /> },
   { path: 'opportunities', element: <Opportunities /> },
   { path: 'opportunities/:id', element: <OpportunityDetail /> },
   { path: 'awards', element: <Awards /> },

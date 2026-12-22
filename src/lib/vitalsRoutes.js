@@ -21,5 +21,7 @@ export function routeTemplate(pathname) {
     return segment
   })
   const template = mapped.join('/').replace(/\/{2,}/g, '/')
-  return template.length > 1 && template.endsWith('/') ? template.slice(0, -1) : template
+  // A spotlight slug is a person's name. The fixed pages beside the slugs keep theirs.
+  const named = template.replace(/^\/(spotlight|blog)\/(?!nominate\/?$|unsubscribe\/?$|write\/?$)[^/]+/, '/$1/:slug')
+  return named.length > 1 && named.endsWith('/') ? named.slice(0, -1) : named
 }

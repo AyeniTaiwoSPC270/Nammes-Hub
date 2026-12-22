@@ -21,7 +21,7 @@ import Toggle from '../../../components/ui/Toggle'
 import { SkeletonCard, SkeletonText } from '../../../components/ui/Skeleton'
 import PreviewViewport from '../components/PreviewViewport'
 import ContentDesignControls, { pageLabel } from '../../../components/content/ContentDesignControls'
-import { ContentFeed, EventCard, NewsCard, NewsFeatureCard } from '../../../components/content/ContentCards'
+import { ContentFeed, EventCard, NewsCard, NewsFeatureCard, StoryCard } from '../../../components/content/ContentCards'
 import {
   lookLivePatch,
   lookOnHomePatch,
@@ -34,6 +34,8 @@ import {
 } from '../../../data/contentLooks'
 import { useEventsQuery, groupEventsByTime } from '../../../data/events'
 import { useNewsQuery, getNews, useNewsVideoFlag } from '../../../data/news'
+import { useAllSpotlightsQuery } from '../../../data/spotlights'
+import { useManagedPostsQuery } from '../../../data/blog'
 import { generateId } from '../lib/adminFields'
 import { MIN_PREVIEW_SECONDS, MAX_PREVIEW_SECONDS } from '../../../lib/newsVideo'
 import { useTheme } from '../../../lib/ThemeContext'
@@ -393,12 +395,15 @@ export function ContentDesignBody({ page }) {
                 feature -- so this says which block it touches, in the toast, rather than leaving the admin
                 to work out why the whole page changed. */}
             <div className="flex flex-col gap-2 rounded-md border border-hairline bg-surface p-3">
-              <Toggle
-                checked={onHome}
-                onChange={toggleHome}
-                label="Use this design on the home page"
-                description={`Applies to the ${label.toLowerCase()} block on the home page only.`}
-              />
+              {/* Home has no blog block, so there is nothing for that switch to restyle. */}
+              {page !== 'blog' && (
+                <Toggle
+                  checked={onHome}
+                  onChange={toggleHome}
+                  label="Use this design on the home page"
+                  description={`Applies to the ${label.toLowerCase()} block on the home page only.`}
+                />
+              )}
 
               {/* Only news has video, and only while the kill switch is on: an events default here
                   would be a control over nothing. The hook above is unconditional either way. */}
@@ -470,14 +475,14 @@ export function ContentDesignBody({ page }) {
                 style={themeVars(theme)}
                 className={['flex flex-col gap-4 rounded-lg border border-hairline p-4', previewDark ? 'dark bg-paper' : 'bg-paper'].join(' ')}
               >
-                <ContentPreview
+                {page === 'spotlight' || page === 'blog' ? <StoryPreview page={page} theme={theme} /> : <ContentPreview
                   page={page}
                   theme={theme}
                   news={newsQuery.data}
                   events={eventsQuery.data}
                   newsState={queryState(newsQuery)}
                   eventsState={queryState(eventsQuery)}
-                />
+                />}
               </div>
             </PreviewViewport>
           </section>
@@ -525,6 +530,39 @@ function ContentPreview({ page, theme, news, events, newsState, eventsState }) {
       {items.map((item) => (
         <PreviewCard key={item.id}>
           <NewsCard item={item} theme={theme} excerpt={item.body} showDate />
+        </PreviewCard>
+      ))}
+    </ContentFeed>
+  )
+}
+
+// Its own component so the story queries only run on the two screens that preview them.
+function StoryPreview({ page, theme }) {
+  return page === 'spotlight' ? <SpotlightPreview theme={theme} /> : <BlogPreview theme={theme} />
+}
+
+function SpotlightPreview({ theme }) {
+  const rows = (useAllSpotlightsQuery().data ?? []).slice(0, PREVIEW_EVENTS)
+  if (!rows.length) return <PreviewEmpty note="No spotlights yet. Write one to preview the cards." />
+  return (
+    <ContentFeed theme={theme}>
+      {rows.map((row) => (
+        <PreviewCard key={row.id}>
+          <StoryCard to={`/spotlight/${row.slug}`} theme={theme} image={row.photo_url} eyebrow={row.level_or_year} title={row.name} excerpt={row.headline} />
+        </PreviewCard>
+      ))}
+    </ContentFeed>
+  )
+}
+
+function BlogPreview({ theme }) {
+  const rows = (useManagedPostsQuery().data ?? []).slice(0, PREVIEW_EVENTS)
+  if (!rows.length) return <PreviewEmpty note="No posts yet. Write one to preview the cards." />
+  return (
+    <ContentFeed theme={theme}>
+      {rows.map((row) => (
+        <PreviewCard key={row.id}>
+          <StoryCard to={`/blog/${row.slug}`} theme={theme} image={row.cover_url} eyebrow={row.tags[0]} title={row.title} excerpt={row.summary} meta={row.author_name} />
         </PreviewCard>
       ))}
     </ContentFeed>

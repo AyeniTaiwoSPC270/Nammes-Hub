@@ -45,6 +45,21 @@ export const ADMIN_SECTIONS = [
     category: 'Content',
     description: 'Publish articles and updates for the hub.',
   },
+  // Not flag-gated, like Merch: profiles have to be written before the public switch goes on.
+  {
+    path: '/admin/spotlight',
+    label: 'Spotlight',
+    icon: 'star',
+    category: 'Content',
+    description: 'Celebrate people in the department, and review the suggestions members send in.',
+  },
+  {
+    path: '/admin/blog',
+    label: 'Blog',
+    icon: 'edit_note',
+    category: 'Content',
+    description: 'Write posts, approve drafts and invite writers.',
+  },
   {
     path: '/admin/events',
     label: 'Events',

@@ -4,9 +4,9 @@ import {
   editorOf,
   imageRatioOf,
   parseRichText,
+  richTextPlain,
   readMinutesOf,
   readingMinutes,
-  richTextPlain,
   summaryOf,
 } from './richText'
 
@@ -177,5 +177,17 @@ describe('readingMinutes', () => {
       { type: 'paragraph', segments: [{ text: 'Hello' }] },
     ])
     expect(richTextPlain('[read=3]\n\nHello')).toBe('Hello')
+  })
+})
+
+describe('photo and youtube lines', () => {
+  it('parses them as their own blocks and leaves them out of plain text', () => {
+    const body = 'Hello\n[photo]https://x.supabase.co/a.jpg[/photo]\n[youtube]https://youtu.be/dQw4w9WgXcQ[/youtube]\nBye'
+    expect(parseRichText(body).map((block) => block.type)).toEqual(['paragraph', 'photo', 'youtube', 'paragraph'])
+    expect(richTextPlain(body)).toBe('Hello Bye')
+  })
+
+  it('leaves a non-https source as the text somebody typed', () => {
+    expect(parseRichText('[photo]javascript:alert(1)[/photo]').map((block) => block.type)).toEqual(['paragraph'])
   })
 })

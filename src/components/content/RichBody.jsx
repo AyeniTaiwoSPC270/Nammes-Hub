@@ -5,9 +5,10 @@
 // The cover photo is placed by an `[image]` line in the body, which is how an admin gets text above
 // AND below a picture -- the ULES-news layout. With no marker the photo goes at the top, which is what
 // every post did before this existed, so old rows look unchanged.
-import { Fragment } from 'react'
+import { Fragment, useState } from 'react'
 import { bodyFontOf, parseRichText } from '../../lib/richText'
 import { linkifyText } from '../../lib/linkify'
+import { parseYouTubeId, youtubeEmbedUrl, youtubeThumbUrl } from '../../lib/newsVideo'
 
 // Sizes are relative, so the same `[size=lg]` step reads right in a paragraph and in a heading.
 const SIZE_CLASS = { sm: 'text-[0.85em]', base: '', lg: 'text-[1.2em]', xl: 'text-[1.45em]' }
@@ -87,6 +88,41 @@ function CoverImage({ src, widthPct, ratio = 'natural' }) {
   )
 }
 
+// An inline picture is drawn only when it is a public object in this project's own storage, so a pasted
+// third-party URL cannot make every reader's browser call somewhere else.
+const PHOTO_BASE = `${import.meta.env.VITE_SUPABASE_URL ?? ''}/storage/v1/object/public/`
+
+// Click to load, like a News video: no third-party request until somebody asks for one.
+function YouTubeBlock({ url }) {
+  const [playing, setPlaying] = useState(false)
+  const id = parseYouTubeId(url)
+  if (!id) return null
+  if (playing) {
+    return (
+      <div className="content-radius relative aspect-video w-full overflow-hidden bg-black">
+        <iframe
+          src={youtubeEmbedUrl(id)}
+          title="Video"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 h-full w-full border-0"
+        />
+      </div>
+    )
+  }
+  return (
+    <button type="button" onClick={() => setPlaying(true)} className="content-radius relative block w-full overflow-hidden bg-ink-900">
+      <img src={youtubeThumbUrl(id)} alt="" className="aspect-video w-full object-cover" loading="lazy" decoding="async" />
+      <span className="absolute inset-0 flex items-center justify-center">
+        <span className="material-symbols-outlined rounded-full bg-white/90 p-3 text-3xl text-ink" aria-hidden="true">
+          play_arrow
+        </span>
+      </span>
+      <span className="sr-only">Play video</span>
+    </button>
+  )
+}
+
 export default function RichBody({ text, cover = null, imageWidthPct = 100, className = '' }) {
   const blocks = parseRichText(text)
   const hasMarker = blocks.some((block) => block.type === 'image')
@@ -119,6 +155,13 @@ export default function RichBody({ text, cover = null, imageWidthPct = 100, clas
             <CoverImage key={index} src={cover} widthPct={imageWidthPct} ratio={block.ratio} />
           )
         }
+
+        if (block.type === 'photo') {
+          if (!block.url.startsWith(PHOTO_BASE)) return null
+          return <img key={index} src={block.url} alt="" loading="lazy" decoding="async" className="content-radius mx-auto h-auto max-w-full" />
+        }
+
+        if (block.type === 'youtube') return <YouTubeBlock key={index} url={block.url} />
 
         if (block.type === 'heading') {
           const Tag = block.level === 1 ? 'h2' : block.level === 2 ? 'h2' : 'h3'

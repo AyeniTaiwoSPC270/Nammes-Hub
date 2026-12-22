@@ -18,6 +18,7 @@ import {
   readMinutesOf,
   summaryOf,
 } from '../../../lib/richText'
+import { parseYouTubeId } from '../../../lib/newsVideo'
 import RichBody from '../../../components/content/RichBody'
 
 const MARKERS = /^\s*(?:#{1,3}|>|[-*+]|\d+[.)])\s+/
@@ -27,9 +28,14 @@ const BODY_DIRECTIVE_RE = /^\s*\[body=(?:serif|sans)\]\s*\n*/i
 const IMAGE_MARKER_RE = /^[ \t]*\[image(?:=[^\]\n]+)?\][ \t]*$/im
 const READ_TIME_RE = /^\s*\[read=\d{1,3}\]\s*\n*/im
 
-export default function RichTextField({ label, value, onChange, coverUrl = '', required = false }) {
+export default function RichTextField({ label, value, onChange, coverUrl = '', required = false, onUploadPhoto = null }) {
   const ref = useRef(null)
   const [preview, setPreview] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+  const fileRef = useRef(null)
+  // Spotlight and Blog pages have their own fields for a cover and a byline, and never read the News
+  // directives, so offering those controls there would let a writer type text nobody will see.
+  const story = Boolean(onUploadPhoto)
 
   // React re-renders the textarea from `value`, so the caret has to be restored after that paint.
   function commit(nextValue, selectionStart, selectionEnd) {
@@ -150,6 +156,37 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
     run()
   }
 
+  // A picture or a video takes a line of its own, or the parser reads the directive as prose.
+  function insertLine(token) {
+    const el = ref.current
+    const at = el ? el.selectionEnd : value.length
+    const before = value.slice(0, at).replace(/\n*$/, '')
+    const after = value.slice(at).replace(/^\n*/, '')
+    const next = `${before}${before ? '\n\n' : ''}${token}${after ? '\n\n' : ''}${after}`
+    onChange(next)
+  }
+
+  async function addPhoto(file) {
+    if (!file) return
+    setUploadError('')
+    try {
+      insertLine(`[photo]${await onUploadPhoto(file)}[/photo]`)
+    } catch (error) {
+      setUploadError(error.message || 'Could not upload that picture.')
+    }
+  }
+
+  function addVideo() {
+    const url = window.prompt('Paste the YouTube link')?.trim()
+    if (!url) return
+    if (!parseYouTubeId(url)) {
+      setUploadError('That is not a YouTube link.')
+      return
+    }
+    setUploadError('')
+    insertLine(`[youtube]${url}[/youtube]`)
+  }
+
   const tools = [
     { label: 'Bold', icon: 'format_bold', run: () => wrapPair('**', '**', 'bold text') },
     { label: 'Italic', icon: 'format_italic', run: () => wrapPair('*', '*', 'italic text') },
@@ -159,7 +196,13 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
     { label: 'Bulleted list', icon: 'format_list_bulleted', run: () => prefixLines('- ') },
     { label: 'Numbered list', icon: 'format_list_numbered', run: () => prefixLines('1. ') },
     { label: 'Link', icon: 'link', run: insertLink },
-    { label: 'Photo here', icon: 'image', run: insertImage },
+    ...(story ? [] : [{ label: 'Photo here', icon: 'image', run: insertImage }]),
+    ...(onUploadPhoto
+      ? [
+          { label: 'Add a picture', icon: 'add_photo_alternate', run: () => fileRef.current?.click() },
+          { label: 'Add a YouTube video', icon: 'smart_display', run: addVideo },
+        ]
+      : []),
   ]
 
   const looks = [
@@ -185,6 +228,19 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
         </button>
       </div>
 
+      {onUploadPhoto && (
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={(event) => {
+            addPhoto(event.target.files?.[0])
+            event.target.value = ''
+          }}
+        />
+      )}
+      {uploadError && <span className="text-xs text-danger">{uploadError}</span>}
       <div className="overflow-hidden rounded-md border border-hairline bg-surface">
         <div role="toolbar" aria-label={`${label} formatting`} className="border-b border-hairline bg-surface-low">
           <div className="flex flex-wrap gap-0.5 p-1">
@@ -246,6 +302,8 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
               ))}
             </select>
 
+            {!story && (
+              <>
             {/* Applies to the cover whether or not it is already in the text: choosing a shape inserts
                 the marker, so "Square" cannot mean nothing on a post that has never placed its photo. */}
             <select
@@ -284,9 +342,12 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
               />
               min
             </label>
+              </>
+            )}
           </div>
         </div>
 
+        {!story && (
         <div className="grid gap-2 border-b border-hairline px-2 py-2 sm:grid-cols-2">
           <label className="flex flex-col gap-1">
             <span className="text-[10px] font-bold uppercase tracking-[.1em] text-ink-muted">Standfirst</span>
@@ -309,6 +370,7 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
             />
           </label>
         </div>
+        )}
 
         {preview ? (
           <div className="min-h-[160px] px-3 py-2.5">
@@ -331,11 +393,17 @@ export default function RichTextField({ label, value, onChange, coverUrl = '', r
       </div>
 
       <span className="text-xs text-ink-muted">
-        Select text before choosing a size, colour or font so the style wraps just that text; Body sets the whole
-        article and Photo its cover shape. The standfirst sits under the headline and the editor joins the writer
-        in the credit box. Read is the minutes shown beside the date — leave it blank to work the time out from
-        the word count. Leave a blank line between paragraphs. Put <code>[image]</code> on its own line to
-        place the photo there; without it the photo sits above the text.
+        {story ? (
+          'Select text before choosing a size, colour or font. Body sets the whole article. Leave a blank line between paragraphs.'
+        ) : (
+          <>
+            Select text before choosing a size, colour or font so the style wraps just that text; Body sets the whole
+            article and Photo its cover shape. The standfirst sits under the headline and the editor joins the writer
+            in the credit box. Read is the minutes shown beside the date — leave it blank to work the time out from
+            the word count. Leave a blank line between paragraphs. Put <code>[image]</code> on its own line to
+            place the photo there; without it the photo sits above the text.
+          </>
+        )}
       </span>
     </div>
   )

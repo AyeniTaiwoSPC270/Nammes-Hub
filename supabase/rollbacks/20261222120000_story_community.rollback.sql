@@ -1,0 +1,13 @@
+drop trigger if exists spotlights_notify on public.spotlights;
+drop trigger if exists blog_posts_notify on public.blog_posts;
+drop table if exists public.spotlight_submissions cascade;
+drop table if exists public.story_comments cascade;
+drop table if exists public.story_cheers cascade;
+drop table if exists public.story_follows cascade;
+drop function if exists public.notify_story_published();
+drop function if exists public.spotlight_submissions_limit();
+drop function if exists public.story_comments_limit();
+drop function if exists public.story_comment_list(text, uuid);
+drop function if exists public.story_cheer_count(text, uuid);
+drop function if exists public.story_unsubscribe(uuid);
+drop function if exists public.story_follower_emails(text);
