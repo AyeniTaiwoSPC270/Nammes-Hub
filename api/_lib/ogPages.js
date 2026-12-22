@@ -1,5 +1,5 @@
 // The site-level Open Graph cards, in one list, because three things have to agree about them: the
-// script that draws the PNGs, the page that names its own card, and index.html's default.
+// script that draws the cards, the page that names its own card, and index.html's default.
 //
 // Pure and dependency-free, like the other api/_lib modules the browser imports: `src/lib/useDocumentMeta.js`
 // reads it, so nothing here may touch node: or a canvas.
@@ -16,20 +16,23 @@ export const OG_CARD_HEIGHT = 630
 //
 // A `title` that already contains "NAMMES Hub" keeps it and skips the " · NAMMES Hub" suffix the hook adds, which
 // is what makes the home card's title the site's own name rather than a doubled one.
+// `art: true` marks a route whose picture in scripts/og-photos/ is already composed on the card's green, with
+// its own subject (products, a screenshot, a mockup) on the right. It is drawn unshaded and the words keep to the left.
 export const OG_PAGES = [
   {
     slug: 'home',
     path: '/',
     eyebrow: 'The digital resource centre',
-    title: 'NAMMES Hub',
+    title: 'NAMMES HUB',
     description: 'Course outlines, event records, resources, news, opportunities and live quizzes for NAMMES, University of Lagos.',
     subtitle: 'Course outlines, events, resources, news and live quizzes for NAMMES, University of Lagos.',
   },
   {
     slug: 'about',
+    art: true,
     path: '/about',
     eyebrow: 'About',
-    title: 'About NAMMES Hub',
+    title: 'About NAMMES HUB',
     description: 'What the Hub is for, who builds it, and how the society and the department use it.',
     subtitle: 'What the Hub is for, who builds it, and how the society uses it.',
   },
@@ -43,6 +46,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'news',
+    art: true,
     path: '/news',
     eyebrow: 'Community',
     title: 'News',
@@ -51,6 +55,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'opportunities',
+    art: true,
     path: '/opportunities',
     eyebrow: 'Community',
     title: 'Opportunities',
@@ -67,6 +72,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'calendar',
+    art: true,
     path: '/calendar',
     eyebrow: 'Academics',
     title: 'Academic calendar',
@@ -75,6 +81,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'outlines',
+    art: true,
     path: '/outlines',
     eyebrow: 'Academics',
     title: 'Course outlines',
@@ -83,6 +90,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'resources',
+    art: true,
     path: '/resources',
     eyebrow: 'Academics',
     title: 'Resources',
@@ -91,6 +99,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'timetable',
+    art: true,
     path: '/timetable',
     eyebrow: 'Academics',
     title: 'Timetable',
@@ -99,6 +108,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'quiz',
+    art: true,
     path: '/quiz',
     eyebrow: 'Quizzes',
     title: 'Live quizzes',
@@ -107,6 +117,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'merch',
+    art: true,
     path: '/merch',
     eyebrow: 'Store',
     title: 'Merch',
@@ -115,6 +126,7 @@ export const OG_PAGES = [
   },
   {
     slug: 'hod-games',
+    art: true,
     path: '/hod-games',
     eyebrow: 'HOD Games',
     title: 'HOD Games',
@@ -125,11 +137,11 @@ export const OG_PAGES = [
 
 // Home's title is the site's own name, and "NAMMES Hub · NAMMES Hub" is not a title. Both the browser hook and the
 // server-rendered tags for a crawler read this, so the two cannot disagree about what a route is called.
-export const SITE_TITLE_SUFFIX = ' · NAMMES Hub'
+export const SITE_TITLE_SUFFIX = ' · NAMMES HUB'
 
 export function withSiteName(title) {
   if (!title) return null
-  return title.includes('NAMMES Hub') ? title : `${title}${SITE_TITLE_SUFFIX}`
+  return title.includes('NAMMES HUB') ? title : `${title}${SITE_TITLE_SUFFIX}`
 }
 
 /** The `<title>`/og:title a registry row is shared as. */
@@ -144,5 +156,5 @@ export function ogPage(slug) {
 
 /** Where the drawn card lives. Relative, so a page can hand it straight to `og:image` and be made absolute once. */
 export function ogCardPath(slug) {
-  return `/og/${slug}.png`
+  return `/og/${slug}.jpg`
 }

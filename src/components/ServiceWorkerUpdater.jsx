@@ -54,7 +54,7 @@ export default function ServiceWorkerUpdater() {
             if (shouldDeferReload(window.location.pathname)) return
             if (notifiedRef.current) return
             notifiedRef.current = true
-            toast.info('A new version of NAMMES Hub is ready.', {
+            toast.info('A new version of NAMMES HUB is ready.', {
               sticky: true,
               actionLabel: 'Reload',
               // Not `updateSW`: activating the waiting worker still leaves the old shell in the

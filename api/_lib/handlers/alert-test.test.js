@@ -47,7 +47,7 @@ describe('alert-test handler', () => {
 
     expect(res.statusCode).toBe(200)
     expect(res.body).toEqual({ sent: true })
-    expect(sentText).toEqual(['NAMMES Hub alert pipeline OK (test)'])
+    expect(sentText).toEqual(['NAMMES HUB alert pipeline OK (test)'])
   })
 
   it('fails with 502 when Telegram refuses, rather than claiming the channel works', async () => {

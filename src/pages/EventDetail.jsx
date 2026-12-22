@@ -213,7 +213,7 @@ function EventMeta({ event }) {
         description: metaDescription(event.description) || undefined,
         url: `${SITE}${path}`,
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        organizer: { '@type': 'Organization', name: 'NAMMES Hub', url: SITE },
+        organizer: { '@type': 'Organization', name: 'NAMMES HUB', url: SITE },
       }}
     />
   )

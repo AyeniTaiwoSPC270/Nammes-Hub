@@ -42,7 +42,7 @@ function renderMastheadRow(doc, ctx, eyebrow) {
   doc.setFont('PublicSans', 'bold')
   doc.setFontSize(11)
   doc.setTextColor(...COLOR.forest)
-  doc.text('NAMMES Hub', ctx.pageWidth - ctx.margin - logoWidth - 2, y, { align: 'right' })
+  doc.text('NAMMES HUB', ctx.pageWidth - ctx.margin - logoWidth - 2, y, { align: 'right' })
 
   return y
 }

@@ -41,7 +41,7 @@ export function createWebhookWelcomeHandler({ getClient = getSupabaseAdmin, enqu
       {
         kind: 'welcome',
         to: data.user.email,
-        subject: 'Welcome to NAMMES Hub',
+        subject: 'Welcome to NAMMES HUB',
         html: renderWelcomeEmail({ fullName: record.full_name }, design),
         dedupeKey: `welcome:${record.user_id}`,
       },

@@ -24,7 +24,7 @@ export default function AppUpdateNotifier() {
       // `latest === baseline` is the build this tab is running, so there is nothing to offer.
       if (!latest || latest === baseline || latest === announcedRef.current) return
       announcedRef.current = latest
-      toast.info('A new version of NAMMES Hub is available.', {
+      toast.info('A new version of NAMMES HUB is available.', {
         sticky: true,
         actionLabel: 'Refresh',
         // The precached shell would answer a plain reload with this same build, so the button has to

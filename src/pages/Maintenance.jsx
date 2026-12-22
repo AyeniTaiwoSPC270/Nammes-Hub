@@ -4,7 +4,7 @@ import SocialIcons from '../components/SocialIcons'
 import { useSiteContentQuery } from '../data/siteContent'
 
 const DEFAULT_MESSAGE =
-  "NAMMES Hub is currently undergoing scheduled maintenance. All student records, outlines, and ballots remain safe and intact. We'll be back online shortly."
+  "NAMMES HUB is currently undergoing scheduled maintenance. All student records, outlines, and ballots remain safe and intact. We'll be back online shortly."
 
 export default function Maintenance() {
   const contentQuery = useSiteContentQuery()
@@ -17,7 +17,7 @@ export default function Maintenance() {
       <header className="flex w-full max-w-4xl items-center justify-between py-2">
         <div className="flex items-center gap-3">
           <img src="/nammes-hub-mark.svg" alt="" width="32" height="32" className="h-8 w-8 object-contain" />
-          <span className="font-display text-xl font-bold text-white">NAMMES Hub</span>
+          <span className="font-display text-xl font-bold text-white">NAMMES HUB</span>
         </div>
         <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80">
           <span className="relative flex h-2 w-2">

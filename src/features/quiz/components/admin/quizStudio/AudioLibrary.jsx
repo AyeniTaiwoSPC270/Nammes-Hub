@@ -105,7 +105,7 @@ export default function AudioLibrary({ clips, state, usage, refresh }) {
       {state === 'unavailable' && (
         <p role="status" className="mt-4 rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm font-semibold text-ink-900">
           This browser will not let this page keep audio, so clips cannot be imported here. That is normal in a private
-          window, and it will not affect the quiz: every sound falls back to the ones Nammes Hub makes for you.
+          window, and it will not affect the quiz: every sound falls back to the ones NAMMES HUB makes for you.
         </p>
       )}
 

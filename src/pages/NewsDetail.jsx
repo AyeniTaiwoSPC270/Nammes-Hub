@@ -288,7 +288,7 @@ export default function NewsDetail() {
                 <div className="text-xs font-semibold uppercase tracking-[.08em] text-ink-muted">
                   Writer
                 </div>
-                <div className="text-sm font-semibold text-ink-900">{post.author || 'Nammes Hub'}</div>
+                <div className="text-sm font-semibold text-ink-900">{post.author || 'NAMMES HUB'}</div>
               </div>
               {editor && (
                 <div>
@@ -346,7 +346,7 @@ function ArticleMeta({ post }) {
         datePublished: post.date ?? undefined,
         image: post.image_url ? [post.image_url] : undefined,
         mainEntityOfPage: `${SITE}${path}`,
-        publisher: { '@type': 'Organization', name: 'NAMMES Hub', url: SITE },
+        publisher: { '@type': 'Organization', name: 'NAMMES HUB', url: SITE },
       }}
     />
   )

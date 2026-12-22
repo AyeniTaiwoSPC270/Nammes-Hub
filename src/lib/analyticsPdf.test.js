@@ -59,7 +59,7 @@ describe('analyticsPdfModel', () => {
   const model = analyticsPdfModel(data, new Date(2026, 9, 26, 15, 42))
 
   it('carries the period, the stamp and the footer note', () => {
-    expect(model.title).toBe('NAMMES Hub — Analytics')
+    expect(model.title).toBe('NAMMES HUB — Analytics')
     expect(model.period).toBe('26 Sep – 26 Oct')
     expect(model.generatedAt).toBe('26 Oct 2026, 15:42')
     expect(model.footer).toContain('Private to admins')

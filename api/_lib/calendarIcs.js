@@ -141,10 +141,10 @@ export function buildCalendarIcs({ academic = [], events = [] } = {}, { now = ne
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//NAMMES Hub//Academic Calendar//EN',
+    'PRODID:-//NAMMES HUB//Academic Calendar//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
-    'X-WR-CALNAME:NAMMES Hub — Academic Calendar',
+    'X-WR-CALNAME:NAMMES HUB — Academic Calendar',
     'X-WR-TIMEZONE:Africa/Lagos',
     'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
   ]

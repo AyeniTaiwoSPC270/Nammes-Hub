@@ -242,7 +242,7 @@ export default function EmailDesignControls({ design, onChange, hidePresets = fa
                   onChange={(v) => updateIn('header', { logoUrl: v?.url ?? '' })}
                 />
               )}
-              <TextInput label="Name next to logo" value={d.header.wordmark} onChange={(wordmark) => updateIn('header', { wordmark })} placeholder="NAMMES Hub" />
+              <TextInput label="Name next to logo" value={d.header.wordmark} onChange={(wordmark) => updateIn('header', { wordmark })} placeholder="NAMMES HUB" />
               <TextInput label="Tag" value={d.header.tag} onChange={(tag) => updateIn('header', { tag })} placeholder="Official Notice" helper="Small label in the header. Leave empty to hide." />
               <TextInput
                 label="Eyebrow line"
@@ -282,7 +282,7 @@ export default function EmailDesignControls({ design, onChange, hidePresets = fa
                   value={d.button.url}
                   onChange={(url) => updateIn('button', { url })}
                   placeholder="https://… or site:/events"
-                  helper="https:// link, or site:/path for a page on NAMMES Hub."
+                  helper="https:// link, or site:/path for a page on NAMMES HUB."
                 />
                 <Segmented
                   label="Style"

@@ -32,7 +32,7 @@ function textToParagraphs(text) {
 
 // The Hub's own mark, not the departmental crest: at 22px the crest is an unreadable brown square, and an email
 // header is the product introducing itself. Raster, because Outlook has never reliably drawn an SVG.
-const WORDMARK_LOGO = `<img src="${SITE_URL}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="NAMMES Hub" style="border-radius:4px;" />`
+const WORDMARK_LOGO = `<img src="${SITE_URL}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="NAMMES HUB" style="border-radius:4px;" />`
 
 const SHARED_STYLE = `
 *,*::before,*::after{box-sizing:border-box;}
@@ -55,7 +55,7 @@ export function buildWelcomeEmailHtml({ fullName }) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Welcome to NAMMES Hub</title>
+<title>Welcome to NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .email-header{padding:36px 40px 24px 40px;border-bottom:1px solid #f0edea;}
@@ -70,21 +70,21 @@ ${SHARED_STYLE}
 <body>
   <div class="email-container">
     <div class="email-header">
-      <a href="${SITE_URL}" class="wordmark">${WORDMARK_LOGO}<span>NAMMES Hub</span></a>
+      <a href="${SITE_URL}" class="wordmark">${WORDMARK_LOGO}<span>NAMMES HUB</span></a>
     </div>
     <div class="email-body">
       <div class="meta-tag">Membership Activation</div>
       <h1 class="greeting">Welcome to the hub, ${name}.</h1>
-      <p class="paragraph">Welcome to <strong>NAMMES Hub</strong> — your official student departmental portal for the National Association of Metallurgical and Materials Engineering Students. Your account is now active, giving you access to lecture timetables, course outlines, past exam papers, and opportunity listings.</p>
+      <p class="paragraph">Welcome to <strong>NAMMES HUB</strong> — your official student departmental portal for the National Association of Metallurgical and Materials Engineering Students. Your account is now active, giving you access to lecture timetables, course outlines, past exam papers, and opportunity listings.</p>
       <div class="cta-container">
-        <a href="${SITE_URL}" class="cta-button">Visit NAMMES Hub &rarr;</a>
+        <a href="${SITE_URL}" class="cta-button">Visit NAMMES HUB &rarr;</a>
       </div>
       <div class="signoff">Sincerely,<br><span class="signoff-team">The Aegis 2026/2027</span></div>
     </div>
     <div class="email-footer">
       <div>National Association of Metallurgical and Materials Engineering Students (NAMMES)</div>
       <div>Faculty of Engineering, University of Lagos</div>
-      <div style="margin-top:8px;">You received this transactional email because you created an account on NAMMES Hub. <a href="${SITE_URL}/account" class="footer-link">Notification preferences</a></div>
+      <div style="margin-top:8px;">You received this transactional email because you created an account on NAMMES HUB. <a href="${SITE_URL}/account" class="footer-link">Notification preferences</a></div>
     </div>
   </div>
 </body>
@@ -115,7 +115,7 @@ export function buildNewContentEmailHtml({ eyebrow, title, url, imageUrl, detail
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>New Update - NAMMES Hub</title>
+<title>New Update - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .email-header{padding:24px 40px 20px 40px;border-bottom:1px solid #f0edea;}
@@ -131,7 +131,7 @@ ${SHARED_STYLE}
   <div class="email-container">
     <div class="email-header">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td><a href="${SITE_URL}" class="wordmark">${WORDMARK_LOGO}<span>NAMMES Hub</span></a></td>
+        <td><a href="${SITE_URL}" class="wordmark">${WORDMARK_LOGO}<span>NAMMES HUB</span></a></td>
         <td align="right" class="header-time">${postedAt}</td>
       </tr></table>
     </div>
@@ -139,14 +139,14 @@ ${SHARED_STYLE}
       <div class="eyebrow-badge">${safeEyebrow}</div>
       ${imageHtml}
       <h1 class="headline-title">${safeTitle}</h1>
-      <p class="supporting-copy">A new update was just posted on NAMMES Hub.</p>
+      <p class="supporting-copy">A new update was just posted on NAMMES HUB.</p>
       ${detailHtml}
       <div class="cta-container">
         <a href="${url}" class="cta-button">${buttonLabel}</a>
       </div>
     </div>
     <div class="email-footer">
-      <div>This is an automated departmental content alert from NAMMES Hub.</div>
+      <div>This is an automated departmental content alert from NAMMES HUB.</div>
       <div>To customize what alerts you receive, <a href="${SITE_URL}/account" class="footer-link">manage notification preferences</a>.</div>
     </div>
   </div>
@@ -179,10 +179,10 @@ export const BROADCAST_TEMPLATE_TOKENS = [
   { token: '{{site_url}}', description: 'The site’s base URL, for links and the logo image.' },
 ]
 
-const WORDMARK_TOKEN_HTML = `<img src="{{site_url}}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="NAMMES Hub" style="border-radius:4px;" />`
+const WORDMARK_TOKEN_HTML = `<img src="{{site_url}}/mark/nammes-hub-mark-96.png" width="22" height="22" alt="NAMMES HUB" style="border-radius:4px;" />`
 
 const BROADCAST_FOOTER_TOKEN_HTML = `<div class="email-footer">
-      <div>You're receiving this because you're a NAMMES Hub member — <a href="{{site_url}}/account" class="footer-link">manage your notification preferences</a>.</div>
+      <div>You're receiving this because you're a NAMMES HUB member — <a href="{{site_url}}/account" class="footer-link">manage your notification preferences</a>.</div>
       <div style="margin-top:6px;">National Association of Metallurgical and Materials Engineering Students · Faculty of Engineering, University of Lagos</div>
     </div>`
 
@@ -192,7 +192,7 @@ export const DEFAULT_BROADCAST_TEMPLATE_HTML = {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Announcement - NAMMES Hub</title>
+<title>Announcement - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .header-bar{background-color:#0b2417;padding:24px 40px;}
@@ -210,7 +210,7 @@ ${SHARED_STYLE}
   <div class="email-container">
     <div class="header-bar">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a></td>
+        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a></td>
         <td align="right"><span class="header-tag">Official Notice</span></td>
       </tr></table>
     </div>
@@ -229,7 +229,7 @@ ${SHARED_STYLE}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Announcement - NAMMES Hub</title>
+<title>Announcement - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .header-bar{background-color:#ff5a1f;padding:18px 40px;}
@@ -248,7 +248,7 @@ ${SHARED_STYLE}
   <div class="email-container">
     <div class="header-bar">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a></td>
+        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a></td>
         <td align="right"><span class="header-tag">Official Bulletin</span></td>
       </tr></table>
     </div>
@@ -258,7 +258,7 @@ ${SHARED_STYLE}
       <div class="content-area">{{body}}</div>
       {{image}}
       <div class="cta-container">
-        <a href="{{site_url}}" class="cta-button">Visit NAMMES Hub &rarr;</a>
+        <a href="{{site_url}}" class="cta-button">Visit NAMMES HUB &rarr;</a>
       </div>
     </div>
     ${BROADCAST_FOOTER_TOKEN_HTML}
@@ -271,7 +271,7 @@ ${SHARED_STYLE}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Announcement - NAMMES Hub</title>
+<title>Announcement - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .email-header{padding:32px 40px 20px 40px;}
@@ -290,7 +290,7 @@ ${SHARED_STYLE}
   <div class="email-container">
     <div class="email-header">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a></td>
+        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a></td>
         <td align="right"><span class="header-label">Notice</span></td>
       </tr></table>
     </div>
@@ -311,7 +311,7 @@ ${SHARED_STYLE}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Event - NAMMES Hub</title>
+<title>Event - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .email-header{padding:28px 40px 0 40px;}
@@ -329,7 +329,7 @@ ${SHARED_STYLE}
   <div class="email-container">
     <div class="email-header">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a></td>
+        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a></td>
         <td align="right"><span class="header-tag">Official Invitation</span></td>
       </tr></table>
     </div>
@@ -352,7 +352,7 @@ ${SHARED_STYLE}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Urgent - NAMMES Hub</title>
+<title>Urgent - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .top-strip{height:6px;background-color:#ba1a1a;}
@@ -376,7 +376,7 @@ ${SHARED_STYLE}
     <div class="top-strip"></div>
     <div class="header-bar">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a></td>
+        <td><a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a></td>
         <td align="right"><span class="header-tag">Urgent Notice</span></td>
       </tr></table>
     </div>
@@ -400,7 +400,7 @@ ${SHARED_STYLE}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Digest - NAMMES Hub</title>
+<title>Digest - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .email-header{padding:28px 40px 16px 40px;text-align:center;border-bottom:1px solid #f0edea;}
@@ -419,7 +419,7 @@ ${SHARED_STYLE}
 <body>
   <div class="email-container">
     <div class="email-header">
-      <a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a>
+      <a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a>
       <span class="eyebrow">Weekly Dispatch · {{date_full}}</span>
     </div>
     <div class="email-body">
@@ -428,7 +428,7 @@ ${SHARED_STYLE}
       <div class="content-area">{{body}}</div>
       {{image}}
       <div class="cta-container">
-        <a href="{{site_url}}" class="cta-button">Read more on NAMMES Hub &rarr;</a>
+        <a href="{{site_url}}" class="cta-button">Read more on NAMMES HUB &rarr;</a>
       </div>
     </div>
     ${BROADCAST_FOOTER_TOKEN_HTML}
@@ -441,7 +441,7 @@ ${SHARED_STYLE}
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Celebration - NAMMES Hub</title>
+<title>Celebration - NAMMES HUB</title>
 <style>
 ${SHARED_STYLE}
 .stripe{height:6px;background:linear-gradient(90deg,#ff5a1f 0%,#ff5a1f 50%,#0b2417 50%,#0b2417 100%);}
@@ -460,7 +460,7 @@ ${SHARED_STYLE}
   <div class="email-container">
     <div class="stripe"></div>
     <div class="email-header">
-      <a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES Hub</span></a>
+      <a href="{{site_url}}" class="wordmark">${WORDMARK_TOKEN_HTML}<span>NAMMES HUB</span></a>
       <div><span class="header-tag">Congratulations</span></div>
     </div>
     <div class="email-body">

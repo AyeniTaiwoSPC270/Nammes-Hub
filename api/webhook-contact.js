@@ -10,7 +10,7 @@ const EMAIL_RE = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/
 
 function renderAlertHtml({ name, email, message, created_at }) {
   return `<div style="font-family:Arial,sans-serif;font-size:15px;color:#1a1a1a;">
-  <p><strong>New message from the NAMMES Hub contact form</strong></p>
+  <p><strong>New message from the NAMMES HUB contact form</strong></p>
   <p><strong>Name:</strong> ${escapeHtml(name)}<br><strong>Email:</strong> ${escapeHtml(email)}<br><strong>Received:</strong> ${escapeHtml(created_at)}</p>
   <p style="white-space:pre-wrap;border-left:3px solid #ae3200;padding-left:12px;">${escapeHtml(message)}</p>
   <p style="color:#666;font-size:13px;">Reply to this email to answer the sender. You can also read and delete messages in Admin, Messages.</p>

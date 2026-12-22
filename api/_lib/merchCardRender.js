@@ -1,6 +1,7 @@
-import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { createCanvas } from '@napi-rs/canvas'
 import { ensureFonts } from './fonts.js'
 import { OG_WIDTH, OG_HEIGHT, wrapTitle } from './newsCardRender.js'
+import { drawAddress, drawBackdrop, drawBrand, MARGIN, ORANGE, WHITE } from './ogDesign.js'
 
 // Re-exported so the handler reads its card geometry from the module that draws it, rather than
 // reaching into the news renderer for two numbers that only matter here.
@@ -18,19 +19,8 @@ export { OG_WIDTH, OG_HEIGHT }
 //
 // Spec: docs/superpowers/specs/2026-12-05-merch-share-card-design.md
 
-const MARGIN = 72
 const NAME_SIZE = 62
 const PRICE_SIZE = 46
-const BRAND = '#ea580c'
-const INK = '#ffffff'
-
-// Solid enough that white text is legible over any photograph an admin has uploaded, including a
-// bright one. Two stops rather than a flat fill so the card keeps some depth.
-const SCRIM_TOP = 'rgba(9, 12, 22, 0.92)'
-const SCRIM_BOTTOM = 'rgba(9, 12, 22, 0.55)'
-
-const FALLBACK_TOP = '#111827'
-const FALLBACK_BOTTOM = '#9a3412'
 
 /**
  * Draw the card and return a PNG buffer.
@@ -47,69 +37,32 @@ export async function renderMerchCard({ name, price, imageBuffer = null, logoBuf
   const canvas = createCanvas(OG_WIDTH, OG_HEIGHT)
   const ctx = canvas.getContext('2d')
 
-  const gradient = ctx.createLinearGradient(0, 0, OG_WIDTH, OG_HEIGHT)
-  gradient.addColorStop(0, FALLBACK_TOP)
-  gradient.addColorStop(1, FALLBACK_BOTTOM)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, OG_WIDTH, OG_HEIGHT)
+  await drawBackdrop(ctx, OG_WIDTH, OG_HEIGHT, imageBuffer, { rightShade: 0.62 })
+  await drawBrand(ctx, logoBuffer)
 
-  if (imageBuffer) {
-    try {
-      const photo = await loadImage(imageBuffer)
-      // Cover, not contain: a portrait upload letterboxed beside bands of the gradient reads as a
-      // rendering fault rather than a design.
-      const scale = Math.max(OG_WIDTH / photo.width, OG_HEIGHT / photo.height)
-      const width = photo.width * scale
-      const height = photo.height * scale
-      ctx.drawImage(photo, (OG_WIDTH - width) / 2, (OG_HEIGHT - height) / 2, width, height)
-    } catch {
-      // A truncated or unreadable upload keeps the gradient already drawn beneath it.
-    }
-  }
-
-  const scrim = ctx.createLinearGradient(0, 0, 0, OG_HEIGHT)
-  scrim.addColorStop(0, SCRIM_TOP)
-  scrim.addColorStop(1, SCRIM_BOTTOM)
-  ctx.fillStyle = scrim
-  ctx.fillRect(0, 0, OG_WIDTH, OG_HEIGHT)
-
-  // Brand mark, top left: the logo when it loads, the wordmark when it does not.
-  if (logoBuffer) {
-    try {
-      const logo = await loadImage(logoBuffer)
-      const markHeight = 64
-      const markWidth = (logo.width / logo.height) * markHeight
-      ctx.drawImage(logo, MARGIN, MARGIN, markWidth, markHeight)
-    } catch {
-      drawWordmark(ctx)
-    }
-  } else {
-    drawWordmark(ctx)
-  }
-
-  const ruleY = OG_HEIGHT - MARGIN - 236
-  ctx.fillStyle = BRAND
-  ctx.fillRect(MARGIN, ruleY, 96, 8)
-
-  ctx.fillStyle = INK
-  ctx.font = `bold ${NAME_SIZE}px "Public Sans"`
-  ctx.textBaseline = 'top'
+  const priceY = OG_HEIGHT - 164
+  const lineHeight = NAME_SIZE + 12
+  ctx.font = `bold ${NAME_SIZE}px "Public Sans Bold"`
   const lines = wrapTitle(ctx, name, OG_WIDTH - MARGIN * 2, 2)
+  const titleTop = priceY - 14 - lines.length * lineHeight
+
+  ctx.fillStyle = ORANGE
+  ctx.font = 'bold 26px "Public Sans Bold"'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText('MERCH', MARGIN, titleTop - 18)
+
+  ctx.fillStyle = WHITE
+  ctx.font = `bold ${NAME_SIZE}px "Public Sans Bold"`
+  ctx.textBaseline = 'top'
   lines.forEach((line, index) => {
-    ctx.fillText(line, MARGIN, ruleY + 28 + index * (NAME_SIZE + 12))
+    ctx.fillText(line, MARGIN, titleTop + index * lineHeight)
   })
 
-  // The price is the one coloured line: it is the thing a shared card is really telling someone.
-  ctx.fillStyle = BRAND
-  ctx.font = `bold ${PRICE_SIZE}px "Public Sans"`
-  ctx.fillText(String(price ?? ''), MARGIN, OG_HEIGHT - MARGIN - 46)
+  // The price is the thing a shared card is really telling someone.
+  ctx.font = `bold ${PRICE_SIZE}px "Public Sans Bold"`
+  ctx.fillText(String(price ?? ''), MARGIN, priceY)
+
+  drawAddress(ctx, OG_HEIGHT)
 
   return canvas.toBuffer('image/png')
-}
-
-function drawWordmark(ctx) {
-  ctx.fillStyle = INK
-  ctx.font = 'bold 34px "Public Sans"'
-  ctx.textBaseline = 'top'
-  ctx.fillText('NAMMES HUB', MARGIN, MARGIN + 14)
 }

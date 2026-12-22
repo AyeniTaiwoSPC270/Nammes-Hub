@@ -8,10 +8,10 @@ const COPY = {
   offline: {
     pill: 'No connection',
     eyebrow: <>You&rsquo;re offline</>,
-    headline: <>We can&rsquo;t reach NAMMES Hub</>,
+    headline: <>We can&rsquo;t reach NAMMES HUB</>,
     body: (
       <>
-        Nothing is loading because this device can&rsquo;t reach NAMMES Hub. Nothing you&rsquo;ve saved is
+        Nothing is loading because this device can&rsquo;t reach NAMMES HUB. Nothing you&rsquo;ve saved is
         lost &mdash; we&rsquo;ll bring you straight back once it&rsquo;s reachable again.
       </>
     ),
@@ -71,7 +71,7 @@ export default function Offline({ status = 'offline', onRetry }) {
       <header className="flex w-full max-w-4xl items-center justify-between py-2">
         <div className="flex items-center gap-3">
           <img src="/nammes-hub-mark.svg" alt="" width="32" height="32" className="h-8 w-8 object-contain" />
-          <span className="font-display text-xl font-bold text-white">NAMMES Hub</span>
+          <span className="font-display text-xl font-bold text-white">NAMMES HUB</span>
         </div>
         <div role="status" className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80">
           <span className="relative flex h-2 w-2">

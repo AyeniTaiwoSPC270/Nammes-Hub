@@ -23,7 +23,7 @@ export function createAlertTestHandler({ getClient = getSupabaseAdmin, send = se
       return
     }
 
-    const sent = await send('NAMMES Hub alert pipeline OK (test)')
+    const sent = await send('NAMMES HUB alert pipeline OK (test)')
     // 502, not 200: the test exists to fail loudly when the channel is not wired, and a green answer here
     // would be the one lie the whole plan is trying to prevent.
     res.status(sent ? 200 : 502).json(

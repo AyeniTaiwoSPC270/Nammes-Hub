@@ -61,7 +61,7 @@ export default function Contact() {
         transition={banner?.transition}
         intervalSeconds={banner?.interval_seconds}
         title={banner?.title ?? 'Contact Us'}
-        subtitle={banner?.subtitle ?? "Questions, feedback, or ideas for NAMMES Hub? We'd love to hear from you."}
+        subtitle={banner?.subtitle ?? "Questions, feedback, or ideas for NAMMES HUB? We'd love to hear from you."}
         size="md"
       />
 

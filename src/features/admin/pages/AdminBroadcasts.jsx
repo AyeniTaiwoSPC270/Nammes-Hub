@@ -187,7 +187,7 @@ export default function AdminBroadcasts() {
   return (
     <div className="mx-auto max-w-[1200px] px-5 py-12 sm:px-6">
       <h1 className="text-3xl font-bold text-ink-900">Broadcasts</h1>
-      <p className="mt-1 text-ink-muted">Design an email and send it to every opted-in user on NAMMES Hub.</p>
+      <p className="mt-1 text-ink-muted">Design an email and send it to every opted-in user on NAMMES HUB.</p>
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-4 rounded-lg border border-hairline bg-surface p-5 shadow-sm">

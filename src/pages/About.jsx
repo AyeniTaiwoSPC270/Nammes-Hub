@@ -133,7 +133,7 @@ export default function About() {
 
       <Reveal className="w-full bg-surface-low py-14">
         <div className="mx-auto flex max-w-[900px] flex-col items-start gap-4 px-5 sm:px-6">
-          <h2 className="text-2xl sm:text-[28px] font-bold text-brand">The NAMMES Hub Handbook</h2>
+          <h2 className="text-2xl sm:text-[28px] font-bold text-brand">The NAMMES HUB Handbook</h2>
           <p className="max-w-2xl leading-relaxed text-ink-muted">
             New here? Download our free step-by-step guide to every page of the Hub, from creating your account and
             using the CGPA calculator to running the awards. It includes a full section for admins.

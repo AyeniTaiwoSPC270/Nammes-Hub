@@ -190,7 +190,7 @@ const BASE_DESIGN = {
     rule: false,
     logo: 'site',
     logoUrl: '',
-    wordmark: 'NAMMES Hub',
+    wordmark: 'NAMMES HUB',
     tag: 'Official Notice',
     eyebrow: '',
     dateBadge: false,
@@ -199,9 +199,9 @@ const BASE_DESIGN = {
   stripe: 'none',
   callout: false,
   divider: false,
-  button: { show: false, text: 'Visit NAMMES Hub →', url: 'site:/', style: 'filled', radius: 999, align: 'left' },
+  button: { show: false, text: 'Visit NAMMES HUB →', url: 'site:/', style: 'filled', radius: 999, align: 'left' },
   footer: {
-    text: "You're receiving this because you're a NAMMES Hub member.\nNational Association of Metallurgical and Materials Engineering Students · Faculty of Engineering, University of Lagos",
+    text: "You're receiving this because you're a NAMMES HUB member.\nNational Association of Metallurgical and Materials Engineering Students · Faculty of Engineering, University of Lagos",
     showPrefs: true,
   },
 }
@@ -308,7 +308,7 @@ export const EMAIL_PRESETS = [
     title: { align: 'center' },
     divider: true,
     sizes: { title: 26, lineHeight: 1.8 },
-    button: { show: true, text: 'Read more on NAMMES Hub →', align: 'center' },
+    button: { show: true, text: 'Read more on NAMMES HUB →', align: 'center' },
     colors: { headerText: '#0b2417' },
   }),
   preset('celebration', 'Celebration', 'Festive orange and green accents.', {
@@ -346,9 +346,9 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'Membership Activation', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'National Association of Metallurgical and Materials Engineering Students (NAMMES)\nFaculty of Engineering, University of Lagos\nYou received this transactional email because you created an account on NAMMES Hub.',
+        text: 'National Association of Metallurgical and Materials Engineering Students (NAMMES)\nFaculty of Engineering, University of Lagos\nYou received this transactional email because you created an account on NAMMES HUB.',
       },
-      button: { show: true, text: 'Visit NAMMES Hub →', url: 'site:/' },
+      button: { show: true, text: 'Visit NAMMES HUB →', url: 'site:/' },
       sizes: { title: 24 },
     },
   },
@@ -360,7 +360,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: '', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'This is an automated departmental content alert from NAMMES Hub.',
+        text: 'This is an automated departmental content alert from NAMMES HUB.',
         showPrefs: true,
       },
       button: { show: true, text: 'Read more →', url: 'site:/' },
@@ -375,7 +375,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: '', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'An automated reminder from the NAMMES Hub academic calendar.\nYou received this because a date on your academic calendar is coming up, and your notification preferences allow it.',
+        text: 'An automated reminder from the NAMMES HUB academic calendar.\nYou received this because a date on your academic calendar is coming up, and your notification preferences allow it.',
         showPrefs: true,
       },
       button: { show: true, text: 'See the calendar →', url: 'site:/calendar' },
@@ -390,7 +390,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'HOD Games', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'An automated alert from NAMMES Hub about the departmental HOD Games.\nYou received this because you asked to hear about votes and prediction rounds; the link in this email turns that off.',
+        text: 'An automated alert from NAMMES HUB about the departmental HOD Games.\nYou received this because you asked to hear about votes and prediction rounds; the link in this email turns that off.',
         showPrefs: false,
       },
       button: { show: true, text: 'Open HOD Games →', url: 'site:/hod-games' },
@@ -408,7 +408,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'Merch order', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'You received this transactional email because you booked merch on NAMMES Hub.',
+        text: 'You received this transactional email because you booked merch on NAMMES HUB.',
         showPrefs: false,
       },
       button: { show: false },
@@ -423,7 +423,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'Payment confirmed', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        text: 'You received this transactional email because you have a merch order on NAMMES HUB.',
         showPrefs: false,
       },
       button: { show: false },
@@ -438,7 +438,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'Receipt needs another look', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        text: 'You received this transactional email because you have a merch order on NAMMES HUB.',
         showPrefs: false,
       },
       button: { show: false },
@@ -453,7 +453,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'Ready for pickup', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        text: 'You received this transactional email because you have a merch order on NAMMES HUB.',
         showPrefs: false,
       },
       button: { show: false },
@@ -468,7 +468,7 @@ export const SYSTEM_EMAILS = [
       header: { tag: '', eyebrow: 'Merch order closed', style: 'plain', rule: true },
       colors: { headerText: '#0b2417' },
       footer: {
-        text: 'You received this transactional email because you have a merch order on NAMMES Hub.',
+        text: 'You received this transactional email because you have a merch order on NAMMES HUB.',
         showPrefs: false,
       },
       button: { show: false },
@@ -887,7 +887,7 @@ export function welcomeContent({ fullName }) {
     blocks: [
       {
         ...newBlock('text'),
-        text: 'Welcome to **NAMMES Hub** — your official student departmental portal for the National Association of Metallurgical and Materials Engineering Students. Your account is now active, giving you access to lecture timetables, course outlines, past exam papers, and opportunity listings.',
+        text: 'Welcome to **NAMMES HUB** — your official student departmental portal for the National Association of Metallurgical and Materials Engineering Students. Your account is now active, giving you access to lecture timetables, course outlines, past exam papers, and opportunity listings.',
       },
       { ...newBlock('text'), text: 'Sincerely,\n**The Aegis 2026/2027**' },
     ],
@@ -899,7 +899,7 @@ export function welcomeContent({ fullName }) {
 export function newContentEmailContent({ eyebrow, title, url, imageUrl, details, buttonText }) {
   const blocks = []
   if (imageUrl) blocks.push({ ...newBlock('image'), url: imageUrl, src: imageUrl })
-  blocks.push({ ...newBlock('text'), text: 'A new update was just posted on NAMMES Hub.' })
+  blocks.push({ ...newBlock('text'), text: 'A new update was just posted on NAMMES HUB.' })
   const lines = (details ?? [])
     .filter((detail) => detail?.label && detail?.value)
     .map((detail) => `**${detail.label}:** ${detail.value}`)

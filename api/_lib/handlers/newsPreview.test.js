@@ -56,7 +56,7 @@ function imageKey(html) {
   return match ? decodeURIComponent(match[1]) : ''
 }
 
-const SHELL = '<!doctype html><html><head><meta property="og:title" content="NAMMES Hub"></head></html>'
+const SHELL = '<!doctype html><html><head><meta property="og:title" content="NAMMES HUB"></head></html>'
 const shell = () => SHELL
 const req = (key, headers = {}) => ({ query: { key }, headers })
 const crawler = (key) => req(key, { 'user-agent': 'WhatsApp/2.0' })

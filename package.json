@@ -39,7 +39,7 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.8",
     "jszip": "^3.10.1",
-    "juice": "^12.1.2",
+    "juice": "8.1.0",
     "katex": "^0.18.10",
     "motion": "^13.1.0",
     "pdfjs-dist": "^6.3.289",

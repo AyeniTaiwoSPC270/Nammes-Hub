@@ -115,7 +115,7 @@ export default function AdminSiteLinks() {
             <FormField
               label="Status message"
               type="textarea"
-              placeholder="NAMMES Hub is currently undergoing scheduled maintenance…"
+              placeholder="NAMMES HUB is currently undergoing scheduled maintenance…"
               helper="Shown on the maintenance page. Leave blank to use the default message."
               {...field('maintenance_message')}
             />

@@ -1,5 +1,6 @@
-import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { createCanvas } from '@napi-rs/canvas'
 import { ensureFonts } from './fonts.js'
+import { drawAddress, drawBackdrop, drawBrand, MARGIN, ORANGE, WHITE } from './ogDesign.js'
 
 // The 1200x630 Open Graph card for a news article. Server-only, like quizCardRender and
 // awardCardRender: a Vercel function cannot draw through React, and the picture a WhatsApp
@@ -13,19 +14,8 @@ import { ensureFonts } from './fonts.js'
 export const OG_WIDTH = 1200
 export const OG_HEIGHT = 630
 
-const MARGIN = 72
 const TITLE_SIZE = 60
 const MAX_TITLE_LINES = 3
-const BRAND = '#ea580c'
-const INK = '#ffffff'
-
-// Solid enough that white text is legible over any photograph an admin has uploaded, including a
-// bright one. Drawn as two stops rather than a flat fill so the card keeps some depth.
-const SCRIM_TOP = 'rgba(9, 12, 22, 0.92)'
-const SCRIM_BOTTOM = 'rgba(9, 12, 22, 0.55)'
-
-const FALLBACK_TOP = '#111827'
-const FALLBACK_BOTTOM = '#9a3412'
 
 /** Break text into at most `maxLines` lines that fit `maxWidth`, with an ellipsis when it is cut. */
 export function wrapTitle(ctx, text, maxWidth, maxLines = MAX_TITLE_LINES) {
@@ -92,66 +82,27 @@ export async function renderNewsCard({ title, imageBuffer = null, logoBuffer = n
   const canvas = createCanvas(OG_WIDTH, OG_HEIGHT)
   const ctx = canvas.getContext('2d')
 
-  const gradient = ctx.createLinearGradient(0, 0, OG_WIDTH, OG_HEIGHT)
-  gradient.addColorStop(0, FALLBACK_TOP)
-  gradient.addColorStop(1, FALLBACK_BOTTOM)
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, OG_WIDTH, OG_HEIGHT)
+  await drawBackdrop(ctx, OG_WIDTH, OG_HEIGHT, imageBuffer, { rightShade: 0.62 })
+  await drawBrand(ctx, logoBuffer)
 
-  if (imageBuffer) {
-    try {
-      const photo = await loadImage(imageBuffer)
-      // Cover, not contain: a portrait photo letterboxed onto the card would leave bands of the
-      // gradient showing on both sides, which reads as a rendering fault rather than a design.
-      const scale = Math.max(OG_WIDTH / photo.width, OG_HEIGHT / photo.height)
-      const width = photo.width * scale
-      const height = photo.height * scale
-      ctx.drawImage(photo, (OG_WIDTH - width) / 2, (OG_HEIGHT - height) / 2, width, height)
-    } catch {
-      // A truncated or unreadable upload falls back to the gradient already drawn beneath it.
-    }
-  }
-
-  const scrim = ctx.createLinearGradient(0, 0, 0, OG_HEIGHT)
-  scrim.addColorStop(0, SCRIM_TOP)
-  scrim.addColorStop(1, SCRIM_BOTTOM)
-  ctx.fillStyle = scrim
-  ctx.fillRect(0, 0, OG_WIDTH, OG_HEIGHT)
-
-  // Brand mark, top left: the logo when it loads, the wordmark when it does not.
-  let markHeight = 64
-  if (logoBuffer) {
-    try {
-      const logo = await loadImage(logoBuffer)
-      markHeight = 64
-      const markWidth = (logo.width / logo.height) * markHeight
-      ctx.drawImage(logo, MARGIN, MARGIN, markWidth, markHeight)
-    } catch {
-      drawWordmark(ctx)
-    }
-  } else {
-    drawWordmark(ctx)
-  }
-
-  // Accent rule above the title: the one piece of colour that says "this is a Hub card" even when
-  // the photograph behind it is monochrome.
-  ctx.fillStyle = BRAND
-  ctx.fillRect(MARGIN, OG_HEIGHT - MARGIN - 340, 96, 8)
-
-  ctx.fillStyle = INK
-  ctx.font = `bold ${TITLE_SIZE}px "Public Sans"`
-  ctx.textBaseline = 'top'
+  ctx.font = `bold ${TITLE_SIZE}px "Public Sans Bold"`
   const lines = wrapTitle(ctx, title, OG_WIDTH - MARGIN * 2)
+  const lineHeight = TITLE_SIZE + 12
+  const titleTop = OG_HEIGHT - 116 - lines.length * lineHeight
+
+  ctx.fillStyle = ORANGE
+  ctx.font = 'bold 26px "Public Sans Bold"'
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillText('NEWS', MARGIN, titleTop - 18)
+
+  ctx.fillStyle = WHITE
+  ctx.font = `bold ${TITLE_SIZE}px "Public Sans Bold"`
+  ctx.textBaseline = 'top'
   lines.forEach((line, index) => {
-    ctx.fillText(line, MARGIN, OG_HEIGHT - MARGIN - 300 + index * (TITLE_SIZE + 14))
+    ctx.fillText(line, MARGIN, titleTop + index * lineHeight)
   })
 
-  return canvas.toBuffer('image/png')
-}
+  drawAddress(ctx, OG_HEIGHT)
 
-function drawWordmark(ctx) {
-  ctx.fillStyle = INK
-  ctx.font = 'bold 34px "Public Sans"'
-  ctx.textBaseline = 'top'
-  ctx.fillText('NAMMES HUB', MARGIN, MARGIN + 14)
+  return canvas.toBuffer('image/png')
 }
