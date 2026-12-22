@@ -119,7 +119,7 @@ describe('a top-level route previews as itself', () => {
 })
 
 describe('the rewrite that sends a crawler here', () => {
-  const rule = vercel.rewrites.find((row) => String(row.destination).includes('action=page-preview'))
+  const rule = vercel.rewrites.find((row) => String(row.source).startsWith('/(about|'))
 
   it('exists, and reaches this handler', () => {
     expect(rule?.destination).toBe('/api/system?action=page-preview&page=$1')
@@ -131,6 +131,12 @@ describe('the rewrite that sends a crawler here', () => {
     const covered = (rule?.source ?? '').match(/^\/\((.+)\)$/)?.[1].split('|') ?? []
     const expected = OG_PAGES.filter((page) => page.path !== '/').map((page) => page.path.slice(1))
     expect(covered.sort()).toEqual(expected.sort())
+  })
+
+  it('sends a page inside a section to that section card', () => {
+    const nested = vercel.rewrites.find((row) => String(row.source).endsWith(')/(.*)'))
+    const sections = nested.source.match(/^\/\((.+)\)\/\(\.\*\)$/)[1].split('|')
+    for (const section of sections) expect(OG_PAGES.map((page) => page.slug), section).toContain(section)
   })
 
   it('is matched before the catch-all that serves the shell', () => {
