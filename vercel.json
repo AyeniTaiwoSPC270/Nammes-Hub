@@ -184,7 +184,7 @@
   "functions": {
     "api/system.js": {
       "maxDuration": 300,
-      "includeFiles": "{scripts/manual/**,public/logo.png,api/_lib/fonts/**,dist/index.html}"
+      "includeFiles": "{scripts/manual/**,public/logo.png,public/mark/nammes-hub-mark-512.png,api/_lib/fonts/**,dist/index.html}"
     }
   }
 }

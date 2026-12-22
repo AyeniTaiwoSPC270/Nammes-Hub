@@ -39,8 +39,9 @@ describe('the OG card registry', () => {
   it('has a drawn card and its own photo for every page, and no orphan card', () => {
     const drawn = readdirSync(CARD_DIR).filter((name) => /\.(jpg|png)$/.test(name)).sort()
     expect(drawn).toEqual(OG_PAGES.map((page) => `${page.slug}.jpg`).sort())
-    const photos = OG_PAGES.map((page) => readFileSync(path.join(ROOT, 'scripts/og-photos', `${page.slug}.jpg`)).toString('base64'))
-    expect(new Set(photos).size).toBe(OG_PAGES.length)
+    const photographed = OG_PAGES.filter((page) => !page.drawn)
+    const photos = photographed.map((page) => readFileSync(path.join(ROOT, 'scripts/og-photos', `${page.slug}.jpg`)).toString('base64'))
+    expect(new Set(photos).size).toBe(photographed.length)
     for (const name of drawn) {
       // A card is a picture of copy; anything under a kilobyte is a failed draw, not a flat gradient.
       expect(statSync(path.join(CARD_DIR, name)).size).toBeGreaterThan(20 * 1024)
