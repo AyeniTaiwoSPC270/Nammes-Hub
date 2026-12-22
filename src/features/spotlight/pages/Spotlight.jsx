@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PageBanner from '../../../components/PageBanner'
+import Reveal from '../../../components/ui/Reveal'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { SkeletonCard } from '../../../components/ui/Skeleton'
-import { ContentFeed, StoryCard } from '../../../components/content/ContentCards'
+import { ContentFeed, StoryCard, staggerDelay } from '../../../components/content/ContentCards'
 import StoryGate from '../../../components/stories/StoryGate'
 import FollowButton from '../../../components/stories/FollowButton'
 import { kindLabel } from '../../../components/stories/storyFormat'
@@ -72,16 +73,17 @@ function SpotlightList() {
           <EmptyState icon="groups" title={rows.length ? 'Nothing matches those filters' : 'No spotlights yet'} />
         ) : (
           <ContentFeed theme={theme}>
-            {shown.map((row) => (
-              <StoryCard
-                key={row.id}
-                to={`/spotlight/${row.slug}`}
-                theme={theme}
-                image={row.photo_url}
-                eyebrow={[kindLabel(row.kind), row.level_or_year].filter(Boolean).join(' · ')}
-                title={row.name}
-                excerpt={row.headline}
-              />
+            {shown.map((row, i) => (
+              <Reveal key={row.id} delay={staggerDelay(theme, i)}>
+                <StoryCard
+                  to={`/spotlight/${row.slug}`}
+                  theme={theme}
+                  image={row.photo_url}
+                  eyebrow={[kindLabel(row.kind), row.level_or_year].filter(Boolean).join(' · ')}
+                  title={row.name}
+                  excerpt={row.headline}
+                />
+              </Reveal>
             ))}
           </ContentFeed>
         )}

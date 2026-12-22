@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import FormField from '../../../components/ui/FormField'
+import Reveal from '../../../components/ui/Reveal'
 import StoryGate from '../../../components/stories/StoryGate'
 import { sendSubmission } from '../../../data/storyCommunity'
 import { uploadStoryImage } from '../../../data/storyImages'
@@ -102,15 +103,17 @@ function Form() {
 export default function SpotlightNominate() {
   return (
     <StoryGate flag="spotlight" title="Spotlight">
-      <div className="mx-auto max-w-[640px] px-5 py-10 sm:px-6">
-        <Link to="/spotlight" className="text-sm font-semibold text-brand-orange hover:underline">Back to Spotlight</Link>
-        <h1 className="mt-3 text-3xl font-bold text-ink-900">Suggest a spotlight</h1>
-        <p className="mb-6 mt-2 text-ink-muted">
-          Know someone doing something worth celebrating? Tell us. If an admin picks it up, it may be published with the name,
-          photo and links you give here.
-        </p>
-        <Form />
-      </div>
+      <Reveal>
+        <div className="mx-auto max-w-[640px] px-5 py-10 sm:px-6">
+          <Link to="/spotlight" className="text-sm font-semibold text-brand-orange hover:underline">Back to Spotlight</Link>
+          <h1 className="mt-3 text-3xl font-bold text-ink-900">Suggest a spotlight</h1>
+          <p className="mb-6 mt-2 text-ink-muted">
+            Know someone doing something worth celebrating? Tell us. If an admin picks it up, it may be published with the name,
+            photo and links you give here.
+          </p>
+          <Form />
+        </div>
+      </Reveal>
     </StoryGate>
   )
 }

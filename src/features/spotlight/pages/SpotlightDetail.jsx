@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import ImageReveal from '../../../components/ui/ImageReveal'
+import Reveal from '../../../components/ui/Reveal'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
 import { SkeletonText } from '../../../components/ui/Skeleton'
@@ -78,18 +80,22 @@ function Profile() {
         </Link>
 
         <div className="mt-6 grid gap-10 lg:grid-cols-2 lg:gap-14">
-          <header>
-            <p className="text-xs font-bold uppercase tracking-[.05em] text-orange-600 dark:text-orange-500">Spotlight · {kindLabel(row.kind)}</p>
-            <h1 className="mt-4 break-words text-5xl font-bold leading-[1.1] text-ink-900 lg:text-7xl">{spotlightHeadline(row)}</h1>
-            {row.headline && <p className="mt-6 text-xl leading-relaxed text-ink-muted">{row.headline}</p>}
-            {row.bio && <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-ink">{row.bio}</p>}
-          </header>
+          <Reveal>
+            <header>
+              <p className="text-xs font-bold uppercase tracking-[.05em] text-orange-600 dark:text-orange-500">Spotlight · {kindLabel(row.kind)}</p>
+              <h1 className="mt-4 break-words text-5xl font-bold leading-[1.1] text-ink-900 lg:text-7xl">{spotlightHeadline(row)}</h1>
+              {row.headline && <p className="mt-6 text-xl leading-relaxed text-ink-muted">{row.headline}</p>}
+              {row.bio && <p className="mt-6 whitespace-pre-line text-lg leading-relaxed text-ink">{row.bio}</p>}
+            </header>
+          </Reveal>
 
           <figure className="relative self-start">
             <div aria-hidden="true" className="absolute inset-y-0 left-8 right-0 rounded-lg bg-green-900 dark:bg-surface-low lg:left-16" />
             <div className="relative pt-7 lg:pt-14">
               {row.photo_url && (
-                <img src={row.photo_url} alt={row.name} className="mr-6 aspect-[4/5] w-[calc(100%-1.5rem)] rounded-lg object-cover object-top lg:mr-10 lg:w-[calc(100%-2.5rem)]" />
+                <div className="mr-6 overflow-hidden rounded-lg lg:mr-10">
+                  <ImageReveal src={row.photo_url} alt={row.name} className="aspect-[4/5] w-full object-cover object-top" />
+                </div>
               )}
               <figcaption className="ml-8 p-6 text-right text-white lg:ml-16">
                 <span className="block break-words text-2xl font-bold sm:text-3xl">{row.name}</span>
@@ -103,52 +109,58 @@ function Profile() {
         {(hasMain || hasAside) && (
           <div className={`mt-12 grid gap-10 lg:gap-14 ${hasMain && hasAside ? 'lg:grid-cols-[1fr_330px]' : ''}`}>
             {hasMain && (
-              <article className="min-w-0">
-                {rest.trim() && <RichBody text={rest} />}
-                {row.qa.map((item) => (
-                  <section key={item.q} className="mt-6">
-                    <h3 className="font-display text-xl font-bold text-ink-900">{item.q}</h3>
-                    <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-ink">{item.a}</p>
-                  </section>
-                ))}
-                {links.length > 0 && (
-                  <div className="mt-8 flex flex-wrap gap-4">
-                    {links.map((type) => (
-                      <a key={type.key} href={row.links[type.key]} target="_blank" rel="noopener noreferrer nofollow" className="text-sm font-bold text-brand-orange hover:underline">
-                        {type.label}
-                      </a>
-                    ))}
-                  </div>
-                )}
-                {row.related_post_id && <RelatedPost id={row.related_post_id} />}
-              </article>
+              <Reveal className="min-w-0">
+                <article className="min-w-0">
+                  {rest.trim() && <RichBody text={rest} />}
+                  {row.qa.map((item) => (
+                    <section key={item.q} className="mt-6">
+                      <h3 className="font-display text-xl font-bold text-ink-900">{item.q}</h3>
+                      <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-ink">{item.a}</p>
+                    </section>
+                  ))}
+                  {links.length > 0 && (
+                    <div className="mt-8 flex flex-wrap gap-4">
+                      {links.map((type) => (
+                        <a key={type.key} href={row.links[type.key]} target="_blank" rel="noopener noreferrer nofollow" className="text-sm font-bold text-brand-orange hover:underline">
+                          {type.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {row.related_post_id && <RelatedPost id={row.related_post_id} />}
+                </article>
+              </Reveal>
             )}
             {hasAside && (
-              <aside className="flex flex-col gap-8">
-                {quote && (
-                  <blockquote className="relative mt-10 rounded-lg bg-orange-500 px-7 pb-7 pt-8 text-xl font-bold leading-relaxed text-white">
-                    <span aria-hidden="true" className="absolute -top-11 left-4 text-[8rem] font-bold leading-none text-brand">“</span>
-                    {quote}
-                  </blockquote>
-                )}
-                {row.achievements.length > 0 && (
-                  <section className="rounded-lg border border-hairline bg-surface p-5 shadow-md">
-                    <h2 className="text-xs font-bold uppercase tracking-[.05em] text-orange-600 dark:text-orange-500">Achievements</h2>
-                    <ul className="mt-2 divide-y divide-hairline text-sm font-semibold text-ink">
-                      {row.achievements.map((item) => <li key={item} className="py-2.5">{item}</li>)}
-                    </ul>
-                  </section>
-                )}
-              </aside>
+              <Reveal delay={0.12}>
+                <aside className="flex flex-col gap-8">
+                  {quote && (
+                    <blockquote className="relative mt-10 rounded-lg bg-orange-500 px-7 pb-7 pt-8 text-xl font-bold leading-relaxed text-white">
+                      <span aria-hidden="true" className="absolute -top-11 left-4 text-[8rem] font-bold leading-none text-brand">“</span>
+                      {quote}
+                    </blockquote>
+                  )}
+                  {row.achievements.length > 0 && (
+                    <section className="rounded-lg border border-hairline bg-surface p-5 shadow-md">
+                      <h2 className="text-xs font-bold uppercase tracking-[.05em] text-orange-600 dark:text-orange-500">Achievements</h2>
+                      <ul className="mt-2 divide-y divide-hairline text-sm font-semibold text-ink">
+                        {row.achievements.map((item) => <li key={item} className="py-2.5">{item}</li>)}
+                      </ul>
+                    </section>
+                  )}
+                </aside>
+              </Reveal>
             )}
           </div>
         )}
 
-        <div className="mt-10 border-t border-hairline pt-6">
-          <ShareRow title={`${row.name}: ${row.headline}`} path={`/spotlight/${row.slug}`} />
-          <Engagement type="spotlight" id={row.id} />
-          <div className="mt-6"><ReportProblem title={`Spotlight: ${row.name}`} /></div>
-        </div>
+        <Reveal>
+          <div className="mt-10 border-t border-hairline pt-6">
+            <ShareRow title={`${row.name}: ${row.headline}`} path={`/spotlight/${row.slug}`} />
+            <Engagement type="spotlight" id={row.id} />
+            <div className="mt-6"><ReportProblem title={`Spotlight: ${row.name}`} /></div>
+          </div>
+        </Reveal>
       </div>
     </ContentLook>
   )

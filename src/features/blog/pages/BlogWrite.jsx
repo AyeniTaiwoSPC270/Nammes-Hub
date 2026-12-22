@@ -5,6 +5,7 @@ import Badge from '../../../components/ui/Badge'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
+import Reveal from '../../../components/ui/Reveal'
 import StoryGate from '../../../components/stories/StoryGate'
 import PostEditor from '../components/PostEditor'
 import { deletePost, savePost, useIsBlogWriterQuery, useManagedPostsQuery } from '../../../data/blog'
@@ -96,11 +97,13 @@ function Writer() {
 export default function BlogWrite() {
   return (
     <StoryGate flag="blog" title="Blog">
-      <div className="mx-auto max-w-[800px] px-5 py-10 sm:px-6">
-        <Link to="/blog" className="text-sm font-semibold text-brand-orange hover:underline">Back to Blog</Link>
-        <h1 className="mb-6 mt-3 text-3xl font-bold text-ink-900">Your posts</h1>
-        <Writer />
-      </div>
+      <Reveal>
+        <div className="mx-auto max-w-[800px] px-5 py-10 sm:px-6">
+          <Link to="/blog" className="text-sm font-semibold text-brand-orange hover:underline">Back to Blog</Link>
+          <h1 className="mb-6 mt-3 text-3xl font-bold text-ink-900">Your posts</h1>
+          <Writer />
+        </div>
+      </Reveal>
     </StoryGate>
   )
 }
