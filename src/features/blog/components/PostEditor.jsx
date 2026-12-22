@@ -80,6 +80,7 @@ export default function PostEditor({ post, actions, onCancel }) {
         coverUrl={form.cover_url}
         onUploadPhoto={upload}
       />
+      <p className="-mt-2 text-xs text-ink-muted">Quotes (lines starting with &gt;) show as colour boxes on the post.</p>
       <label className="flex items-center gap-2 text-sm text-ink">
         <input
           type="checkbox"
