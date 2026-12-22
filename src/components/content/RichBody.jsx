@@ -158,7 +158,7 @@ export default function RichBody({ text, cover = null, imageWidthPct = 100, clas
 
         if (block.type === 'photo') {
           if (!block.url.startsWith(PHOTO_BASE)) return null
-          return <img key={index} src={block.url} alt="" loading="lazy" decoding="async" className="content-radius mx-auto h-auto max-w-full" />
+          return <img key={index} src={encodeURI(block.url)} alt="" loading="lazy" decoding="async" className="content-radius mx-auto h-auto max-w-full" />
         }
 
         if (block.type === 'youtube') return <YouTubeBlock key={index} url={block.url} />
