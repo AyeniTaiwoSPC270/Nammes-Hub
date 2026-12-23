@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createStoryPreviewHandler } from './storyPreview.js'
 import { createStoryNotifyHandler } from './story-notify.js'
+import { createStorySocialHandler } from './story-social.js'
 
 function fakeRes() {
   const res = { statusCode: null, body: null, headers: {} }
@@ -76,5 +77,32 @@ describe('story notify', () => {
       const { enqueue } = await run(rows, { followers })
       expect(enqueue).not.toHaveBeenCalled()
     }
+  })
+})
+
+describe('story social picture', () => {
+  const run = async ({ admin = true, body = { type: 'blog', id: 'p1' }, row = { ...POST, status: 'draft' }, fetchImage = async () => null } = {}) => {
+    const client = fakeClient({ admins: admin ? { is_owner: false } : null, blog_posts: row })
+    client.auth = { getUser: async (token) => (token === 'good' ? { data: { user: { id: 'u1' } } } : { error: true }) }
+    const res = fakeRes()
+    const handler = createStorySocialHandler({ getClient: () => client, fetchImage, logo: () => null })
+    await handler({ method: 'POST', headers: { authorization: 'Bearer good' }, body }, res)
+    return res
+  }
+
+  it('draws a draft for an admin and never caches it', async () => {
+    const res = await run()
+    expect(res.statusCode).toBe(200)
+    expect(res.headers).toMatchObject({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' })
+  })
+
+  it('refuses a member, an unknown type and a missing row', async () => {
+    expect((await run({ admin: false })).statusCode).toBe(403)
+    expect((await run({ body: { type: 'constructor', id: 'p1' } })).statusCode).toBe(400)
+    expect((await run({ row: null })).statusCode).toBe(404)
+  })
+
+  it('says so when the photo does not load, rather than drawing a card without it', async () => {
+    expect((await run({ row: { ...POST, cover_url: 'https://example.com/a.jpg' } })).statusCode).toBe(502)
   })
 })

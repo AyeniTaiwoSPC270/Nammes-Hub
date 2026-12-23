@@ -25,6 +25,7 @@ import merchExpire from './_lib/handlers/merch-expire.js'
 import merchReceipt from './_lib/handlers/merch-receipt.js'
 import merchPurge from './_lib/handlers/merch-purge.js'
 import { createStoryPreviewHandler, createStoryImageHandler } from './_lib/handlers/storyPreview.js'
+import { createStorySocialHandler } from './_lib/handlers/story-social.js'
 import storyNotify from './_lib/handlers/story-notify.js'
 import adminSearch from './_lib/handlers/admin-search.js'
 import search from './_lib/handlers/search.js'
@@ -74,6 +75,7 @@ const ACTIONS = {
   'story-notify': storyNotify,
   'story-preview': createStoryPreviewHandler(),
   'story-image': createStoryImageHandler(),
+  'story-social': createStorySocialHandler(),
 }
 
 export default function handler(req, res) {

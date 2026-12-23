@@ -5,6 +5,7 @@ import Badge from '../../../components/ui/Badge'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
+import SocialCardButton from '../components/SocialCardButton'
 import PostEditor from '../../blog/components/PostEditor'
 import { deletePost, savePost, useManagedPostsQuery } from '../../../data/blog'
 import { useToast } from '../../../lib/ToastContext'
@@ -83,6 +84,7 @@ export default function AdminBlogPosts() {
                   <button type="button" className="text-sm font-semibold text-ink-muted" onClick={() => sendBack(post)}>Send back</button>
                 </>
               )}
+              <SocialCardButton type="blog" row={post} />
               <button type="button" className="text-sm font-semibold text-ink-900" onClick={() => setEditing(post)}>Edit</button>
               <button
                 type="button"

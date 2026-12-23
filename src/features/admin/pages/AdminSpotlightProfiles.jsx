@@ -5,6 +5,7 @@ import Badge from '../../../components/ui/Badge'
 import Button from '../../../components/ui/Button'
 import EmptyState from '../../../components/ui/EmptyState'
 import ErrorState from '../../../components/ui/ErrorState'
+import SocialCardButton from '../components/SocialCardButton'
 import SpotlightEditor from '../components/SpotlightEditor'
 import SpotlightFromAwards from '../components/SpotlightFromAwards'
 import { deleteSpotlight, saveSpotlight, useAllSpotlightsQuery } from '../../../data/spotlights'
@@ -71,6 +72,7 @@ export default function AdminSpotlightProfiles() {
             <div className="flex flex-wrap items-center gap-3">
               <Badge tone={row.status === 'published' ? 'updated' : 'neutral'}>{row.status}</Badge>
               <Link to={`/spotlight/${row.slug}`} className="text-sm font-semibold text-brand-orange hover:underline">View</Link>
+              <SocialCardButton type="spotlight" row={row} />
               <button type="button" className="text-sm font-semibold text-ink-900" onClick={() => setEditing(row)}>Edit</button>
               <button type="button" className="text-sm font-semibold text-danger" onClick={() => remove(row)}>Delete</button>
             </div>

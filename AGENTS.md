@@ -506,4 +506,5 @@ Both predate the calendar, are out of scope, and are still open:
 - Only admins publish. `blog_posts_enforce_writer()` holds writers to draft and submitted, so do not move that rule to the client.
 - The database calls `/api/story-notify` when a row becomes published. The handler re-reads the row and the flag, and the outbox key `story:<table>:<id>:<email>` stops a repeat.
 - Body pictures (`[photo]`) render only from this project's public storage; videos are YouTube only, loaded on click.
+- `/api/story-social` draws the 4:5 picture admins post. It reads drafts, so unlike `story-image` it needs an admin session and is never cached.
 - Both flags default to off: a missing flag means hidden.

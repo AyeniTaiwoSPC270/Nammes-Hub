@@ -535,4 +535,5 @@ Both are switched **off** until you turn them on (`spotlight` and `blog` in feat
 - **Admin → Blog → Writers:** invite someone by the email on their account. They write at `/blog/write` and send drafts in.
 - **Posts:** *Approve* publishes a submitted post; *Send back* returns it with your note.
 - **Emails:** members who follow get one when something is first published, unless you untick *Email followers*.
+- **Social card:** on any profile or post, downloads a tall picture for Instagram or WhatsApp, drafts included. A spotlight's card shows the first quote in the story (a line starting with `>`), or the headline if there is none. Save your changes first.
 - **Design:** each has its own Design tab, like Events and News.
