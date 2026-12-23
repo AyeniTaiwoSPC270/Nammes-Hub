@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabaseClient'
 import { uniqueSlug } from '../../api/_lib/storyRules.js'
 
 export const SPOTLIGHT_COLUMNS =
-  'id, slug, kind, name, headline, level_or_year, photo_url, bio, story, qa, achievements, links, status, published_at, email_followers, related_post_id, created_at'
+  'id, slug, kind, name, headline, page_title, level_or_year, photo_url, bio, story, qa, achievements, links, status, published_at, email_followers, related_post_id, created_at'
 // Without related_post_id, which only exists once the blog migration has run.
 const CARD_COLUMNS = 'id, slug, kind, name, headline, level_or_year, photo_url, bio, status, published_at'
 

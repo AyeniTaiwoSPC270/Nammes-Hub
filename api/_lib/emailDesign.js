@@ -794,7 +794,7 @@ function footerHtml(d, ctx) {
 
 /**
  * Builds the full email. `content` is { subject, blocks, preheader? }. Returns an HTML document with
- * inline styles (the server runs it through juice for the few remaining <style> rules).
+ * inline styles (the server runs it through inlineCss.js for the few remaining <style> rules).
  */
 export function renderEmail({ design, content, siteUrl = SITE_URL, now = new Date(), allowedHosts }) {
   const d = normalizeDesign(design, allowedHosts)

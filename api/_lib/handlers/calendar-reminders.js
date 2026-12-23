@@ -1,4 +1,4 @@
-import juice from 'juice'
+import { inlineCss } from '../inlineCss.js'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { logError } from '../logError.js'
 import { enqueueEmails } from '../emailQueue.js'
@@ -203,7 +203,7 @@ export function createCalendarRemindersHandler({
         note: row.note,
         daysAway: Number(row.remind_days),
       })
-      const html = juice(renderEmail({ design, content, now: at }))
+      const html = inlineCss(renderEmail({ design, content, now: at }))
       for (const email of emails) {
         queue.push({
           kind: 'academic-reminder',

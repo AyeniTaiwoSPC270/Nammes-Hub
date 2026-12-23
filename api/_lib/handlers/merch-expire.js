@@ -1,4 +1,4 @@
-import juice from 'juice'
+import { inlineCss } from '../inlineCss.js'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { isWebhookAuthentic } from '../webhookAuth.js'
 import { enqueueEmails } from '../emailQueue.js'
@@ -108,7 +108,7 @@ export function createMerchExpireHandler({
         kind: 'merch',
         to: email,
         subject: content.subject,
-        html: juice(renderEmail({ design, content, now: now() })),
+        html: inlineCss(renderEmail({ design, content, now: now() })),
         dedupeKey: merchDedupeKey(order.id, 'expired', email),
       })
     }

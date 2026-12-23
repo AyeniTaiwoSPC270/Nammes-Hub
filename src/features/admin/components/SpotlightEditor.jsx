@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '../../../components/ui/Button'
 import FormField from '../../../components/ui/FormField'
 import RichTextField from './RichTextField'
+import { spotlightHeadline } from '../../../components/stories/storyFormat'
 import { uploadStoryImage } from '../../../data/storyImages'
 import { useManagedPostsQuery } from '../../../data/blog'
 import { useAuth } from '../../../lib/AuthContext'
@@ -18,6 +19,7 @@ export default function SpotlightEditor({ row, onSave, onCancel }) {
     kind: row?.kind ?? 'student',
     name: row?.name ?? '',
     headline: row?.headline ?? '',
+    page_title: row?.page_title ?? '',
     level_or_year: row?.level_or_year ?? '',
     photo_url: row?.photo_url ?? '',
     bio: row?.bio ?? '',
@@ -73,6 +75,14 @@ export default function SpotlightEditor({ row, onSave, onCancel }) {
       </label>
       <FormField label="Name" value={form.name} onChange={set('name')} maxLength={LIMITS.name} required />
       <FormField label="Headline" value={form.headline} onChange={set('headline')} maxLength={LIMITS.headline} />
+      <FormField
+        label="Page title"
+        value={form.page_title}
+        onChange={set('page_title')}
+        maxLength={LIMITS.pageTitle}
+        placeholder={spotlightHeadline({ kind: form.kind, name: form.name })}
+        helper="The big title on their page and share card. Leave blank to use the one shown in grey."
+      />
       <FormField label="Level or graduation year" value={form.level_or_year} onChange={set('level_or_year')} maxLength={LIMITS.level} />
       <label className="flex flex-col gap-1.5 text-sm text-ink">
         <span className={LABEL}>Photo</span>

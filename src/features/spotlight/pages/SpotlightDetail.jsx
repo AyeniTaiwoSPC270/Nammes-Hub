@@ -11,13 +11,13 @@ import { ContentLook } from '../../../components/content/ContentCards'
 import StoryGate from '../../../components/stories/StoryGate'
 import ShareRow from '../../../components/stories/ShareRow'
 import Engagement from '../../../components/stories/Engagement'
+import ProfileLinks from '../../../components/stories/ProfileLinks'
 import { kindLabel, spotlightHeadline, storyDate } from '../../../components/stories/storyFormat'
 import { useSpotlightQuery } from '../../../data/spotlights'
 import { usePageLook } from '../../../data/contentLooks'
 import { supabase } from '../../../lib/supabaseClient'
 import { extractPullQuote } from '../../../lib/richText'
 import { metaDescription, useDocumentMeta } from '../../../lib/useDocumentMeta'
-import { LINK_TYPES } from '../../../../api/_lib/storyRules.js'
 
 function RelatedPost({ id }) {
   const { data } = useQuery({
@@ -64,9 +64,9 @@ function Profile() {
     )
   }
 
-  const links = LINK_TYPES.filter((type) => row.links?.[type.key])
+  const hasLinks = Object.values(row.links ?? {}).some(Boolean)
   const { quote, rest } = extractPullQuote(row.story)
-  const hasMain = Boolean(rest.trim() || row.qa.length || links.length || row.related_post_id)
+  const hasMain = Boolean(rest.trim() || row.qa.length || hasLinks || row.related_post_id)
   const hasAside = Boolean(quote || row.achievements.length)
 
   return (
@@ -118,15 +118,7 @@ function Profile() {
                       <p className="mt-2 whitespace-pre-line text-lg leading-relaxed text-ink">{item.a}</p>
                     </section>
                   ))}
-                  {links.length > 0 && (
-                    <div className="mt-8 flex flex-wrap gap-4">
-                      {links.map((type) => (
-                        <a key={type.key} href={row.links[type.key]} target="_blank" rel="noopener noreferrer nofollow" className="text-sm font-bold text-brand-orange hover:underline">
-                          {type.label}
-                        </a>
-                      ))}
-                    </div>
-                  )}
+                  <ProfileLinks links={row.links} />
                   {row.related_post_id && <RelatedPost id={row.related_post_id} />}
                 </article>
               </Reveal>
