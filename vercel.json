@@ -85,6 +85,10 @@
       "destination": "/api/system?action=story-image"
     },
     {
+      "source": "/api/story-social",
+      "destination": "/api/system?action=story-social"
+    },
+    {
       "source": "/api/merch-share-card",
       "destination": "/api/system?action=merch-share-card"
     },
@@ -184,7 +188,7 @@
   "functions": {
     "api/system.js": {
       "maxDuration": 300,
-      "includeFiles": "{scripts/manual/**,public/logo.png,public/mark/nammes-hub-mark-512.png,api/_lib/fonts/**,dist/index.html}"
+      "includeFiles": "{scripts/manual/**,public/logo.png,public/mark/nammes-hub-mark-512.png,public/mark/nammes-hub-mark-white-512.png,api/_lib/fonts/**,dist/index.html}"
     }
   }
 }

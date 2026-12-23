@@ -18,12 +18,13 @@ const WHITE = '#ffffff'
 const bold = (size) => `bold ${size}px "Public Sans Bold"`
 const regular = (size) => `${size}px "Public Sans"`
 
-function start(background) {
+function start(background, width = W, height = H, scale = 1) {
   ensureFonts()
-  const canvas = createCanvas(W, H)
+  const canvas = createCanvas(width * scale, height * scale)
   const ctx = canvas.getContext('2d')
+  ctx.scale(scale, scale)
   ctx.fillStyle = background
-  ctx.fillRect(0, 0, W, H)
+  ctx.fillRect(0, 0, width, height)
   ctx.textBaseline = 'top'
   return { canvas, ctx }
 }
@@ -78,7 +79,7 @@ async function picture(ctx, buffer, x, y, width, height, focusY) {
   }
 }
 
-async function brand(ctx, markBuffer, x, y) {
+async function brand(ctx, markBuffer, x, y, color = GREEN) {
   let textX = x
   if (markBuffer) {
     try {
@@ -89,7 +90,7 @@ async function brand(ctx, markBuffer, x, y) {
       textX = x
     }
   }
-  text(ctx, 'NAMMES HUB', textX, y + 13, bold(26), GREEN)
+  text(ctx, 'NAMMES HUB', textX, y + 13, bold(26), color)
 }
 
 async function spotlight(ctx, { kind, title, summary, imageBuffer, markBuffer }) {
@@ -164,4 +165,84 @@ export async function renderStoryPageCard(type, { markBuffer = null } = {}) {
   }
 
   return canvas.toBuffer('image/jpeg', 90)
+}
+
+// ---- The tall picture an admin downloads and posts on Instagram or WhatsApp ----
+
+const SOCIAL_W = 1080
+const SOCIAL_H = 1350
+const ADDRESS = 'nammeshub.com.ng'
+
+/**
+ * The largest of `sizes` whose wrapped lines fit the box; the smallest truncates. Returns where the text ends.
+ * A double-barrelled surname may break after its hyphen, or one long word would shrink the whole title.
+ */
+function fitted(ctx, raw, x, y, width, height, { sizes, color, face = bold, leading = 1.05, middle = false }) {
+  const value = String(raw).replace(/(\p{L}-)(?=\p{L})/gu, '$1 ')
+  const words = value.split(/\s+/).filter(Boolean)
+  const rows = (size) => Math.max(1, Math.floor(height / (size * leading)))
+  const size =
+    sizes.find((candidate) => {
+      ctx.font = face(candidate)
+      return words.every((word) => ctx.measureText(word).width <= width) && !wrapTitle(ctx, value, width, rows(candidate)).join(' ').endsWith('…')
+    }) ?? sizes.at(-1)
+  const font = face(size)
+  const lineHeight = Math.round(size * leading)
+  ctx.font = font
+  const lines = wrapTitle(ctx, value, width, rows(size)).map((line) => line.replace(/(\p{L}-) (?=\p{L})/gu, '$1'))
+  const top = middle ? y + Math.max(0, (height - lines.length * lineHeight) / 2) : y
+  lines.forEach((line, index) => text(ctx, line, x, top + index * lineHeight, font, color))
+  return top + lines.length * lineHeight
+}
+
+function rightText(ctx, value, right, y, font, color) {
+  ctx.font = font
+  text(ctx, value, right - ctx.measureText(value).width, y, font, color)
+}
+
+async function socialSpotlight(ctx, { kind, title, name, summary, quote, imageBuffer, markBuffer }) {
+  box(ctx, 0, 0, 28, 430, ORANGE)
+  box(ctx, 600, 0, 480, 985, GREEN)
+  await brand(ctx, markBuffer, 76, 66)
+  if (!(await picture(ctx, imageBuffer, 490, 206, 530, 680, 0))) text(ctx, '“', 690, 300, bold(520), ORANGE)
+
+  fitted(ctx, ['SPOTLIGHT', kind].filter(Boolean).join(' · ').toUpperCase(), 76, 206, 394, 32, { sizes: [27, 24, 21, 18], color: ORANGE_DEEP })
+  const below = fitted(ctx, title, 76, 254, 390, 400, { sizes: [104, 92, 80, 68, 56, 46, 38], color: INK })
+
+  // With no quote in the story the headline takes the orange box, so the card never has a hole in it.
+  const boxed = quote || summary
+  if (quote && summary) fitted(ctx, summary, 76, below + 28, 380, 870 - below - 28, { sizes: [33, 29, 26], color: MUTED, face: regular, leading: 1.4 })
+  if (boxed) {
+    box(ctx, 76, 935, 944, 284, ORANGE, 16)
+    if (quote) text(ctx, '“', 112, 906, bold(200), GREEN)
+    fitted(ctx, boxed, 128, 989, 840, 190, { sizes: [43, 39, 35, 31, 27], color: WHITE, leading: 1.32, middle: true })
+  }
+
+  fitted(ctx, name, 76, 1268, 640, 34, { sizes: [27, 24, 21], color: GREEN })
+  rightText(ctx, ADDRESS, 1020, 1268, bold(27), ORANGE_DEEP)
+}
+
+async function socialBlog(ctx, { minutes, title, summary, imageBuffer, markBuffer }) {
+  await brand(ctx, markBuffer, 64, 60, WHITE)
+  rightText(ctx, 'BLOG', 1016, 73, bold(27), ORANGE)
+  fitted(ctx, title, 64, 186, 952, 420, { sizes: [118, 104, 90, 78, 66, 56, 48], color: WHITE, leading: 1.04 })
+
+  box(ctx, 580, 690, 500, 470, ORANGE)
+  const pictured = await picture(ctx, imageBuffer, 64, 650, 956, 470, 0.4)
+  if (!pictured) {
+    // No photograph: the summary becomes the picture.
+    box(ctx, 64, 650, 956, 470, PAPER, 12)
+    fitted(ctx, summary || title, 116, 700, 850, 370, { sizes: [72, 64, 56, 48, 40, 34], color: GREEN, leading: 1.25, middle: true })
+  }
+  const note = pictured && summary ? summary : minutes ? `${minutes} min read` : ''
+  if (note) fitted(ctx, note, 64, 1196, 480, 96, { sizes: [33, 29, 26, 23], color: WHITE, face: regular, leading: 1.35 })
+  rightText(ctx, `${ADDRESS}/blog`, 1016, 1254, bold(28), WHITE)
+}
+
+/** A 4:5 picture at twice Instagram's width, as a JPEG because a phone's gallery and WhatsApp both take one. */
+export async function renderStorySocial(type, card) {
+  const spot = type === 'spotlight'
+  const { canvas, ctx } = start(spot ? PAPER : GREEN, SOCIAL_W, SOCIAL_H, 2)
+  await (spot ? socialSpotlight : socialBlog)(ctx, card)
+  return canvas.toBuffer('image/jpeg', 92)
 }

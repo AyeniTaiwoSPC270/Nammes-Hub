@@ -27,9 +27,10 @@ export async function fetchImageBytes(url, timeoutMs = 3000) {
  * crest is an indistinct square. The 512 export rather than the SVG, so the canvas never has to parse a
  * gradient-heavy vector file inside a serverless invocation.
  */
-export function readHubMark() {
+export function readHubMark({ white = false } = {}) {
   try {
-    return readFileSync(path.join(process.cwd(), 'public', 'mark', 'nammes-hub-mark-512.png'))
+    const dir = path.join(process.cwd(), 'public', 'mark')
+    return readFileSync(white ? path.join(dir, 'nammes-hub-mark-white-512.png') : path.join(dir, 'nammes-hub-mark-512.png'))
   } catch {
     return null
   }
