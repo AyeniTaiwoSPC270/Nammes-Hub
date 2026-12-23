@@ -15,7 +15,7 @@ export const STORY_TYPES = {
   spotlight: {
     table: 'spotlights',
     flag: 'spotlight',
-    columns: 'slug, name, kind, headline, bio, photo_url',
+    columns: 'slug, name, kind, headline, page_title, bio, photo_url',
     card: (row) => ({ kind: kindLabel(row.kind), title: spotlightHeadline(row), summary: row.headline }),
     view: (row) => ({ title: row.name, description: row.headline || row.bio, image: row.photo_url }),
   },

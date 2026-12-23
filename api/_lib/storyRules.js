@@ -20,6 +20,7 @@ export const LINK_TYPES = [
 export const LIMITS = {
   name: 100,
   headline: 160,
+  pageTitle: 80,
   level: 40,
   bio: 600,
   story: 20000,
@@ -98,6 +99,7 @@ export function sanitizeSpotlight(form) {
     kind: isKind(form?.kind) ? form.kind : 'student',
     name: text(form?.name, LIMITS.name),
     headline: text(form?.headline, LIMITS.headline),
+    page_title: text(form?.page_title, LIMITS.pageTitle),
     level_or_year: text(form?.level_or_year, LIMITS.level),
     photo_url: text(form?.photo_url, 600),
     bio: text(form?.bio, LIMITS.bio),
