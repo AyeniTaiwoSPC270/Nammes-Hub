@@ -1,4 +1,4 @@
-import juice from 'juice'
+import { inlineCss } from '../inlineCss.js'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { bearerToken, getCaller } from '../authz.js'
 import { enqueueEmails } from '../emailQueue.js'
@@ -115,7 +115,7 @@ export function createMerchNotifyHandler({
       res.status(200).json({ queued: 0, event, skipped: 'no-content' })
       return
     }
-    const html = juice(renderEmail({ design, content, now: now() }))
+    const html = inlineCss(renderEmail({ design, content, now: now() }))
 
     // A rejection needs an occurrence in its key: the same order can be rejected twice, with a new
     // receipt in between, and the second email is not a duplicate of the first.

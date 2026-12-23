@@ -1,4 +1,4 @@
-import juice from 'juice'
+import { inlineCss } from '../inlineCss.js'
 import { getSupabaseAdmin } from '../supabaseAdmin.js'
 import { logError } from '../logError.js'
 import { enqueueEmails } from '../emailQueue.js'
@@ -160,7 +160,7 @@ export function createHodNotifyHandler({
         matchLabel: label,
         voteUrl: `${SITE_URL}/hod-games/vote/${matchId}`,
       })
-      const html = juice(renderEmail({ design, content, now: at }))
+      const html = inlineCss(renderEmail({ design, content, now: at }))
       for (const listener of listeners) {
         if (!listener[votesFor === 'potm' ? 'potm' : 'predictions']) continue
         queue.push({

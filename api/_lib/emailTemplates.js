@@ -1,4 +1,4 @@
-import juice from 'juice'
+import { inlineCss } from './inlineCss.js'
 import { buildWelcomeEmailHtml, buildNewContentEmailHtml, buildBroadcastEmailHtml, renderBroadcastTemplate } from './emailTemplateHtml.js'
 import { renderEmail, renderBlocksHtml, welcomeContent, newContentEmailContent, normalizeBlocks } from './emailDesign.js'
 
@@ -23,17 +23,17 @@ export async function loadEmailDesign(client, templateId) {
 // `design` is the saved design for this email (email_templates.design). Without one, the original
 // hand-written HTML is used, so nothing changes until an admin designs the email.
 export function renderWelcomeEmail(args, design) {
-  if (design) return juice(renderEmail({ design, content: welcomeContent(args) }))
-  return juice(buildWelcomeEmailHtml(args))
+  if (design) return inlineCss(renderEmail({ design, content: welcomeContent(args) }))
+  return inlineCss(buildWelcomeEmailHtml(args))
 }
 
 export function renderNewContentEmail(args, design) {
-  if (design) return juice(renderEmail({ design, content: newContentEmailContent(args) }))
-  return juice(buildNewContentEmailHtml(args))
+  if (design) return inlineCss(renderEmail({ design, content: newContentEmailContent(args) }))
+  return inlineCss(buildNewContentEmailHtml(args))
 }
 
 export function renderBroadcastEmail(args) {
-  return juice(buildBroadcastEmailHtml(args))
+  return inlineCss(buildBroadcastEmailHtml(args))
 }
 
 /**
@@ -42,9 +42,9 @@ export function renderBroadcastEmail(args) {
  */
 export function renderBlocksBroadcast({ subject, blocks, design, templateId, customHtml, allowedHosts }) {
   if (design || !customHtml) {
-    return juice(renderEmail({ design, content: { subject, blocks }, allowedHosts }))
+    return inlineCss(renderEmail({ design, content: { subject, blocks }, allowedHosts }))
   }
   const safeBlocks = normalizeBlocks(blocks, allowedHosts)
   const bodyHtml = renderBlocksHtml(safeBlocks, undefined)
-  return juice(renderBroadcastTemplate(customHtml, { subject, body: '', imageUrl: undefined, bodyHtml }))
+  return inlineCss(renderBroadcastTemplate(customHtml, { subject, body: '', imageUrl: undefined, bodyHtml }))
 }
