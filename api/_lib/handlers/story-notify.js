@@ -12,6 +12,7 @@ const TABLES = {
     path: 'spotlight',
     flag: 'spotlight',
     channel: 'spotlight',
+    emailFlag: 'email_spotlights',
     columns: 'id, slug, name, headline, photo_url, status, email_followers',
     content: (row) => ({ eyebrow: 'Spotlight', title: row.name, image: row.photo_url, summary: row.headline, subject: `Spotlight: ${row.name}` }),
   },
@@ -19,6 +20,7 @@ const TABLES = {
     path: 'blog',
     flag: 'blog',
     channel: 'blog',
+    emailFlag: 'email_blog_posts',
     columns: 'id, slug, title, summary, body, cover_url, status, email_followers',
     content: (row) => ({
       eyebrow: 'Blog',
@@ -56,8 +58,10 @@ export function createStoryNotifyHandler({ getClient = getSupabaseAdmin, enqueue
     }
 
     const { data: flag } = await client.from('feature_flags').select('enabled').eq('key', meta.flag).maybeSingle()
+    // The owner's email pause. As in the database trigger, a missing row reads as on.
+    const { data: emailFlag } = await client.from('feature_flags').select('enabled').eq('key', meta.emailFlag).maybeSingle()
     const { data: row } = await client.from(table).select(meta.columns).eq('id', id).maybeSingle()
-    if (flag?.enabled !== true || !row || row.status !== 'published' || !row.email_followers) {
+    if (flag?.enabled !== true || emailFlag?.enabled === false || !row || row.status !== 'published' || !row.email_followers) {
       res.status(200).json({ queued: 0 })
       return
     }

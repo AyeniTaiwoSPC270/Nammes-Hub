@@ -12,11 +12,16 @@ function fakeRes() {
   return res
 }
 
-/** Just enough of the Supabase client: each table answers with one row, whatever the filters. */
+/** Just enough of the Supabase client: each table answers with one row; a function row is given the filter value. */
 function fakeClient(rows, { signed = true, followers = [] } = {}) {
   return {
     from: (table) => {
-      const query = { select: () => query, eq: () => query, maybeSingle: async () => ({ data: rows[table] ?? null }) }
+      let value
+      const query = {
+        select: () => query,
+        eq: (_column, filter) => ((value = filter), query),
+        maybeSingle: async () => ({ data: (typeof rows[table] === 'function' ? rows[table](value) : rows[table]) ?? null }),
+      }
       return query
     },
     rpc: async (name) => (name === 'verify_webhook_signature' ? { data: signed } : { data: followers, error: null }),
@@ -77,6 +82,16 @@ describe('story notify', () => {
       const { enqueue } = await run(rows, { followers })
       expect(enqueue).not.toHaveBeenCalled()
     }
+  })
+
+  it('sends nothing while the email switch is off, and sends when its row is missing', async () => {
+    const flags = (email) => (key) => (key === 'email_blog_posts' ? email : { enabled: true })
+    const off = await run({ ...live, feature_flags: flags({ enabled: false }) }, { followers })
+    expect(off.res.body).toEqual({ queued: 0 })
+    expect(off.enqueue).not.toHaveBeenCalled()
+
+    const missing = await run({ ...live, feature_flags: flags(null) }, { followers })
+    expect(missing.res.body).toEqual({ queued: 1 })
   })
 })
 

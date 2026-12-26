@@ -39,6 +39,8 @@ const SWITCH_INFO = {
   email_news: 'Email members when news is posted',
   email_events: 'Email members when an event is posted',
   email_opportunities: 'Email members when an opportunity is posted',
+  email_blog_posts: 'Email followers when a blog post is published',
+  email_spotlights: 'Email followers when a spotlight is published',
 }
 
 function SwitchesPanel({ query }) {
