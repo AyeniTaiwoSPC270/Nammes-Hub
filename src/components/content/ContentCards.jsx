@@ -264,6 +264,15 @@ function CardImage({ theme, src }) {
 }
 
 /**
+ * A spotlight is a person, so the photo fills the frame instead of being letterboxed over a blur. The crop
+ * is anchored at the top to keep heads in, as the profile page does.
+ */
+function PortraitImage({ theme, src }) {
+  if (!src || theme.card.image === 'none') return null
+  return <img src={src} loading="lazy" decoding="async" alt="" className="content-image w-full shrink-0 object-cover object-top" />
+}
+
+/**
  * A card's media band for a post that has a video: the cover (or, with no cover, a placeholder tile)
  * with the VIDEO badge and the preview layer over it.
  *
@@ -450,7 +459,7 @@ export function StoryCard({ to, theme, image, eyebrow, title, excerpt = '', meta
       to={to}
       className={['content-card flex h-full flex-col overflow-hidden border transition-shadow hover:shadow-lg', TONES.neutral, TONE_TEXT.neutral.body].join(' ')}
     >
-      <CardImage theme={theme} src={image} />
+      {theme.layout.page === 'spotlight' ? <PortraitImage theme={theme} src={image} /> : <CardImage theme={theme} src={image} />}
       <div className="content-card-body flex flex-grow flex-col gap-2">
         {eyebrow && <span className={[EYEBROW, TONE_TEXT.neutral.eyebrow].join(' ')}>{eyebrow}</span>}
         <h3 className="content-card-title content-clamp m-0 font-bold text-ink-900">{title}</h3>
